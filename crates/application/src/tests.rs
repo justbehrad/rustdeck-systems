@@ -310,11 +310,15 @@ fn retention_preserves_recent_and_clear_does_not_change_devices() {
 }
 
 #[test]
-fn input_changes_need_confirmation_only_when_switched_on() {
-    for id in ["accessibility.filterKeys", "mouse.swapButtons"] {
+fn a_caution_applies_to_one_switch_position() {
+    let mut warned = 0;
+    for spec in domain::settings::all() {
+        let Some((reason, when)) = spec.caution else {
+            continue;
+        };
         let change = |from: bool, to: bool| DraftChange {
             before: ObservedValue {
-                id: id.into(),
+                id: spec.id.into(),
                 target: "user".into(),
                 value: json!(from),
                 raw: json!(from),
@@ -322,8 +326,70 @@ fn input_changes_need_confirmation_only_when_switched_on() {
             },
             value: json!(to),
         };
-        assert!(domain::needs_confirmation(&change(false, true)));
-        assert!(!domain::needs_confirmation(&change(true, false)));
-        assert!(!domain::needs_confirmation(&change(true, true)));
+        assert_eq!(domain::caution(&change(!when, when)), Some(reason));
+        assert!(domain::needs_confirmation(&change(!when, when)));
+        assert!(!domain::needs_confirmation(&change(when, !when)));
+        assert!(!domain::needs_confirmation(&change(when, when)));
+        warned += 1;
     }
+    assert!(warned > 1);
+}
+
+#[test]
+fn undo_restores_a_scoped_value_and_respects_a_new_owner() {
+    let reading = |plan: &str, seconds: u32| ObservedValue {
+        id: "power.sleepPlugged".into(),
+        target: "user".into(),
+        value: json!(seconds),
+        raw: json!({"scope":plan,"value":seconds}),
+        time: 1,
+    };
+    /// Behaves like the power module. The active plan owns the value.
+    struct Plans {
+        active: &'static str,
+        seconds: std::collections::BTreeMap<&'static str, u32>,
+    }
+    impl SettingsProvider for Plans {
+        fn read(&mut self, id: &str, target: &str) -> Result<ObservedValue, String> {
+            let seconds = self.seconds[self.active];
+            Ok(ObservedValue {
+                id: id.into(),
+                target: target.into(),
+                value: json!(seconds),
+                raw: json!({"scope":self.active,"value":seconds}),
+                time: 1,
+            })
+        }
+        fn write(&mut self, _: &str, _: &str, value: &Value) -> Result<(), String> {
+            let seconds = value.as_u64().ok_or("2: Expected seconds")? as u32;
+            self.seconds.insert(self.active, seconds);
+            Ok(())
+        }
+    }
+    let folder = tempfile::tempdir().unwrap();
+    let mut engine = Engine::open_at(folder.path()).unwrap();
+    let mut plans = Plans {
+        active: "balanced",
+        seconds: [("balanced", 900), ("saver", 60)].into(),
+    };
+    let change = DraftChange {
+        before: reading("balanced", 900),
+        value: json!(60),
+    };
+    let run = engine
+        .apply(&mut plans, &[change], "test", None, None, false)
+        .unwrap();
+    assert_eq!(run.status, "verified");
+    // The other plan happens to have the same timeout. Leave it alone.
+    plans.active = "saver";
+    let (changes, skipped) = engine.undo_plan(&mut plans, &run.id).unwrap();
+    assert!(changes.is_empty() && skipped.len() == 1, "{skipped:?}");
+    plans.active = "balanced";
+    let (changes, _) = engine.undo_plan(&mut plans, &run.id).unwrap();
+    assert_eq!(changes[0].value, json!(900));
+    let undo = engine
+        .apply(&mut plans, &changes, "test", None, Some(&run.id), false)
+        .unwrap();
+    assert_eq!(undo.status, "verified");
+    assert_eq!(plans.seconds, [("balanced", 900), ("saver", 60)].into());
 }

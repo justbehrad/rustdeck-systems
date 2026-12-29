@@ -1,6 +1,7 @@
 use crate::state::App;
-use domain::{Profile, affects_input, display_value, needs_confirmation};
+use domain::{Caution, Profile, caution, display_value, needs_confirmation};
 use serde_json::{Value, json};
+use std::collections::BTreeSet;
 pub fn btn(a: impl ToString, label: impl ToString) -> Value {
     json!({"a":a.to_string(),"label":label.to_string()})
 }
@@ -28,11 +29,12 @@ fn choice(action: &str, label: &str, opts: Vec<String>, index: usize) -> Value {
 fn toggle(action: &str, label: &str, value: bool) -> Value {
     json!({"a":action,"type":"switch","label":label,"value":value})
 }
-fn direct_in(category: &str) -> impl Iterator<Item = &'static str> {
-    catalog::entries()
-        .iter()
-        .filter(move |e| e.kind == "direct" && e.category == category)
-        .map(|e| e.id)
+/// Direct settings of a category in the order of the domain table, which keeps related
+/// controls together.
+fn direct_in(category: &str) -> impl Iterator<Item = &'static catalog::Entry> {
+    domain::settings::all()
+        .filter_map(|spec| catalog::find(spec.id))
+        .filter(move |e| e.category == category)
 }
 fn direct_categories() -> Vec<&'static str> {
     let mut sections = Vec::new();
@@ -88,6 +90,12 @@ impl App {
         if id == "audio.volume" {
             return format!("{v}%");
         }
+        if let Some(label) = domain::choices(id)
+            .zip(v.as_u64())
+            .and_then(|(labels, n)| labels.get(n as usize))
+        {
+            return self.t(label.0, label.1);
+        }
         if id == "mouse.lines" {
             return if v["mode"] == "page" {
                 self.t("One page", "یک صفحه")
@@ -96,6 +104,14 @@ impl App {
             };
         }
         v.to_string()
+    }
+    /// Names of a setting's choices. A position is also the stored value.
+    pub(crate) fn options(&self, id: &str) -> Vec<String> {
+        domain::choices(id)
+            .unwrap_or_default()
+            .iter()
+            .map(|(en, fa)| self.t(en, fa))
+            .collect()
     }
     fn pin(&self, id: &str) -> Value {
         if self.pins.iter().any(|x| x == id) {
@@ -156,17 +172,6 @@ impl App {
                         "mouse.speed" => controls.push(numeric("slider", &value, 1, 20)),
                         "audio.volume" => controls.push(numeric("slider", &value, 0, 100)),
                         "keyboard.rate" => controls.push(numeric("slider", &value, 0, 31)),
-                        "keyboard.delay" => controls.push(choice(
-                            &action,
-                            &title,
-                            vec![
-                                self.t("0 · Shortest", "۰ · کوتاه‌ترین"),
-                                "1".into(),
-                                "2".into(),
-                                self.t("3 · Longest", "۳ · بلندترین"),
-                            ],
-                            value.as_u64().unwrap_or_default() as usize,
-                        )),
                         "mouse.lines" => {
                             let page = value["mode"] == "page";
                             controls.push(choice(
@@ -180,6 +185,12 @@ impl App {
                             }
                         }
                         "mouse.chars" => controls.push(numeric("number", &value, 0, 100)),
+                        _ if domain::choices(id).is_some() => controls.push(choice(
+                            &action,
+                            &title,
+                            self.options(id),
+                            value.as_u64().unwrap_or_default() as usize,
+                        )),
                         _ => match domain::numeric_bounds(id) {
                             Some((min, max)) => controls.push(numeric(
                                 if max <= 32 { "slider" } else { "number" },
@@ -306,7 +317,7 @@ impl App {
             if cat == "audio" {
                 rows.push(self.output_selector());
             }
-            rows.extend(direct_in(cat).map(|id| self.item(id, false)));
+            rows.extend(direct_in(cat).map(|e| self.item(e.id, false)));
             groups.push(group(self.name(cat), rows));
         }
         groups
@@ -338,72 +349,42 @@ impl App {
     }
     fn category(&self) -> Vec<Value> {
         let mut groups = Vec::new();
-        let mut add = |name: String, items: &[&str]| {
+        if self.page == "audio" {
             groups.push(group(
-                name,
-                items.iter().map(|id| self.item(id, false)).collect(),
-            ))
-        };
-        match self.page.as_str() {
-            "devices" => {
-                add(
-                    self.t("Pointer", "نشانگر"),
-                    &["mouse.speed", "mouse.locate", "mouse.hideTyping"],
-                );
-                add(
-                    self.t("Scrolling", "پیمایش"),
-                    &["mouse.lines", "mouse.chars"],
-                );
-                add(
-                    self.t("Keyboard", "صفحه‌کلید"),
-                    &["keyboard.delay", "keyboard.rate", "keyboard.cues"],
-                );
-                groups.push(group(
-                    "",
-                    vec![row(
-                        "typing",
-                        self.t("Test key repeat", "آزمون تکرار کلید"),
-                        self.t(
-                            "Hold a key here. This text is never saved.",
-                            "یک کلید نگه دارید. متن ذخیره نمی‌شود.",
-                        ),
-                        vec![json!({"type":"test","label":self.t("Typing test","آزمون تایپ")})],
-                    )],
-                ));
-            }
-            "accessibility" => add(self.t("Keyboard", "صفحه‌کلید"), &["keyboard.cues"]),
-            "audio" => {
-                groups.push(group(
-                    self.t("Output", "خروجی"),
-                    vec![
-                        self.output_selector(),
-                        self.item("audio.volume", false),
-                        self.item("audio.mute", false),
-                    ],
-                ));
-            }
-            _ => {}
+                self.t("Output", "خروجی"),
+                vec![
+                    self.output_selector(),
+                    self.item("audio.volume", false),
+                    self.item("audio.mute", false),
+                ],
+            ));
         }
-        let extra: Vec<_> = direct_in(&self.page)
-            .filter(|id| {
-                !matches!(
-                    *id,
-                    "mouse.speed"
-                        | "mouse.locate"
-                        | "mouse.hideTyping"
-                        | "mouse.lines"
-                        | "mouse.chars"
-                        | "keyboard.delay"
-                        | "keyboard.rate"
-                        | "keyboard.cues"
-                        | "audio.volume"
-                        | "audio.mute"
-                )
-            })
-            .map(|id| self.item(id, false))
-            .collect();
-        if !extra.is_empty() {
-            groups.push(group(self.t("More controls", "کنترل‌های بیشتر"), extra));
+        // One group for each area of the category, named by the end of its path.
+        let mut areas: Vec<(&str, &str, Vec<Value>)> = Vec::new();
+        for entry in direct_in(&self.page).filter(|e| !e.id.starts_with("audio.")) {
+            let row = self.item(entry.id, false);
+            match areas.iter_mut().find(|area| area.0 == entry.route) {
+                Some(area) => area.2.push(row),
+                None => areas.push((entry.route, entry.id, vec![row])),
+            }
+        }
+        for (route, first, mut rows) in areas {
+            if route == "devices/keyboard" {
+                rows.push(row(
+                    "typing",
+                    self.t("Test key repeat", "آزمون تکرار کلید"),
+                    self.t(
+                        "Hold a key here. This text is never saved.",
+                        "یک کلید نگه دارید. متن ذخیره نمی‌شود.",
+                    ),
+                    vec![json!({"type":"test","label":self.t("Typing test","آزمون تایپ")})],
+                ));
+            }
+            let path = catalog::find(first)
+                .map(|e| e.path(self.fa))
+                .unwrap_or_default();
+            let area = path.rsplit(" / ").next().unwrap_or_default();
+            groups.push(group(area, rows));
         }
         for kind in ["info", "link", "manual"] {
             let rows: Vec<_> = catalog::entries()
@@ -692,6 +673,22 @@ impl App {
         }
         json!({"hits":items,"query":q})
     }
+    fn caution_text(&self, reason: Caution) -> String {
+        match reason {
+            Caution::Input => self.t(
+                "Typing, clicking or pointing will respond differently, also in RustDeck. Filter keys ignores short key presses.",
+                "پاسخ صفحه‌کلید، کلیک یا نشانگر، در این برنامه هم، تغییر می‌کند. فیلتر کلیدها فشردن‌های کوتاه را نادیده می‌گیرد.",
+            ),
+            Caution::Connection => self.t(
+                "Wireless devices or the network can disconnect. Keep another way to control this computer.",
+                "ممکن است دستگاه‌های بی‌سیم یا شبکه قطع شوند. راه دیگری برای کنترل رایانه داشته باشید.",
+            ),
+            Caution::Protection => self.t(
+                "This makes your account less protected.",
+                "این کار حفاظت حساب شما را کمتر می‌کند.",
+            ),
+        }
+    }
     fn review_panel(&self) -> Value {
         let mut diffs = vec![];
         for (i, c) in self.draft.iter().enumerate() {
@@ -734,19 +731,16 @@ impl App {
             let mut texts = Vec::new();
             if selected
                 .iter()
-                .any(|c| needs_confirmation(c) && !affects_input(c))
+                .any(|c| needs_confirmation(c) && caution(c).is_none())
             {
                 texts.push(self.t(
-                    "This will raise volume or unmute an output. Continue?",
-                    "صدا بلندتر یا از حالت سکوت خارج می‌شود. ادامه می‌دهید؟",
+                    "This will raise volume or unmute an output.",
+                    "صدا بلندتر یا از حالت سکوت خارج می‌شود.",
                 ))
             }
-            if selected.iter().any(affects_input) {
-                texts.push(self.t(
-                    "This changes how typing or mouse buttons respond, also in RustDeck. Filter keys ignores short key presses. Continue?",
-                    "پاسخ صفحه‌کلید یا دکمه‌های ماوس، در این برنامه هم، تغییر می‌کند. فیلتر کلیدها فشردن‌های کوتاه را نادیده می‌گیرد. ادامه می‌دهید؟",
-                ))
-            }
+            let reasons: BTreeSet<_> = selected.iter().filter_map(caution).collect();
+            texts.extend(reasons.into_iter().map(|reason| self.caution_text(reason)));
+            texts.push(self.t("Continue?", "ادامه می‌دهید؟"));
             warnings.extend(texts.iter().cloned());
             apply["confirm"] = json!(texts.join("\n"))
         }

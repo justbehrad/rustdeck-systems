@@ -1,19 +1,30 @@
-//! Windows settings and local system information. No registry writes.
+//! Windows settings and local system information.
+//!
+//! Every module here owns the settings of one area and uses only interfaces Microsoft
+//! documents. `adapter` maps an identifier to its module by the part before the dot.
 mod audio;
 mod events;
+mod explorer;
 mod glass;
 mod info;
+mod microphone;
 pub mod network;
 mod power;
+mod privacy;
+mod proxy;
+mod radio;
+mod region;
 pub mod resources;
+mod screen;
 mod spi;
+mod touchpad;
 
 pub use events::{Subscription, subscribe};
 pub use glass::{glass, glass_starting};
 pub use info::power;
 
 use domain::{ObservedValue, SettingsProvider};
-use serde_json::Value;
+use serde_json::{Value, json};
 use std::{
     marker::PhantomData,
     rc::Rc,
@@ -43,6 +54,70 @@ fn write_error(operation: &str, e: Error) -> String {
         "5: Could not verify {operation} (0x{:08X})",
         e.code().0 as u32
     )
+}
+
+/// A value we could not restore must stay read-only, like an out of range number.
+fn custom() -> String {
+    "3: Windows reports a custom value that cannot be restored here. Use the Windows control panel."
+        .into()
+}
+
+fn switch(value: &Value) -> Result<bool, String> {
+    value
+        .as_bool()
+        .ok_or_else(|| "2: Expected boolean".to_string())
+}
+
+fn word(value: &Value) -> Result<u32, String> {
+    value
+        .as_u64()
+        .and_then(|n| u32::try_from(n).ok())
+        .ok_or_else(|| "2: Expected unsigned DWORD".into())
+}
+
+/// A current value. Settings of a device or a power plan also name that owner.
+#[derive(Debug, Clone, PartialEq)]
+struct Reading {
+    value: Value,
+    scope: Option<String>,
+}
+impl From<Value> for Reading {
+    fn from(value: Value) -> Self {
+        Self { value, scope: None }
+    }
+}
+impl Reading {
+    fn of(scope: impl Into<String>, value: Value) -> Self {
+        Self {
+            value,
+            scope: Some(scope.into()),
+        }
+    }
+    fn raw(&self) -> Value {
+        match &self.scope {
+            Some(scope) => json!({"scope":scope,"value":self.value}),
+            None => self.value.clone(),
+        }
+    }
+}
+
+type Read = fn(&str) -> Result<Reading, String>;
+type Write = fn(&str, &Value) -> Result<(), String>;
+
+/// Audio output is the exception. It addresses endpoints and is handled by the provider.
+fn adapter(id: &str) -> (Read, Write) {
+    match id.split('.').next().unwrap_or_default() {
+        "explorer" | "desktop" | "taskbar" => (explorer::read, explorer::write),
+        "microphone" => (microphone::read, microphone::write),
+        "power" => (power::read, power::write),
+        "privacy" => (privacy::read, privacy::write),
+        "proxy" => (proxy::read, proxy::write),
+        "radio" => (radio::read, radio::write),
+        "region" => (region::read, region::write),
+        "screen" => (screen::read, screen::write),
+        "touchpad" => (touchpad::read, touchpad::write),
+        _ => (spi::read, spi::write),
+    }
 }
 
 /// !Send + !Sync, since apartment initialization and cleanup must be paired
@@ -143,11 +218,10 @@ impl SettingsProvider for WindowsProvider {
     fn read(&mut self, id: &str, target: &str) -> Result<ObservedValue, String> {
         let (value, raw) = if is_audio(id, target)? {
             audio::read(&audio::endpoint(&self.devices()?, target)?, id)?
-        } else if domain::is_power(id) {
-            power::read(id)?
         } else {
-            let value = spi::read(id)?;
-            (value.clone(), value)
+            let reading = adapter(id).0(id)?;
+            let raw = reading.raw();
+            (reading.value, raw)
         };
         let time = SystemTime::now()
             .duration_since(UNIX_EPOCH)
@@ -172,10 +246,8 @@ impl SettingsProvider for WindowsProvider {
         domain::validate_write(id, value)?;
         if is_audio(id, target)? {
             audio::write(&audio::endpoint(&self.devices()?, target)?, id, value)
-        } else if domain::is_power(id) {
-            power::write(id, value)
         } else {
-            spi::write(id, value)
+            adapter(id).1(id, value)
         }
     }
     fn verified(&mut self, observed: &ObservedValue, requested: &Value) -> bool {
@@ -227,31 +299,118 @@ pub fn launch(suffix: &str) -> Result<(), String> {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use domain::{Kind, settings::Spec};
+
+    fn accounts() -> impl Iterator<Item = &'static Spec> {
+        domain::settings::all().filter(|spec| !spec.id.starts_with("audio."))
+    }
+
+    /// Different valid values. Every choice is tried, since each has its own mapping.
+    fn alternatives(kind: Kind, before: &Value) -> Vec<Value> {
+        match kind {
+            Kind::Switch => vec![json!(before != true)],
+            Kind::Lines => vec![json!({"mode":"lines","count":9}), json!({"mode":"page"})],
+            Kind::Number(low, high) => [low, low + 1, low + (high - low) / 2, high]
+                .into_iter()
+                .take(if high > 100_000 { 2 } else { 4 })
+                .map(|n| json!(n))
+                .filter(|n| n != before)
+                .take(2)
+                .collect(),
+            Kind::Choice(labels) => (0..labels.len())
+                .map(|n| json!(n))
+                .filter(|n| n != before)
+                .collect(),
+        }
+    }
+
+    /// Changes every setting of this account, one at a time, and puts it back. Requires a
+    /// disposable account or VM and an explicit opt-in, so `--include-ignored` stays safe.
+    #[test]
+    #[ignore = "writes every setting on a disposable Windows account"]
+    fn live_write_and_restore() {
+        if std::env::var("RUSTDECK_DISPOSABLE_ACCOUNT").as_deref() != Ok("yes") {
+            println!("Skipped. Set RUSTDECK_DISPOSABLE_ACCOUNT=yes on a disposable account.");
+            return;
+        }
+        let only = std::env::var("RUSTDECK_ONLY").unwrap_or_default();
+        let mut provider = WindowsProvider::new().unwrap();
+        let (mut changed, mut skipped, mut failed) = (0, Vec::new(), Vec::new());
+        for spec in accounts().filter(|spec| spec.id.starts_with(&only)) {
+            let id = spec.id;
+            let before = match provider.read(id, "user") {
+                Ok(before) => before,
+                Err(e) => {
+                    println!("{id}: SKIPPED {e}");
+                    skipped.push(id);
+                    continue;
+                }
+            };
+            for other in alternatives(spec.kind, &before.value) {
+                let write = provider.write(id, "user", &other);
+                let now = provider.read(id, "user");
+                let taken =
+                    write.is_ok() && now.as_ref().is_ok_and(|now| provider.verified(now, &other));
+                let restore = provider.write(id, "user", &before.original());
+                let after = provider.read(id, "user");
+                let restored =
+                    restore.is_ok() && after.as_ref().is_ok_and(|after| after.unchanged(&before));
+                if taken && restored {
+                    println!("{id}: {} -> {other} -> {}", before.value, before.value);
+                    changed += 1;
+                } else {
+                    println!(
+                        "{id}: FAILED {} -> {other}: {write:?} {:?}, restored: {restore:?} {:?}",
+                        before.value,
+                        now.map(|o| o.value),
+                        after.map(|o| o.value)
+                    );
+                    failed.push(id);
+                    if !restored {
+                        break;
+                    }
+                }
+            }
+        }
+        println!(
+            "{changed} changes restored, {} unavailable here, {} failed",
+            skipped.len(),
+            failed.len()
+        );
+        assert!(failed.is_empty(), "{failed:?}");
+    }
+
     #[test]
     #[ignore = "read-only smoke test on an interactive Windows desktop"]
     fn live_reads() {
         let mut provider = WindowsProvider::new().unwrap();
         let (mut seen, mut unavailable) = (0, 0);
-        for entry in catalog::entries()
-            .iter()
-            .filter(|e| e.kind == "direct" && !e.id.starts_with("audio."))
-        {
-            match provider.read(entry.id, "user") {
+        let started = std::time::Instant::now();
+        let mut slowest = Vec::new();
+        for spec in accounts() {
+            let begin = std::time::Instant::now();
+            match provider.read(spec.id, "user") {
                 Ok(value) => {
-                    value.check(entry.id, "user").unwrap();
+                    value.check(spec.id, "user").unwrap();
                     seen += 1;
-                    println!("{}: OK", entry.id);
                 }
                 // Custom values and missing features are valid on a real desktop.
                 Err(e) => {
                     assert!(e.starts_with("2:") || e.starts_with("3:"), "{e}");
                     unavailable += 1;
-                    println!("{}: {e}", entry.id);
+                    println!("{}: {e}", spec.id);
                 }
             }
+            slowest.push((begin.elapsed(), spec.id));
         }
-        println!("{seen} readable, {unavailable} unavailable");
-        assert_eq!(seen + unavailable, 88);
+        println!(
+            "{seen} readable, {unavailable} unavailable, {:?} in total",
+            started.elapsed()
+        );
+        slowest.sort_unstable_by(|a, b| b.cmp(a));
+        for (time, id) in slowest.iter().take(8) {
+            println!("{time:?} {id}");
+        }
         let outputs = provider.outputs().unwrap();
         println!("{} connected outputs", outputs.len());
         for output in outputs {

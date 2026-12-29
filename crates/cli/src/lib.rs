@@ -97,6 +97,8 @@ fn control_catalog(fa: bool) -> Vec<Value> {
     catalog::entries().iter().filter(|e|e.kind=="direct").map(|e|{
         let input=if e.id=="mouse.lines" {
             json!({"type":"integer_or_page","min":0,"max":u32::MAX-1})
+        }else if let Some(labels)=domain::choices(e.id){
+            json!({"type":"choice","options":labels.iter().map(|(en,persian)|if fa{persian}else{en}).collect::<Vec<_>>()})
         }else if let Some((min,max))=domain::numeric_bounds(e.id){
             json!({"type":"integer","min":min,"max":max})
         }else{json!({"type":"boolean"})};
@@ -109,6 +111,15 @@ fn setting_value(id: &str, text: &str) -> Result<Value> {
         ("mouse.lines", "page") => json!({"mode":"page"}),
         ("mouse.lines", num) => {
             json!({"mode":"lines","count":num.parse::<u32>().map_err(|_|"2: Enter a nonnegative line count or page.")?})
+        }
+        // A choice accepts its name in either language or its position.
+        _ if let Some(position) = domain::choices(id).and_then(|labels| {
+            labels.iter().position(|(en, fa)| {
+                en.eq_ignore_ascii_case(text) || domain::normalize(fa) == domain::normalize(text)
+            })
+        }) =>
+        {
+            json!(position)
         }
         (_, "true" | "on") => json!(true),
         (_, "false" | "off") => json!(false),
@@ -233,12 +244,21 @@ impl Review<'_> {
             let device=outputs.iter().find(|o|o.id==c.before.target).map(|o|&o.name);
             json!({"id":c.before.id,"target":c.before.target,"device":device,"current":c.before.value,
                 "requested":domain::display_value(&c.before.id,&c.value),
-                "audioWarning":domain::needs_confirmation(c)&&!domain::affects_input(c),
-                "inputWarning":domain::affects_input(c)})
+                "audioWarning":domain::needs_confirmation(c)&&domain::caution(c).is_none(),
+                "caution":domain::caution(c).map(caution_text)})
         }).collect();
         json!({"profile":self.profile,"undoOf":self.undo,"changes":rows,
             "skipped":self.skipped,"historyLimit":retention,"confirmOutput":self.mapping,
             "requiresConfirmation":self.mapping||retention==0||self.changes.iter().any(domain::needs_confirmation)})
+    }
+}
+fn caution_text(reason: domain::Caution) -> &'static str {
+    match reason {
+        domain::Caution::Input => {
+            "Typing, clicking or pointing will respond differently. Filter keys ignores short key presses."
+        }
+        domain::Caution::Connection => "Wireless devices or the network can disconnect.",
+        domain::Caution::Protection => "This makes your account less protected.",
     }
 }
 fn confirm(prompt: &str, preview: &Value) -> Result<()> {
@@ -311,13 +331,13 @@ fn execute(
     if review
         .changes
         .iter()
-        .any(|c| domain::needs_confirmation(c) && !domain::affects_input(c))
+        .any(|c| domain::needs_confirmation(c) && domain::caution(c).is_none())
     {
         warnings.push("Volume will increase or an output will be unmuted.")
     }
-    if review.changes.iter().any(domain::affects_input) {
-        warnings.push("Typing or mouse buttons will respond differently. Filter keys ignores short key presses.")
-    }
+    let reasons: std::collections::BTreeSet<_> =
+        review.changes.iter().filter_map(domain::caution).collect();
+    warnings.extend(reasons.into_iter().map(caution_text));
     if !warnings.is_empty() {
         confirm(&warnings.join("\n"), &preview)?
     }
@@ -672,24 +692,38 @@ mod tests {
     }
     #[test]
     fn advertised_controls_use_valid_inputs_in_both_languages() {
+        // The rules and the catalog must name the same settings.
+        let mut rules: Vec<_> = domain::settings::all().map(|spec| spec.id).collect();
+        let mut listed: Vec<_> = catalog::entries()
+            .iter()
+            .filter(|e| e.kind == "direct")
+            .map(|e| e.id)
+            .collect();
+        rules.sort_unstable();
+        listed.sort_unstable();
+        assert_eq!(rules, listed);
         let english = control_catalog(false);
-        assert_eq!(
-            english.len(),
-            catalog::entries()
-                .iter()
-                .filter(|e| e.kind == "direct")
-                .count()
-        );
+        assert_eq!(english.len(), listed.len());
         for (row, translated) in english.iter().zip(control_catalog(true)) {
             let id = row["id"].as_str().unwrap();
             assert_eq!(row["id"], translated["id"]);
-            assert_eq!(row["input"], translated["input"]);
+            assert_eq!(row["input"]["type"], translated["input"]["type"]);
             assert!(!translated["title"].as_str().unwrap().trim().is_empty());
             let input = &row["input"];
             if input["type"] == "boolean" {
                 for value in ["true", "false"] {
                     assert!(setting_value(id, value).is_ok(), "{id}");
                 }
+            } else if input["type"] == "choice" {
+                let names = input["options"].as_array().unwrap();
+                let persian = translated["input"]["options"].as_array().unwrap();
+                assert_eq!(names.len(), persian.len());
+                for (i, (en, fa)) in names.iter().zip(persian).enumerate() {
+                    for text in [en.as_str().unwrap(), fa.as_str().unwrap(), &i.to_string()] {
+                        assert_eq!(setting_value(id, text), Ok(json!(i)), "{id} {text}");
+                    }
+                }
+                assert!(setting_value(id, &names.len().to_string()).is_err());
             } else {
                 for bound in ["min", "max"] {
                     assert!(setting_value(id, &input[bound].to_string()).is_ok(), "{id}");

@@ -256,15 +256,7 @@ mod tests {
             }
         }
         let count = |kind: &str| entries().iter().filter(|e| e.kind == kind).count();
-        assert_eq!(
-            (
-                count("nav"),
-                count("direct"),
-                count("manual"),
-                count("info")
-            ),
-            (19, 90, 4, 7)
-        );
+        assert_eq!((count("nav"), count("manual"), count("info")), (19, 4, 7));
         assert_eq!(links.len(), 179);
         for id in [
             "windowsupdate-action",

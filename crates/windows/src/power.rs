@@ -1,5 +1,6 @@
 //! Screen and sleep timeouts of the active power plan, in seconds. Zero means never.
 //! See https://learn.microsoft.com/windows/win32/api/powersetting/
+use crate::Reading;
 use serde_json::{Value, json};
 use windows::{
     Win32::{
@@ -56,8 +57,8 @@ fn active_plan() -> Result<GUID, String> {
     }
 }
 
-/// Returns the timeout and a raw value that also identifies the power plan.
-pub(super) fn read(id: &str) -> Result<(Value, Value), String> {
+/// The reading names the power plan, so switching plans blocks an undo.
+pub(super) fn read(id: &str) -> Result<Reading, String> {
     let t = timeout(id)?;
     let plan = active_plan()?;
     let mut seconds = 0;
@@ -84,18 +85,12 @@ pub(super) fn read(id: &str) -> Result<(Value, Value), String> {
     result
         .ok()
         .map_err(|e| super::error("PowerReadValueIndex", e))?;
-    Ok((
-        json!(seconds),
-        json!({"plan":format!("{plan:?}"),"seconds":seconds}),
-    ))
+    Ok(Reading::of(format!("{plan:?}"), json!(seconds)))
 }
 
 pub(super) fn write(id: &str, value: &Value) -> Result<(), String> {
     let t = timeout(id)?;
-    let seconds = value
-        .as_u64()
-        .and_then(|n| u32::try_from(n).ok())
-        .ok_or("2: Expected seconds")?;
+    let seconds = crate::word(value)?;
     let plan = active_plan()?;
     // SAFETY: all GUIDs outlive these synchronous calls.
     let result = unsafe {
@@ -132,7 +127,7 @@ mod tests {
     #[test]
     fn every_power_entry_has_a_distinct_timeout() {
         let mut seen = Vec::new();
-        for entry in catalog::entries().iter().filter(|e| domain::is_power(e.id)) {
+        for entry in domain::settings::all().filter(|spec| spec.id.starts_with("power.")) {
             let t = timeout(entry.id).unwrap();
             let key = (t.group, t.setting, t.battery);
             assert!(!seen.contains(&key), "{}", entry.id);
@@ -142,36 +137,5 @@ mod tests {
         }
         assert_eq!(seen.len(), 4);
         assert!(timeout("power.other").is_err());
-    }
-
-    /// Changes the active power plan, then puts every timeout back. Requires a disposable
-    /// account or VM and an explicit opt-in, so including ignored tests is still safe.
-    #[test]
-    #[ignore = "writes power timeouts on a disposable Windows account"]
-    fn live_power_write_and_restore() {
-        if std::env::var("RUSTDECK_DISPOSABLE_ACCOUNT").as_deref() != Ok("yes") {
-            println!("Skipped. Set RUSTDECK_DISPOSABLE_ACCOUNT=yes on a disposable account.");
-            return;
-        }
-        for id in [
-            "power.screenOffPlugged",
-            "power.screenOffBattery",
-            "power.sleepPlugged",
-            "power.sleepBattery",
-        ] {
-            let (before, raw) = read(id).unwrap();
-            let other = if before == json!(1260) {
-                json!(1320)
-            } else {
-                json!(1260)
-            };
-            let changed = write(id, &other).and_then(|()| read(id));
-            let restored = write(id, &before).and_then(|()| read(id));
-            assert_eq!(restored, Ok((before.clone(), raw.clone())), "{id}");
-            let (value, plan) = changed.unwrap();
-            assert_eq!(value, other, "{id}");
-            assert_eq!(plan["plan"], raw["plan"], "{id}");
-            println!("{id}: {before} -> {other} -> {before}");
-        }
     }
 }

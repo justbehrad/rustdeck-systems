@@ -1,5 +1,6 @@
 //! SystemParametersInfoW actions have different conventions even for scalars.
 //! See https://learn.microsoft.com/windows/win32/api/winuser/nf-winuser-systemparametersinfow
+use crate::{Reading, custom, switch, word};
 use serde_json::{Value, json};
 use windows::Win32::UI::Accessibility::*;
 use windows::Win32::UI::HiDpi::GetSystemMetricsForDpi;
@@ -157,10 +158,10 @@ fn action(id: &str) -> Result<Action, String> {
         "system.beep" => (SPI_GETBEEP, SPI_SETBEEP, UiBool),
         "display.smoothing" => (SPI_GETFONTSMOOTHING, SPI_SETFONTSMOOTHING, UiBool),
         "accessibility.caretWidth" => (SPI_GETCARETWIDTH, SPI_SETCARETWIDTH, Pv),
-        "system.arrange" => (SPI_GETWINARRANGING, SPI_SETWINARRANGING, Bool),
-        "system.dock" => (SPI_GETDOCKMOVING, SPI_SETDOCKMOVING, Bool),
-        "system.dragRestore" => (SPI_GETDRAGFROMMAXIMIZE, SPI_SETDRAGFROMMAXIMIZE, Bool),
-        "system.snapSize" => (SPI_GETSNAPSIZING, SPI_SETSNAPSIZING, Bool),
+        "system.arrange" => (SPI_GETWINARRANGING, SPI_SETWINARRANGING, UiBool),
+        "system.dock" => (SPI_GETDOCKMOVING, SPI_SETDOCKMOVING, UiBool),
+        "system.dragRestore" => (SPI_GETDRAGFROMMAXIMIZE, SPI_SETDRAGFROMMAXIMIZE, UiBool),
+        "system.snapSize" => (SPI_GETSNAPSIZING, SPI_SETSNAPSIZING, UiBool),
         "system.dragContent" => (SPI_GETDRAGFULLWINDOWS, SPI_SETDRAGFULLWINDOWS, UiBool),
         "mouse.doubleClickTime" => {
             return Ok(Action {
@@ -328,12 +329,6 @@ fn action(id: &str) -> Result<Action, String> {
     })
 }
 
-/// A value we could not restore must stay read-only, like an out of range number.
-fn custom() -> String {
-    "3: Windows reports a custom value that cannot be restored here. Use the Windows control panel."
-        .into()
-}
-
 impl Record {
     fn get(&self, flags: u32) -> Result<bool, String> {
         if self.available != 0 && flags & self.available == 0 {
@@ -420,19 +415,6 @@ impl Action {
     }
 }
 
-fn word(value: &Value) -> Result<u32, String> {
-    value
-        .as_u64()
-        .and_then(|n| u32::try_from(n).ok())
-        .ok_or_else(|| "2: Expected unsigned DWORD".into())
-}
-
-fn switch(value: &Value) -> Result<bool, String> {
-    value
-        .as_bool()
-        .ok_or_else(|| "2: Expected boolean".to_string())
-}
-
 // Unlike the scalar GETs and SETs, both ANIMATION actions require the structure's
 // size in two places. Keep the pointer local for the duration of this call.
 fn animation(
@@ -450,7 +432,11 @@ fn animation(
     Ok(info.iMinAnimate != 0)
 }
 
-pub(super) fn read(id: &str) -> Result<Value, String> {
+pub(super) fn read(id: &str) -> Result<Reading, String> {
+    value(id).map(Reading::from)
+}
+
+fn value(id: &str) -> Result<Value, String> {
     let action = action(id)?;
     let get = match action.get {
         Source::Parameter(get) => SYSTEM_PARAMETERS_INFO_ACTION(get),
@@ -563,13 +549,19 @@ pub(super) fn write(id: &str, value: &Value) -> Result<(), String> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// Every identifier without a module of its own must be defined here.
+    fn ours() -> impl Iterator<Item = &'static domain::settings::Spec> {
+        domain::settings::all().filter(|spec| {
+            !spec.id.starts_with("audio.")
+                && std::ptr::fn_addr_eq(crate::adapter(spec.id).0, read as crate::Read)
+        })
+    }
     #[test]
     fn catalog_actions_are_distinct_and_round_trip_without_writing() {
         let mut getters = std::collections::BTreeSet::new();
         let mut setters = std::collections::BTreeSet::new();
-        for entry in catalog::entries().iter().filter(|e| {
-            e.kind == "direct" && !e.id.starts_with("audio.") && !domain::is_power(e.id)
-        }) {
+        for entry in ours() {
             let id = entry.id;
             let act = action(id).unwrap();
             // Switches within one structure share a getter and a setter, never a bit.
@@ -604,7 +596,10 @@ mod tests {
                 assert_eq!(ui & pv, 0, "{id}");
             }
         }
-        assert_eq!((getters.len(), setters.len()), (84, 84));
+        assert_eq!(
+            (getters.len(), setters.len()),
+            (ours().count(), ours().count())
+        );
         let getters: std::collections::BTreeSet<_> = getters
             .iter()
             .filter_map(|(source, _)| match source {
@@ -673,51 +668,6 @@ mod tests {
         }
     }
 
-    /// Changes this account, then puts every value back. Requires a disposable
-    /// account or VM and an explicit opt-in, so including ignored tests is still safe.
-    #[test]
-    #[ignore = "writes every setting on a disposable Windows account"]
-    fn live_write_and_restore() {
-        if std::env::var("RUSTDECK_DISPOSABLE_ACCOUNT").as_deref() != Ok("yes") {
-            println!("Skipped. Set RUSTDECK_DISPOSABLE_ACCOUNT=yes on a disposable account.");
-            return;
-        }
-        let mut failed = Vec::new();
-        for entry in catalog::entries().iter().filter(|e| {
-            e.kind == "direct" && !e.id.starts_with("audio.") && !domain::is_power(e.id)
-        }) {
-            let id = entry.id;
-            let before = match read(id) {
-                Ok(value) => value,
-                Err(e) => {
-                    println!("{id}: not readable, {e}");
-                    continue;
-                }
-            };
-            if domain::validate(id, &before).is_err() {
-                println!("{id}: custom value {before}");
-                continue;
-            }
-            let other = match (&before, domain::numeric_bounds(id)) {
-                (Value::Bool(on), _) => json!(!on),
-                (_, Some((lo, _))) if before != json!(lo + 1) => json!(lo + 1),
-                (_, Some((lo, _))) => json!(lo),
-                _ => json!({"mode":"lines","count":9}),
-            };
-            let changed = write(id, &other).and_then(|()| read(id));
-            let restored = write(id, &before).and_then(|()| read(id));
-            // Leave the remaining settings alone once one cannot be put back.
-            assert_eq!(restored.as_ref(), Ok(&before), "{id} was not restored");
-            if changed.as_ref() == Ok(&other) {
-                println!("{id}: {before} -> {other} -> {before}");
-            } else {
-                println!("{id}: FAILED {before} -> {changed:?}");
-                failed.push(id);
-            }
-        }
-        assert!(failed.is_empty(), "{failed:?}");
-    }
-
     #[test]
     fn non_scalar_actions_use_their_special_call_paths() {
         let interval = action("mouse.doubleClickTime").unwrap();
@@ -769,10 +719,10 @@ mod tests {
             ("system.beep", json!(true), 1, 0),
             ("display.smoothing", json!(true), 1, 0),
             ("accessibility.caretWidth", json!(2), 0, 2),
-            ("system.arrange", json!(true), 0, 1),
-            ("system.dock", json!(true), 0, 1),
-            ("system.dragRestore", json!(true), 0, 1),
-            ("system.snapSize", json!(true), 0, 1),
+            ("system.arrange", json!(true), 1, 0),
+            ("system.dock", json!(true), 1, 0),
+            ("system.dragRestore", json!(true), 1, 0),
+            ("system.snapSize", json!(true), 1, 0),
             ("system.dragContent", json!(true), 1, 0),
             ("mouse.doubleClickTime", json!(450), 450, 0),
             ("mouse.trails", json!(4), 4, 0),
