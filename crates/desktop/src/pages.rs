@@ -150,7 +150,7 @@ impl App {
                         .map(|c| display_value(id, &c.value))
                         .unwrap_or_else(|| o.value.clone());
                     let now = self.display(id, &o.value);
-                    let target = if e.category == "audio" {
+                    let target = if id.starts_with("audio.") {
                         format!("{} · ", self.output_name(&o.target))
                     } else {
                         String::new()
@@ -297,28 +297,89 @@ impl App {
             0
         };
         let filter = self.t("Category", "دسته‌بندی");
+        let included = |e: &catalog::Entry| index == 0 || sections[index - 1] == e.category;
+        let total = domain::settings::all()
+            .filter_map(|s| catalog::find(s.id))
+            .filter(|e| included(e))
+            .count();
+        let available = domain::settings::all()
+            .filter_map(|s| catalog::find(s.id))
+            .filter(|e| included(e) && self.observed(e.id).is_some())
+            .count();
+        let status = self.t("Show", "نمایش");
         let mut groups = vec![group(
             "",
-            vec![row(
-                "filter",
-                &filter,
-                self.t(
-                    "Changes stay in your draft until you apply them.",
-                    "تغییرها تا زمان اعمال در پیش‌نویس می‌مانند.",
+            vec![
+                row(
+                    "filter",
+                    &filter,
+                    self.t(
+                        "Changes stay in your draft until you apply them.",
+                        "تغییرها تا زمان اعمال در پیش‌نویس می‌مانند.",
+                    ),
+                    vec![choice("controlFilter", &filter, labels, index)],
                 ),
-                vec![choice("controlFilter", &filter, labels, index)],
-            )],
+                row(
+                    "control-status",
+                    &status,
+                    self.t(
+                        &format!("{available} of {total} available on this PC"),
+                        &format!("{available} از {total} مورد در این دستگاه در دسترس است"),
+                    ),
+                    vec![choice(
+                        "controlStatus",
+                        &status,
+                        vec![
+                            self.t("All", "همه"),
+                            self.t("Available", "در دسترس"),
+                            self.t("Unavailable", "خارج از دسترس"),
+                            self.t("In draft", "در پیش‌نویس"),
+                        ],
+                        self.control_status,
+                    )],
+                ),
+            ],
         )];
         for (i, cat) in sections.into_iter().enumerate() {
             if index != 0 && i + 1 != index {
                 continue;
             }
             let mut rows = Vec::new();
+            let items = direct_in(cat)
+                .filter(|e| match self.control_status {
+                    1 => self.observed(e.id).is_some(),
+                    2 => self.observed(e.id).is_none(),
+                    3 => self
+                        .observed(e.id)
+                        .is_some_and(|o| self.draft.iter().any(|d| d.before.same_key(o))),
+                    _ => true,
+                })
+                .collect::<Vec<_>>();
+            if items.is_empty() {
+                continue;
+            }
             if cat == "audio" {
                 rows.push(self.output_selector());
             }
-            rows.extend(direct_in(cat).map(|e| self.item(e.id, false)));
+            rows.extend(items.into_iter().map(|e| self.item(e.id, false)));
             groups.push(group(self.name(cat), rows));
+        }
+        if groups.len() == 1 {
+            groups.push(group(
+                "",
+                vec![row(
+                    "controls-empty",
+                    self.t("No matching controls", "موردی پیدا نشد"),
+                    self.t(
+                        "Try another category or filter.",
+                        "دسته یا فیلتر دیگری را انتخاب کنید.",
+                    ),
+                    vec![btn(
+                        "nav:controls",
+                        self.t("Clear filters", "پاک کردن فیلترها"),
+                    )],
+                )],
+            ));
         }
         groups
     }
@@ -417,6 +478,61 @@ impl App {
     fn profiles_view(&self, home: bool) -> Vec<Value> {
         let mut g = vec![];
         let review = self.t("Review", "مرور");
+        let defaults = self.defaults();
+        let mut tools = vec![];
+        if !home {
+            let mut labels = vec![self.t("No default", "بدون پیش‌فرض")];
+            labels.extend(
+                self.profiles
+                    .iter()
+                    .filter(|p| !p.settings.is_empty())
+                    .map(|p| p.name.clone()),
+            );
+            let index = defaults
+                .and_then(|p| labels.iter().skip(1).position(|n| n == &p.name))
+                .map_or(0, |i| i + 1);
+            if labels.len() > 1 {
+                tools.push(choice(
+                    "defaults:select",
+                    &self.t("My defaults", "پیش‌فرض‌های من"),
+                    labels,
+                    index,
+                ));
+            } else {
+                tools.push(btn(
+                    "ed:capture",
+                    self.t("Capture current settings", "ثبت تنظیمات فعلی"),
+                ));
+            }
+        }
+        if defaults.is_some() {
+            tools.push(btn("defaults:review", &review))
+        }
+        if !tools.is_empty() {
+            let text = defaults
+                .map(|p| {
+                    format!(
+                        "{}  ·  {}",
+                        p.name,
+                        self.t("Review before applying", "مرور پیش از اعمال")
+                    )
+                })
+                .unwrap_or_else(|| {
+                    self.t(
+                        "Pick a saved profile to review from Home. It never runs automatically.",
+                        "یک پروفایل را برای مرور از خانه انتخاب کنید. خودکار اجرا نمی‌شود.",
+                    )
+                });
+            g.push(group(
+                "",
+                vec![row(
+                    "my-defaults",
+                    self.t("My defaults", "پیش‌فرض‌های من"),
+                    text,
+                    tools,
+                )],
+            ));
+        }
         let last = |p: &Profile| {
             self.runs
                 .iter()
@@ -545,7 +661,18 @@ impl App {
             )
         };
         let auto = self.t("Automatic", "خودکار");
-        vec![group(self.t("Appearance","ظاهر"),vec![
+        let pages = crate::state::OPENING_PAGES;
+        let pages_localized = pages
+            .iter()
+            .map(|id| match *id {
+                "resources" => self.t("Performance", "کارایی"),
+                "controls" => self.t("All controls", "همهٔ کنترل‌ها"),
+                _ => self.name(id),
+            })
+            .collect();
+        vec![group(self.t("Startup","راه‌اندازی"),vec![
+            opt("opening",self.t("Open RustDeck on","صفحهٔ شروع"),self.t("Choose your start page. Win+I still opens Windows Settings.","صفحهٔ اول را انتخاب کنید. کلید Win+I تنظیمات ویندوز را باز می‌کند."),pages,pages_localized)
+        ]),group(self.t("Appearance","ظاهر"),vec![
  opt("theme",self.t("Theme","پوسته"),self.t("Automatic follows RustyFiles or Windows.","خودکار از RustyFiles یا ویندوز پیروی می‌کند."),&["auto","light","dark","system"],vec![auto.clone(),self.t("Light","روشن"),self.t("Dark","تیره"),self.t("Windows","ویندوز")]),
  opt("material",self.t("Window material","جنس پنجره"),self.t("Liquid glass processes the desktop locally on the GPU. Windows may exclude this window from recordings.","شیشه مایع تصویر دسکتاپ را به‌صورت محلی پردازش می‌کند. ممکن است پنجره در ضبط صفحه دیده نشود."),&["auto","solid","mica","acrylic","glass"],vec![auto.clone(),self.t("Solid","مات"),"Mica".into(),"Acrylic".into(),self.t("Liquid glass","شیشه مایع")]),
  opt("lang",self.t("Language","زبان"),String::new(),&["auto","en","fa"],vec![auto,"English".into(),"فارسی".into()]),
@@ -559,7 +686,11 @@ impl App {
     }
     fn update_row(&self) -> Value {
         let title = self.t("Updates", "به‌روزرسانی");
-        if ui::look::path().is_some() {
+        if ui::look::path().is_some()
+            || !std::env::current_exe()
+                .ok()
+                .is_some_and(|p| p.with_file_name("rustdeck.com").is_file())
+        {
             return row(
                 "updates",
                 title,
@@ -608,6 +739,12 @@ impl App {
         let mut items = Vec::new();
         self.net_search(q, &mut items);
         let query = catalog::normalize(q.trim_start_matches('>'));
+        if !query.is_empty()
+            && catalog::normalize("my defaults default profile پیش‌فرض‌های من پروفایل پیش‌فرض")
+                .contains(&query)
+        {
+            items.push(json!({"label":self.t("My defaults","پیش‌فرض‌های من"),"a":"nav:profiles","icon":"\u{e9e9}","group":self.name("profiles")}));
+        }
         for (page, label, terms, symbol) in [
             (
                 "resources",
@@ -703,6 +840,8 @@ impl App {
     }
     fn caution_text(&self, reason: Caution) -> String {
         match reason {
+            Caution::Microphone => self.t("Unmuting can expose sound to apps with microphone access.","با روشن شدن میکروفون، برنامه‌های مجاز ممکن است صدا را دریافت کنند."),
+            Caution::Proxy => self.t("Changing proxy detection may disrupt access or route traffic through a network-provided proxy.","تغییر شناسایی پروکسی ممکن است دسترسی را مختل کند یا ترافیک را از پروکسی پیشنهادی شبکه عبور دهد."),
             Caution::Input => self.t(
                 "Typing, clicking or pointing will respond differently, also in RustDeck. Filter keys ignores short key presses.",
                 "پاسخ صفحه‌کلید، کلیک یا نشانگر، در این برنامه هم، تغییر می‌کند. فیلتر کلیدها فشردن‌های کوتاه را نادیده می‌گیرد.",

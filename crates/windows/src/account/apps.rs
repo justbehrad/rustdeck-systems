@@ -1,4 +1,73 @@
-//! Typing, gaming, AutoPlay, devices and privacy.
-use super::Entry;
-
-pub(super) const ENTRIES: &[Entry] = &[];
+use super::{Entry, Stored};
+pub(super) const ENTRIES: &[Entry] = &[
+    Entry {
+        id: "gaming.mode",
+        key: r"Software\Microsoft\GameBar",
+        name: "AutoGameModeEnabled",
+        stored: Stored::On,
+        area: "",
+    },
+    Entry {
+        id: "gaming.controller",
+        key: r"Software\Microsoft\GameBar",
+        name: "UseNexusForGameBarEnabled",
+        stored: Stored::On,
+        area: "",
+    },
+    Entry {
+        id: "typing.capitalize",
+        key: r"Software\Microsoft\input\Settings",
+        name: "EnableAutoShiftEngage",
+        stored: Stored::On,
+        area: "",
+    },
+    Entry {
+        id: "typing.period",
+        key: r"Software\Microsoft\input\Settings",
+        name: "EnableDoubleTapSpace",
+        stored: Stored::On,
+        area: "",
+    },
+    Entry {
+        id: "typing.autocorrect",
+        key: r"Software\Microsoft\input\Settings",
+        name: "EnableAutocorrection",
+        stored: Stored::On,
+        area: "",
+    },
+    Entry {
+        id: "typing.dictationKey",
+        key: r"Software\Microsoft\input\Settings",
+        name: "IsVoiceTypingKeyEnabled",
+        stored: Stored::On,
+        area: "",
+    },
+    Entry {
+        id: "typing.multilingual",
+        key: r"Software\Microsoft\input\Settings",
+        name: "MultilingualEnabled",
+        stored: Stored::On,
+        area: "",
+    },
+    Entry {
+        id: "typing.keyBackground",
+        key: r"Software\Microsoft\TabletTip\1.7",
+        name: "IsKeyBackgroundEnabled",
+        stored: Stored::On,
+        area: "",
+    },
+    Entry {
+        id: "typing.keySize",
+        key: r"Software\Microsoft\TabletTip\1.7",
+        name: "KeyLabelSize",
+        stored: Stored::Words(&[0, 1, 2]),
+        area: "",
+    },
+    Entry {
+        id: "autoplay.media",
+        key: r"Software\Microsoft\Windows\CurrentVersion\Explorer\AutoplayHandlers",
+        name: "DisableAutoplay",
+        stored: Stored::Inverted,
+        area: "",
+    },
+];

@@ -21,6 +21,9 @@ public partial class View {
   tests.Enqueue(()=>Send("pref:lang","1"));
   tests.Enqueue(()=>Send("pref:theme","2"));
   tests.Enqueue(()=>Capture("home"));
+  tests.Enqueue(()=>Send("pref:opening","3"));
+  tests.Enqueue(()=>{if(S(prefs,"opening")!="network")throw new Exception("Startup choice missing");});
+  tests.Enqueue(()=>Send("pref:opening","0"));
   tests.Enqueue(()=>Send("nav:about"));
   tests.Enqueue(()=>{
    var json=new System.Web.Script.Serialization.JavaScriptSerializer().Serialize(data);
@@ -70,6 +73,7 @@ public partial class View {
   tests.Enqueue(()=>Send("net:subnet","192.0.2.42/24"));
   tests.Enqueue(()=>{if(!anchors.ContainsKey("subnet-result"))throw new Exception("Subnet results missing");Capture("subnet");});
   tests.Enqueue(()=>Send("net:4"));
+  tests.Enqueue(()=>{if(!anchors.ContainsKey("proxy.autoDetect"))throw new Exception("Network control missing");});
   tests.Enqueue(()=>Send("nav:home"));
   tests.Enqueue(()=>Send("template:0"));
   tests.Enqueue(()=>Send("nav:devices"));
@@ -87,6 +91,16 @@ public partial class View {
   tests.Enqueue(()=>Send("ed:add:mouse.speed"));
   tests.Enqueue(()=>Send("ed:save"));
   tests.Enqueue(()=>{if(!anchors.ContainsKey("profile0"))throw new Exception("Profile save failed");});
+  tests.Enqueue(()=>Send("defaults:select","1"));
+  tests.Enqueue(()=>Send("nav:home"));
+  tests.Enqueue(()=>{if(!anchors.ContainsKey("my-defaults")||S(prefs,"defaults")!="QA")throw new Exception("Default not on Home");});
+  tests.Enqueue(()=>Send("defaults:review"));
+  tests.Enqueue(()=>Send("discard"));
+  tests.Enqueue(()=>Send("nav:profiles"));
+  tests.Enqueue(()=>Send("ed:edit:0"));
+  tests.Enqueue(()=>Send("ed:name","QA 1"));
+  tests.Enqueue(()=>Send("ed:save"));
+  tests.Enqueue(()=>{if(S(prefs,"defaults")!="QA 1")throw new Exception("Rename lost default");});
   tests.Enqueue(()=>Send("ed:new"));
   tests.Enqueue(()=>Send("ed:name","QA 2"));
   tests.Enqueue(()=>Send("ed:add:keyboard.rate"));
@@ -104,6 +118,7 @@ public partial class View {
    string route=id;tests.Enqueue(()=>Send("nav:"+route));tests.Enqueue(()=>{if(S(data,"page")!=route)throw new Exception("Navigation failed "+route);});
   }
   tests.Enqueue(()=>Send("delete:0"));
+  tests.Enqueue(()=>{if(S(prefs,"defaults")!="")throw new Exception("Deleted profile still default");});
   tests.Enqueue(()=>Send("pref:theme","1"));
   tests.Enqueue(()=>Capture("light"));
   tests.Enqueue(()=>Send("pref:lang","2"));

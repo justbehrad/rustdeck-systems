@@ -35,7 +35,7 @@ fn take_text(text: PWSTR) -> Result<String, String> {
     }
 }
 
-fn id(device: &IMMDevice) -> Result<String, String> {
+pub(super) fn id(device: &IMMDevice) -> Result<String, String> {
     // SAFETY: caller keeps device alive, take_text frees its allocated return value.
     take_text(unsafe { device.GetId() }.map_err(|e| error("GetId", e))?)
 }

@@ -1,6 +1,10 @@
-# فهرست کامل قابلیت‌های RustDeck Systems نسخهٔ ۰٫۲٫۰
+<!-- catalog:intro:begin -->
 
-برای جست‌وجو در برنامه Ctrl+K را بزنید و نام فارسی یا انگلیسی را بنویسید. بخش «همهٔ کنترل‌ها» در خانه، ۹۰ تنظیم قابل ویرایش را یکجا نشان می‌دهد. برنامه مقدار فعلی را می‌خواند و پیش‌نویس را برای مرور نشان می‌دهد. «اعمال» تنظیم ویندوز را تغییر می‌دهد. اگر مقدار یا دستگاه عوض شده باشد ممکن است بازگردانی ممکن نباشد.
+# فهرست قابلیت‌های RustDeck Systems نسخهٔ ۰٫۳٫۰
+
+برای جست‌وجو در برنامه Ctrl+K را بزنید و نام فارسی یا انگلیسی را بنویسید. در صفحهٔ خانه، «همهٔ کنترل‌ها» فهرست ۱۸۱ تنظیم مستقیم را بر اساس گروه نشان می‌دهد. دسترسی هر گزینه به دستگاه، نسخهٔ ویندوز و سیاست‌های حساب بستگی دارد. تغییرها ابتدا به پیش‌نویس می‌روند. پیش از «اعمال» مقادیر را مرور کنید. اگر دستگاه یا مقدار عوض شده باشد ممکن است بازگردانی امکان‌پذیر نباشد.
+
+<!-- catalog:intro:end -->
 
 ## امکانات برنامه
 
@@ -26,11 +30,21 @@
 | ماشین حساب | تخمین زمان انتقال از روی حجم و سرعت |
 | زیرشبکه | محاسبهٔ آفلاین CIDR برای IPv4 و IPv6، محدوده، اندازه و کپی نتیجه |
 
+## نکاتی پیش از تغییر
+
+- **برق و باتری** — تغییرها روی طرح برق فعال ذخیره می‌شوند. اگر طرح عوض شود، دوباره تنظیمات را مرور کنید. عملکرد واقعی دکمه‌ها، درِ لپ‌تاپ، نور صفحه و پردازنده به سخت‌افزار و سیاست ویندوز بستگی دارد.
+- **منطقه و زبان** — قالب اعداد، واحد اندازه‌گیری و آغاز هفته روی برنامه‌های سازگار در همین حساب اثر می‌گذارند. بعضی برنامه‌ها تا باز شدن دوباره قالب قبلی را به‌کار می‌برند.
+- **میکروفون و صدا** — بی‌صدا کردن ورودی مربوط به میکروفون پیش‌فرض چندرسانه‌ای است و چیزی ضبط نمی‌کند. برای تغییر خروجی، دستگاه مورد نظر را انتخاب کنید.
+- **شبکه** — تشخیص خودکار پروکسی ممکن است مسیر درخواست‌های ویندوز را تغییر دهد. برای تعیین نشانی پروکسی و تنظیم VPN یا DNS از تنظیمات ویندوز استفاده کنید. خاموش کردن وای‌فای یا بلوتوث می‌تواند اتصال شبکه، ماوس یا صفحه‌کلید را قطع کند.
+- **دستگاه‌ها و ظاهر** — تنظیمات تاچ‌پد دقیق به مدل دستگاه و بیلد ویندوز وابسته‌اند. برای دیدن بعضی تغییرهای فایل اکسپلورر ممکن است لازم باشد پنجره را ببندید و دوباره باز کنید.
+
 ## فهرست جست‌وجو
 
-جمعاً ۲۹۹ مورد در فهرست وجود دارد. نسخهٔ منتشرشدهٔ ۰٫۲٫۰ شامل ۵۲ کنترل مستقیم است و ۳۸ کنترل دیگر در کد فعلی قرار دارند و با انتشار بعدی عرضه می‌شوند. هر ردیف زیر یک مدخل جست‌وجو است. صفحات داخلی مانند مقایسه و ابزارهای شبکه جداگانه در بخش بالا توضیح داده شده‌اند. نسخه، سیاست‌های ویندوز و سخت‌افزار می‌توانند دسترسی را محدود کنند. [گزارش آزمون‌ها](qa.md) و [جدول شرایط و مسیرها](coverage.md) جزئیات بیشتری دارند.
+<!-- catalog:rows:begin -->
 
-## ۹۰ کنترل مستقیم
+هر کدام از ۳۹۰ ردیف زیر یک مدخل جست‌وجو است. بخش «پیوندها» صفحهٔ مربوط را در تنظیمات ویندوز باز می‌کند. مسیرهای دستی محل انجام کار را نشان می‌دهند. [گزارش آزمون‌ها](qa.md) و [جدول شرایط و مسیرها](coverage.md) جزئیات بیشتری دارند.
+
+## ۱۸۱ کنترل مستقیم
 
 | گروه | نام فارسی | نام انگلیسی | شناسه |
 |---|---|---|---|
@@ -63,8 +77,19 @@
 | دسترس‌پذیری | بیشترین سرعت کلیدهای ماوس | Mouse keys top speed | `accessibility.mouseKeysSpeed` |
 | دسترس‌پذیری | زمان رسیدن کلیدهای ماوس به بیشترین سرعت (میلی‌ثانیه) | Mouse keys time to top speed (ms) | `accessibility.mouseKeysRamp` |
 | دسترس‌پذیری | نمایش محل لمس (۰ خاموش، ۱ روشن، ۲ بزرگ‌تر) | Touch feedback (0 off, 1 on, 2 larger) | `accessibility.touchFeedback` |
+| برنامه‌ها | نمایش پسوند نام فایل‌ها | Show file name extensions | `explorer.showExtensions` |
+| برنامه‌ها | نمایش فایل‌ها و پوشه‌های پنهان | Show hidden files and folders | `explorer.showHidden` |
+| برنامه‌ها | انتخاب فایل‌ها با کادر انتخاب | Use checkboxes to select items | `explorer.checkboxes` |
+| برنامه‌ها | نمایش پیش‌نمایش بندانگشتی | Show thumbnail previews | `explorer.thumbnails` |
+| برنامه‌ها | نمایش آیکون نوع فایل روی تصویر بندانگشتی | Show file icons on thumbnails | `explorer.typeOverlay` |
+| برنامه‌ها | نمایش توضیحات فایل و پوشه با مکث نشانگر | Show file and folder descriptions on hover | `explorer.infoTips` |
+| برنامه‌ها | نمایش نوار وضعیت فایل اکسپلورر | Show the File Explorer status bar | `explorer.statusBar` |
+| برنامه‌ها | نمایش رنگی نام فایل‌های فشرده و رمزگذاری‌شده | Color compressed and encrypted file names | `explorer.colorNames` |
+| برنامه‌ها | باز کردن پنجره‌های پوشه در پردازش جداگانه | Launch folder windows in a separate process | `explorer.separateProcess` |
+| برنامه‌ها | درخواست تأیید پیش از انتقال به سطل بازیافت | Confirm before moving items to the Recycle Bin | `explorer.confirmRecycle` |
 | صدا | بلندی صدای خروجی | Output volume | `audio.volume` |
 | صدا | بی‌صدا کردن خروجی | Mute output | `audio.mute` |
+| صدا | بی‌صدا کردن میکروفون پیش‌فرض | Mute default microphone | `microphone.mute` |
 | دستگاه‌ها | سرعت نشانگر | Pointer speed | `mouse.speed` |
 | دستگاه‌ها | نمایش محل نشانگر | Locate pointer | `mouse.locate` |
 | دستگاه‌ها | پنهان کردن نشانگر هنگام تایپ | Hide pointer while typing | `mouse.hideTyping` |
@@ -90,10 +115,46 @@
 | دستگاه‌ها | ارتفاع محدودهٔ دو کلیک (پیکسل) | Double-click area height (px) | `mouse.doubleClickHeight` |
 | دستگاه‌ها | فاصلهٔ افقی پیش از شروع کشیدن (پیکسل) | Horizontal distance before dragging starts (px) | `mouse.dragWidth` |
 | دستگاه‌ها | فاصلهٔ عمودی پیش از شروع کشیدن (پیکسل) | Vertical distance before dragging starts (px) | `mouse.dragHeight` |
+| دستگاه‌ها | پخش خودکار رسانه‌ها و دستگاه‌ها | AutoPlay for media and devices | `autoplay.media` |
+| دستگاه‌ها | فعال ماندن صفحهٔ لمسی با اتصال ماوس | Leave touchpad on when a mouse is connected | `touchpad.keepActive` |
+| دستگاه‌ها | بازخورد لرزشی پد لمسی | Haptic feedback | `touchpad.feedback` |
+| دستگاه‌ها | ضربه برای کلیک | Tap to click | `touchpad.tap` |
+| دستگاه‌ها | دو ضربه و کشیدن | Double tap and drag | `touchpad.tapDrag` |
+| دستگاه‌ها | ضربهٔ دو انگشتی برای راست‌کلیک | Two-finger tap to right-click | `touchpad.twoTap` |
+| دستگاه‌ها | راست‌کلیک در گوشهٔ پایین | Lower corner for right-click | `touchpad.rightZone` |
+| دستگاه‌ها | پیروی از شتاب ماوس | Follow mouse acceleration | `touchpad.acceleration` |
+| دستگاه‌ها | پیمایش با دو انگشت | Two-finger scroll | `touchpad.scroll` |
+| دستگاه‌ها | بزرگ‌نمایی با دو انگشت | Pinch to zoom | `touchpad.zoom` |
+| دستگاه‌ها | وارونه کردن جهت پیمایش | Reverse scrolling direction | `touchpad.reverse` |
+| دستگاه‌ها | حساسیت پد لمسی | Touchpad sensitivity | `touchpad.sensitivity` |
+| دستگاه‌ها | سرعت نشانگر پد لمسی | Touchpad cursor speed | `touchpad.speed` |
+| دستگاه‌ها | رادیوی بلوتوث | Bluetooth radio | `radio.bluetooth` |
 | نمایشگر | هموارسازی لبه‌های حروف | Smooth font edges | `display.smoothing` |
 | نمایشگر | کنتراست متن ClearType | ClearType text contrast | `display.clearTypeContrast` |
 | نمایشگر | استفاده از ClearType در هموارسازی حروف | Use ClearType when smoothing fonts | `display.clearType` |
 | نمایشگر | ترتیب زیرپیکسل RGB برای ClearType (خاموش یعنی BGR) | RGB subpixel order for ClearType (off for BGR) | `display.subpixelRgb` |
+| نمایشگر | روشنایی طرح برق هنگام اتصال به برق (درصد) | Plan brightness when plugged in (%) | `power.brightnessPlugged` |
+| نمایشگر | روشنایی طرح برق هنگام مصرف باتری (درصد) | Plan brightness on battery (%) | `power.brightnessBattery` |
+| بازی | حالت بازی | Game Mode | `gaming.mode` |
+| بازی | باز کردن نوار بازی با دسته | Open Game Bar with a controller | `gaming.controller` |
+| زمان و زبان | بزرگ کردن حرف اول | Capitalize the first letter | `typing.capitalize` |
+| زمان و زبان | درج نقطه با دو فاصله | Insert period with double space | `typing.period` |
+| زمان و زبان | اصلاح خودکار غلط املایی | Correct misspelled words | `typing.autocorrect` |
+| زمان و زبان | نمایش کلید تایپ صوتی | Show voice typing key | `typing.dictationKey` |
+| زمان و زبان | پیشنهاد متن چندزبانه | Multilingual text suggestions | `typing.multilingual` |
+| زمان و زبان | پس‌زمینهٔ کلیدهای صفحه‌کلید لمسی | Touch keyboard key backgrounds | `typing.keyBackground` |
+| زمان و زبان | اندازهٔ حروف صفحه‌کلید لمسی | Touch keyboard label size | `typing.keySize` |
+| زمان و زبان | نخستین روز هفته | First day of the week | `region.firstDay` |
+| زمان و زبان | نخستین هفتهٔ سال | First week of the year | `region.firstWeek` |
+| زمان و زبان | دستگاه اندازه‌گیری | Measurement system | `region.measurement` |
+| زمان و زبان | اندازهٔ کاغذ در قالب منطقه‌ای | Regional paper size | `region.paper` |
+| زمان و زبان | تعداد ارقام اعشار عدد | Decimal places for numbers | `region.numberDigits` |
+| زمان و زبان | تعداد ارقام اعشار مبلغ | Decimal places for currency | `region.currencyDigits` |
+| زمان و زبان | نمایش صفر پیش از ممیز | Show a leading zero for decimals | `region.leadingZero` |
+| زمان و زبان | قالب نمایش عدد منفی | Negative number format | `region.negativeFormat` |
+| زمان و زبان | جایگزینی شکل ارقام در برنامه‌های سازگار | Digit substitution in supported apps | `region.digitShape` |
+| شبکه و اینترنت | شناسایی خودکار پروکسی شبکهٔ محلی | Automatically detect LAN proxy settings | `proxy.autoDetect` |
+| شبکه و اینترنت | رادیوی وای‌فای | Wi-Fi radio | `radio.wifi` |
 | شخصی‌سازی | پویانمایی فهرست‌های کشویی | Animate drop-down lists | `effects.comboAnimation` |
 | شخصی‌سازی | پیمایش نرم در فهرست‌ها | Smooth scrolling in list boxes | `effects.smoothLists` |
 | شخصی‌سازی | پویانمایی منوها | Animate menus | `effects.menuAnimation` |
@@ -109,6 +170,15 @@
 | شخصی‌سازی | تراز منوهای بازشو از راست | Right-align pop-up menus | `effects.rightMenus` |
 | شخصی‌سازی | برجسته کردن گزینه‌ها زیر نشانگر | Highlight items on hover | `effects.hotTracking` |
 | شخصی‌سازی | طیف رنگی نوار عنوان در برنامه‌های کلاسیک | Gradient title bars in classic apps | `effects.gradientTitles` |
+| شخصی‌سازی | حالت تیرهٔ برنامه‌ها | Dark mode for apps | `theme.appsDark` |
+| شخصی‌سازی | حالت تیرهٔ ویندوز | Dark mode for Windows | `theme.systemDark` |
+| شخصی‌سازی | جلوه‌های شفافیت ویندوز | Windows transparency effects | `theme.transparent` |
+| شخصی‌سازی | رنگ تأکیدی نوار عنوان و کادرها | Accent color on title bars and borders | `theme.titleAccent` |
+| شخصی‌سازی | چیدمان منوی شروع | Start menu layout | `start.layout` |
+| شخصی‌سازی | پیشنهادها و نکات در منوی شروع | Start tips and recommendations | `start.recommendations` |
+| شخصی‌سازی | نمایش همهٔ سنجاق‌ها در شروع | Show all pins in Start | `start.allPins` |
+| شخصی‌سازی | نمایش آیکون‌های دسکتاپ | Show desktop icons | `desktop.showIcons` |
+| شخصی‌سازی | پنهان کردن خودکار نوار وظیفه | Automatically hide the taskbar | `taskbar.autoHide` |
 | سیستم | بوق هشدار سیستم | System warning beep | `system.beep` |
 | سیستم | چیدمان خودکار پنجره‌ها | Snap windows | `system.arrange` |
 | سیستم | چسباندن پنجره با کشیدن به لبهٔ نمایشگر | Snap by dragging to a screen edge | `system.dock` |
@@ -124,6 +194,41 @@
 | سیستم | خاموش شدن نمایشگر با باتری (ثانیه، ۰ یعنی هرگز) | Turn off screen on battery (seconds, 0 never) | `power.screenOffBattery` |
 | سیستم | خواب رایانه هنگام اتصال به برق (ثانیه، ۰ یعنی هرگز) | Sleep when plugged in (seconds, 0 never) | `power.sleepPlugged` |
 | سیستم | خواب رایانه با باتری (ثانیه، ۰ یعنی هرگز) | Sleep on battery (seconds, 0 never) | `power.sleepBattery` |
+| سیستم | زمان خاموشی نمایشگر قفل‌شده هنگام اتصال به برق (ثانیه) | Locked screen timeout when plugged in (seconds) | `power.lockDisplayPlugged` |
+| سیستم | زمان خاموشی نمایشگر قفل‌شده با باتری (ثانیه) | Locked screen timeout on battery (seconds) | `power.lockDisplayBattery` |
+| سیستم | کم‌نور شدن نمایشگر هنگام اتصال به برق (ثانیه، ۰ یعنی هرگز) | Dim display when plugged in (seconds, 0 never) | `power.dimAfterPlugged` |
+| سیستم | کم‌نور شدن نمایشگر با باتری (ثانیه، ۰ یعنی هرگز) | Dim display on battery (seconds, 0 never) | `power.dimAfterBattery` |
+| سیستم | روشنایی نمایشگر در حالت کم‌نور هنگام اتصال به برق (درصد) | Dimmed display brightness when plugged in (%) | `power.dimBrightnessPlugged` |
+| سیستم | روشنایی نمایشگر در حالت کم‌نور با باتری (درصد) | Dimmed display brightness on battery (%) | `power.dimBrightnessBattery` |
+| سیستم | تمدید زمان روشن بودن نمایشگر پس از فعالیت هنگام اتصال به برق | Extend display timeout after activity when plugged in | `power.adaptiveDisplayPlugged` |
+| سیستم | تمدید زمان روشن بودن نمایشگر پس از فعالیت با باتری | Extend display timeout after activity on battery | `power.adaptiveDisplayBattery` |
+| سیستم | تنظیم روشنایی با نور محیط هنگام اتصال به برق | Adjust brightness using ambient light when plugged in | `power.adaptiveBrightnessPlugged` |
+| سیستم | تنظیم روشنایی با نور محیط با باتری | Adjust brightness using ambient light on battery | `power.adaptiveBrightnessBattery` |
+| سیستم | زمان خاموشی دیسک غیرفعال هنگام اتصال به برق (ثانیه، ۰ یعنی هرگز) | Disk idle timeout when plugged in (seconds, 0 never) | `power.diskIdlePlugged` |
+| سیستم | زمان خاموشی دیسک غیرفعال با باتری (ثانیه، ۰ یعنی هرگز) | Disk idle timeout on battery (seconds, 0 never) | `power.diskIdleBattery` |
+| سیستم | خواب زمستانی پس از خواب عادی هنگام اتصال به برق (ثانیه، ۰ یعنی تطبیقی) | Hibernate after sleep when plugged in (seconds, 0 adaptive) | `power.hibernateAfterPlugged` |
+| سیستم | خواب زمستانی پس از خواب عادی با باتری (ثانیه، ۰ یعنی تطبیقی) | Hibernate after sleep on battery (seconds, 0 adaptive) | `power.hibernateAfterBattery` |
+| سیستم | زمان‌سنج‌های بیدارباش هنگام اتصال به برق | Wake timers when plugged in | `power.wakeTimersPlugged` |
+| سیستم | زمان‌سنج‌های بیدارباش با باتری | Wake timers on battery | `power.wakeTimersBattery` |
+| سیستم | صرفه‌جویی انرژی پیوند PCI Express هنگام اتصال به برق | PCI Express link power saving when plugged in | `power.pcieSavingsPlugged` |
+| سیستم | صرفه‌جویی انرژی پیوند PCI Express با باتری | PCI Express link power saving on battery | `power.pcieSavingsBattery` |
+| سیستم | حداقل توان پردازنده هنگام اتصال به برق (درصد) | Minimum processor state when plugged in (%) | `power.cpuMinPlugged` |
+| سیستم | حداقل توان پردازنده با باتری (درصد) | Minimum processor state on battery (%) | `power.cpuMinBattery` |
+| سیستم | حداکثر توان پردازنده هنگام اتصال به برق (درصد) | Maximum processor state when plugged in (%) | `power.cpuMaxPlugged` |
+| سیستم | حداکثر توان پردازنده با باتری (درصد) | Maximum processor state on battery (%) | `power.cpuMaxBattery` |
+| سیستم | اولویت مصرف انرژی پردازنده هنگام اتصال به برق (۰ عملکرد، ۱۰۰ صرفه‌جویی) | CPU energy preference when plugged in (0 performance, 100 efficiency) | `power.cpuEnergyPlugged` |
+| سیستم | اولویت مصرف انرژی پردازنده با باتری (۰ عملکرد، ۱۰۰ صرفه‌جویی) | CPU energy preference on battery (0 performance, 100 efficiency) | `power.cpuEnergyBattery` |
+| سیستم | حالت تقویت پردازنده هنگام اتصال به برق | Processor boost mode when plugged in | `power.cpuBoostPlugged` |
+| سیستم | حالت تقویت پردازنده با باتری | Processor boost mode on battery | `power.cpuBoostBattery` |
+| سیستم | رفتار هنگام بستن در لپ‌تاپ هنگام اتصال به برق | Lid close action when plugged in | `power.lidClosePlugged` |
+| سیستم | رفتار هنگام بستن در لپ‌تاپ با باتری | Lid close action on battery | `power.lidCloseBattery` |
+| سیستم | رفتار دکمهٔ روشن و خاموش هنگام اتصال به برق | Power button action when plugged in | `power.powerButtonPlugged` |
+| سیستم | رفتار دکمهٔ روشن و خاموش با باتری | Power button action on battery | `power.powerButtonBattery` |
+| سیستم | رفتار دکمهٔ خواب هنگام اتصال به برق | Sleep button action when plugged in | `power.sleepButtonPlugged` |
+| سیستم | رفتار دکمهٔ خواب با باتری | Sleep button action on battery | `power.sleepButtonBattery` |
+| سیستم | مقیاس روشنایی حالت صرفه‌جویی هنگام اتصال به برق (درصد) | Energy saver brightness scale when plugged in (%) | `power.saverBrightnessPlugged` |
+| سیستم | مقیاس روشنایی حالت صرفه‌جویی با باتری (درصد) | Energy saver brightness scale on battery (%) | `power.saverBrightnessBattery` |
+| سیستم | آستانهٔ فعال شدن صرفه‌جویی انرژی با باتری (درصد) | Energy saver threshold on battery (%) | `power.saverThresholdBattery` |
 
 ## ۷ گروه اطلاعات خواندنی
 
@@ -353,3 +458,5 @@
 | به‌روزرسانی ویندوز | پایش فعالیت تحویل | Delivery activity monitor | `delivery-optimization-activity` |
 | به‌روزرسانی ویندوز | گزینه‌های پیشرفتهٔ تحویل | Advanced delivery options | `delivery-optimization-advanced` |
 | به‌روزرسانی ویندوز | برنامهٔ اینسایدر ویندوز | Windows Insider Program | `windowsinsider` |
+
+<!-- catalog:rows:end -->

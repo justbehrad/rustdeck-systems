@@ -596,6 +596,12 @@ impl App {
             6 => cards.push(json!({"special":"planner"})),
             7 => cards.push(subnet::panel(self.net.subnet_input.as_deref(), &t)),
             _ => {
+                let local = catalog::entries()
+                    .iter()
+                    .filter(|e| e.category == "network" && e.kind == "direct")
+                    .map(|e| self.item(e.id, false))
+                    .collect();
+                cards.push(group(t("Direct controls", "کنترل‌های مستقیم"), local));
                 for (en, fa, ids) in [
                     (
                         "Connections",

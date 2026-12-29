@@ -258,6 +258,10 @@ fn caution_text(reason: domain::Caution) -> &'static str {
             "Typing, clicking or pointing will respond differently. Filter keys ignores short key presses."
         }
         domain::Caution::Connection => "Wireless devices or the network can disconnect.",
+        domain::Caution::Microphone => "Unmuting can expose sound to apps with microphone access.",
+        domain::Caution::Proxy => {
+            "Changes LAN proxy discovery. It may affect access or route traffic through a network-provided proxy."
+        }
         domain::Caution::Protection => "This makes your account less protected.",
     }
 }

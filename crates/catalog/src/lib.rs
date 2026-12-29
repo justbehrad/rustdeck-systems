@@ -53,7 +53,9 @@ pub fn entries() -> &'static [Entry] {
 }
 
 pub fn find(id: &str) -> Option<&'static Entry> {
-    entries().iter().find(|e| e.id == id)
+    static BY_ID: LazyLock<std::collections::HashMap<&str, &Entry>> =
+        LazyLock::new(|| entries().iter().map(|e| (e.id, e)).collect());
+    BY_ID.get(id).copied()
 }
 
 /// Resolve only catalog routes; never treat arbitrary input as a URI.

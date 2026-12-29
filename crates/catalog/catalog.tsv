@@ -298,3 +298,94 @@ regionlanguage-chsime-pinyin-domainlexicon	link	language	language/regionlanguage
 regionlanguage-chsime-pinyin-keyconfig	link	language	language/regionlanguage-chsime-pinyin-keyconfig	regionlanguage-chsime-pinyin-keyconfig	ime	
 regionlanguage-chsime-pinyin-udp	link	language	language/regionlanguage-chsime-pinyin-udp	regionlanguage-chsime-pinyin-udp	ime	
 regionlanguage-chsime-wubi	link	language	language/regionlanguage-chsime-wubi	regionlanguage-chsime-wubi	ime	
+theme.appsDark	direct	personalization	personalization/theme			
+theme.systemDark	direct	personalization	personalization/theme			
+theme.transparent	direct	personalization	personalization/theme			
+theme.titleAccent	direct	personalization	personalization/theme			
+start.layout	direct	personalization	personalization/start			
+start.recommendations	direct	personalization	personalization/start			
+start.allPins	direct	personalization	personalization/start			
+gaming.mode	direct	gaming	gaming/gaming			
+gaming.controller	direct	gaming	gaming/gaming			
+typing.capitalize	direct	language	language/typing			
+typing.period	direct	language	language/typing			
+typing.autocorrect	direct	language	language/typing			
+typing.dictationKey	direct	language	language/typing			
+typing.multilingual	direct	language	language/typing			
+typing.keyBackground	direct	language	language/typing			
+typing.keySize	direct	language	language/typing			
+autoplay.media	direct	devices	devices/autoplay			
+power.lockDisplayPlugged	direct	system	system/power			
+power.lockDisplayBattery	direct	system	system/power		battery	
+power.dimAfterPlugged	direct	system	system/power			
+power.dimAfterBattery	direct	system	system/power		battery	
+power.dimBrightnessPlugged	direct	system	system/power			
+power.dimBrightnessBattery	direct	system	system/power		battery	
+power.adaptiveDisplayPlugged	direct	system	system/power			
+power.adaptiveDisplayBattery	direct	system	system/power		battery	
+power.adaptiveBrightnessPlugged	direct	system	system/power			
+power.adaptiveBrightnessBattery	direct	system	system/power		battery	
+power.diskIdlePlugged	direct	system	system/power			
+power.diskIdleBattery	direct	system	system/power		battery	
+power.hibernateAfterPlugged	direct	system	system/power			
+power.hibernateAfterBattery	direct	system	system/power		battery	
+power.wakeTimersPlugged	direct	system	system/power			
+power.wakeTimersBattery	direct	system	system/power		battery	
+power.pcieSavingsPlugged	direct	system	system/power			
+power.pcieSavingsBattery	direct	system	system/power		battery	
+power.cpuMinPlugged	direct	system	system/power			
+power.cpuMinBattery	direct	system	system/power		battery	
+power.cpuMaxPlugged	direct	system	system/power			
+power.cpuMaxBattery	direct	system	system/power		battery	
+power.cpuEnergyPlugged	direct	system	system/power			
+power.cpuEnergyBattery	direct	system	system/power		battery	
+power.cpuBoostPlugged	direct	system	system/power			
+power.cpuBoostBattery	direct	system	system/power		battery	
+power.lidClosePlugged	direct	system	system/power			
+power.lidCloseBattery	direct	system	system/power		battery	
+power.powerButtonPlugged	direct	system	system/power			
+power.powerButtonBattery	direct	system	system/power		battery	
+power.sleepButtonPlugged	direct	system	system/power			
+power.sleepButtonBattery	direct	system	system/power		battery	
+power.saverBrightnessPlugged	direct	system	system/power			
+power.saverBrightnessBattery	direct	system	system/power		battery	
+power.saverThresholdBattery	direct	system	system/power		battery	
+explorer.showExtensions	direct	apps	apps/explorer			
+explorer.showHidden	direct	apps	apps/explorer			
+explorer.checkboxes	direct	apps	apps/explorer			
+explorer.thumbnails	direct	apps	apps/explorer			
+explorer.typeOverlay	direct	apps	apps/explorer			
+explorer.infoTips	direct	apps	apps/explorer			
+explorer.statusBar	direct	apps	apps/explorer			
+explorer.colorNames	direct	apps	apps/explorer			
+explorer.separateProcess	direct	apps	apps/explorer			
+explorer.confirmRecycle	direct	apps	apps/explorer			
+desktop.showIcons	direct	personalization	personalization/desktop			
+taskbar.autoHide	direct	personalization	personalization/taskbar			
+touchpad.keepActive	direct	devices	devices/touchpad		touchpad	26027
+touchpad.feedback	direct	devices	devices/touchpad		touchpad	26027
+touchpad.tap	direct	devices	devices/touchpad		touchpad	26027
+touchpad.tapDrag	direct	devices	devices/touchpad		touchpad	26027
+touchpad.twoTap	direct	devices	devices/touchpad		touchpad	26027
+touchpad.rightZone	direct	devices	devices/touchpad		touchpad	26027
+touchpad.acceleration	direct	devices	devices/touchpad		touchpad	26027
+touchpad.scroll	direct	devices	devices/touchpad		touchpad	26027
+touchpad.zoom	direct	devices	devices/touchpad		touchpad	26027
+touchpad.reverse	direct	devices	devices/touchpad		touchpad	26027
+touchpad.sensitivity	direct	devices	devices/touchpad		touchpad	26027
+touchpad.speed	direct	devices	devices/touchpad		touchpad	26027
+microphone.mute	direct	audio	audio/input			
+proxy.autoDetect	direct	network	network/proxy			
+region.firstDay	direct	language	language/regionformatting			
+region.firstWeek	direct	language	language/regionformatting			
+region.measurement	direct	language	language/regionformatting			
+region.paper	direct	language	language/regionformatting			
+region.numberDigits	direct	language	language/regionformatting			
+region.currencyDigits	direct	language	language/regionformatting			
+region.leadingZero	direct	language	language/regionformatting			
+region.negativeFormat	direct	language	language/regionformatting			
+region.digitShape	direct	language	language/regionformatting			
+power.brightnessPlugged	direct	display	display/brightness			
+power.brightnessBattery	direct	display	display/brightness		battery	
+radio.wifi	direct	network	network/wifi		wifi	
+radio.bluetooth	direct	devices	devices/bluetooth		bluetooth	
