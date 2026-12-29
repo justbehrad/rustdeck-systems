@@ -16,7 +16,7 @@ jobs:
         with:
           persist-credentials: false
       - name: Tools
-        if: ${{ true || 'app' == 'app' }}
+        if: ${{ true || '' == 'app' }}
         run: |
           rustup toolchain install stable-x86_64-pc-windows-gnu --force-non-host --profile minimal
           rustup override set stable-x86_64-pc-windows-gnu
@@ -25,7 +25,7 @@ jobs:
         if: ${{ true }}
         env:
           RUSTDECK_DISPOSABLE_ACCOUNT: 'yes'
-          RUSTDECK_ONLY: 'power.'
+          RUSTDECK_ONLY: 'accessibility.con'
         run: |
           Write-Output 'LAB-BEGIN'
           if (Test-Path lab-before.ps1) { ./lab-before.ps1 *>&1 | Out-String -Width 220 -Stream }
@@ -33,7 +33,7 @@ jobs:
           Write-Output "LAB-END $LASTEXITCODE"
           exit 0
       - name: App
-        if: ${{ 'app' == 'app' }}
+        if: ${{ '' == 'app' }}
         run: |
           Write-Output 'LAB-BEGIN'
           cargo build --workspace --release --locked 2>&1 | Select-String -Pattern 'error|warning: unused|Finished' | Out-String -Width 220 -Stream
