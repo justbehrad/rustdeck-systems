@@ -1,34 +1,10 @@
-$clr=Join-Path $env:WINDIR 'Microsoft.NET/Framework64/v4.0.30319'
-$tmp=(Get-Item $env:RUNNER_TEMP).FullName
-$code=@'
-using System;using System.Collections.Generic;using System.Diagnostics;using System.Linq;using System.Net;using System.Net.Sockets;using System.Runtime.InteropServices;using System.Text;using System.Threading;using System.Threading.Tasks;
-static class Lab{
- [DllImport("ws2_32.dll",CharSet=CharSet.Unicode)]static extern int GetAddrInfoExW(string name,IntPtr service,int space,IntPtr provider,IntPtr hints,out IntPtr result,IntPtr timeout,IntPtr overlapped,IntPtr routine,IntPtr handle);
- [DllImport("dnsapi.dll",CharSet=CharSet.Unicode)]static extern int DnsQuery_W(string name,ushort type,uint options,IntPtr extra,out IntPtr records,IntPtr reserved);
- [DllImport("dnsapi.dll")]static extern void DnsFree(IntPtr p,int type);
- static void Main(){
-  bool any=Socket.OSSupportsIPv4;
-  var udp=new UdpClient(new IPEndPoint(IPAddress.Loopback,53));
-  new Thread(delegate(){for(;;){var from=new IPEndPoint(IPAddress.Any,0);byte[] q;try{q=udp.Receive(ref from);}catch{return;}
-   int at=12;var name="";while(q[at]!=0){name+=Encoding.ASCII.GetString(q,at+1,q[at])+".";at+=q[at]+1;}int type=q[at+2];
-   if(name.StartsWith("silent"))continue;
-   var a=new List<byte>(q.Take(at+5));a[2]=0x81;a[3]=0x80;a[8]=a[9]=a[10]=a[11]=0;
-   if(name.StartsWith("missing"))a[3]=0x83;else if(name.StartsWith("fail"))a[3]=0x82;else if(name.StartsWith("refused"))a[3]=0x85;
-   udp.Send(a.ToArray(),a.Count,from);}}){IsBackground=true}.Start();
-  var tasks=new List<Task>();
-  foreach(var kind in new[]{"missing","fail","refused","empty","silent"}){
-   foreach(int space in new[]{0,12}){string k=kind;int s=space;tasks.Add(Task.Factory.StartNew(delegate{var w=Stopwatch.StartNew();IntPtr r;int c=GetAddrInfoExW(k+"-ex"+s+".probe.test",IntPtr.Zero,s,IntPtr.Zero,IntPtr.Zero,out r,IntPtr.Zero,IntPtr.Zero,IntPtr.Zero,IntPtr.Zero);
-    long ms=w.ElapsedMilliseconds;IntPtr rec;int cached=DnsQuery_W(k+"-ex"+s+".probe.test",1,0x10,IntPtr.Zero,out rec,IntPtr.Zero);if(rec!=IntPtr.Zero)DnsFree(rec,1);
-    Console.WriteLine(k+" GetAddrInfoExW space "+s+" -> "+c+" after "+ms+" ms, then cache only -> "+cached);},TaskCreationOptions.LongRunning));}
-   string kk=kind;
-   tasks.Add(Task.Factory.StartNew(delegate{var w=Stopwatch.StartNew();try{Dns.GetHostAddresses(kk+"-net.probe.test");}catch(SocketException e){Console.WriteLine(kk+" GetHostAddresses -> "+e.ErrorCode+" after "+w.ElapsedMilliseconds);}},TaskCreationOptions.LongRunning));
-   tasks.Add(Task.Factory.StartNew(delegate{var w=Stopwatch.StartNew();IntPtr rec;int c=DnsQuery_W(kk+"-dq.probe.test",1,0,IntPtr.Zero,out rec,IntPtr.Zero);if(rec!=IntPtr.Zero)DnsFree(rec,1);Console.WriteLine(kk+" DnsQuery_W -> "+c+" after "+w.ElapsedMilliseconds);},TaskCreationOptions.LongRunning));
-  }
-  Task.WaitAll(tasks.ToArray());
- }
-}
-'@
-Set-Content -Path "$tmp\Dns.cs" -Value $code -Encoding utf8
-& "$clr/csc.exe" /nologo /target:exe /platform:x64 /codepage:65001 "/out:$tmp\Dns.exe" "$tmp\Dns.cs"
-Add-DnsClientNrptRule -Namespace ".probe.test" -NameServers "127.0.0.1"
-try { & "$tmp\Dns.exe" | Sort-Object } finally { Get-DnsClientNrptRule | Where-Object { $_.Namespace -eq '.probe.test' } | Remove-DnsClientNrptRule -Force; Clear-DnsClientCache }
+# Read-only: which rights does Windows itself put on each power setting?
+$n=[ordered]@{
+'plan (ActionSetActive)'='ActionSetActive';'default (ActionDefault)'='ActionDefault';
+screenOff='3c0bc021-c8a8-4e07-a973-6b14cbcb2b7e';brightness='aded5e82-b909-4619-9949-f5d71dac0bcb';sleep='29f6c1db-86da-48c5-9fdb-f2b67b1f44da';lockDisplay='8ec4b3a5-6868-48c2-be75-4f3044be88a7';dimAfter='17aaa29b-8b43-4b94-aafe-35f64daaf1ee';dimBrightness='f1fbfde2-a960-4165-9f88-50667911ce96';adaptiveDisplay='90959d22-d6a1-49b9-af93-bce885ad335b';adaptiveBrightness='fbd9aa66-9553-4097-ba44-ed6e9d65eab8';diskIdle='6738e2c4-e8a5-4a42-b16a-e040e769756e';hibernateAfter='9d7815a6-7ee4-497e-8888-515a05f02364';wakeTimers='bd3b718a-0680-4d9d-8ab2-e1d2b4ac806d';pcie='ee12f906-d277-404b-b6da-e5fa1a576df5';cpuMin='893dee8e-2bef-41e0-89c6-b55d0929964c';cpuMax='bc5038f7-23e0-4960-96da-33abaf5935ec';cpuEnergy='36687f9e-e3a5-4dbf-b1dc-15eb381c6863';cpuBoost='be337238-0d82-4146-a960-4f3749d470c7';lidClose='5ca83367-6e45-459f-a27b-476b1d01c936';powerButton='7648efa3-dd9c-4e3e-b566-50f929386280';sleepButton='96996bc0-ad50-47ec-923b-6f41874dd9eb';saverBrightness='13d09884-f74e-474a-a852-b6bde8ad03a8';saverThreshold='e69653ca-cf7f-4f05-aa73-cb833fa90ad4';
+'NEW lowLevel'='8183ba9a-e910-48da-8769-14ae6dc1170a';'NEW lowAction'='d8742dcb-3e6a-4b3c-b3fe-374623cdcf06';'NEW lowNotice'='bcded951-187b-4d05-bccc-f7e51960c258';'NEW criticalLevel'='9a66d8d7-4ff7-4ef9-b5a2-5a326ca2a469';'NEW criticalAction'='637ea02f-bbcb-4015-8e2c-a1c7b9c0b546';'NEW unattended'='7bc4a2f9-d8fc-4469-b07b-33eb785aaca0';'NEW hybrid'='94ac6d29-73ce-41a6-809f-6363ba21b47e';'NEW away'='25dfa149-5dd1-4736-b5ab-e8a37b5b8187';'NEW wakeSignIn'='0e796bdb-100d-47d6-a2d5-f7d2daa51f51';'NEW cooling'='94d3a615-a899-4ac5-ae2b-e4d8f634367f'}
+$seen=@{}
+foreach($k in $n.Keys){ $o=((powercfg /getsecuritydescriptor $n[$k] 2>&1 | Out-String).Trim() -replace '\s+',' '); if(-not $seen[$o]){$seen[$o]=@()}; $seen[$o]+=$k }
+foreach($o in $seen.Keys){ "$o"; "   $($seen[$o] -join ', ')" }
+"edition $((Get-ItemProperty 'HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion').EditionID)"
+powercfg /? | Select-String -Context 0,3 'SECURITYDESC' | Out-String | ForEach-Object { $_.Trim() }
