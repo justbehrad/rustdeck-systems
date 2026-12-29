@@ -18,7 +18,7 @@ pub struct Internet {
     profile: Value,
     fail: Option<String>,
     selected: String,
-    subnet_input: Option<String>,
+    addresses: subnet::Tools,
 }
 impl Internet {
     pub fn reload(&mut self) {
@@ -112,13 +112,18 @@ impl App {
         match arg {
             "subnet" => {
                 self.net.tab = 7;
-                self.net.subnet_input = Some(val.chars().take(96).collect());
+                self.net.addresses.calculate(val);
             }
             "adapter" => {
                 let index = val.parse::<usize>().map_err(|_| "2: Adapter")?;
                 if let Some(id) = self.net.adapters.get(index).and_then(|a| a["id"].as_str()) {
                     self.net.selected = id.into();
                 }
+            }
+            // Every other offline address tool keeps its own state. Example: net:ip:split.
+            _ if arg.starts_with("ip:") => {
+                self.net.tab = 7;
+                self.net.addresses.action(&arg[3..], val)?;
             }
             "reload" => self.refresh_network_status(),
             _ => {
@@ -247,7 +252,7 @@ impl App {
             }
             3 => cards.push(json!({"special":"tests"})),
             6 => cards.push(json!({"special":"planner"})),
-            7 => cards.push(subnet::panel(self.net.subnet_input.as_deref(), &t)),
+            7 => cards.push(self.net.addresses.panel(&t)),
             _ => cards.extend(self.net_settings()),
         }
         cards
