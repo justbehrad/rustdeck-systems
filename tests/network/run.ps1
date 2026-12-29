@@ -8,7 +8,8 @@ $failed = 0
 foreach ($test in Get-ChildItem -LiteralPath $PSScriptRoot -Filter '*Tests.cs' | Sort-Object Name) {
     $head = Get-Content -LiteralPath $test.FullName -TotalCount 1 -Encoding UTF8
     if ($head -notmatch '^// sources:\s*(.+)$') { throw "$($test.Name) does not name its sources." }
-    $code = $Matches[1].Split(',') | ForEach-Object { Join-Path "$root\crates\desktop\view" $_.Trim() }
+    # The array keeps a single file from being splatted character by character.
+    $code = @($Matches[1].Split(',') | ForEach-Object { Join-Path "$root\crates\desktop\view" $_.Trim() })
     $exe = Join-Path ([IO.Path]::GetTempPath()) "RustDeck $($test.BaseName) $([guid]::NewGuid().ToString('N')).exe"
     try {
         & "$clr/csc.exe" /nologo /target:exe /platform:x64 /codepage:65001 /warnaserror /r:System.Web.Extensions.dll "/out:$exe" @code $test.FullName
