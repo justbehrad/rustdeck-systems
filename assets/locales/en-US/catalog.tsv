@@ -389,15 +389,3 @@ power.brightnessPlugged	Plan brightness when plugged in (%)	panel,screen brightn
 power.brightnessBattery	Plan brightness on battery (%)	panel,screen brightness,DC	Display / Brightness policy
 radio.wifi	Wi-Fi radio	WLAN,turn on Wi-Fi,turn off Wi-Fi,wireless adapter	Network & internet / Wi-Fi
 radio.bluetooth	Bluetooth radio	turn on Bluetooth,turn off Bluetooth,wireless devices	Devices / Bluetooth
-region.calendar	Calendar type	persian calendar,solar hijri,jalali,shamsi,hijri,um al-qura	Time & language / Language & region / Regional format
-region.clock24	Use the 24-hour clock	military time,12 hour clock,AM PM,time format	Time & language / Language & region / Regional format
-region.decimalSymbol	Decimal symbol	decimal separator,decimal point,decimal comma	Time & language / Language & region / Regional format
-region.groupSymbol	Digit grouping symbol	thousands separator,thousand comma	Time & language / Language & region / Regional format
-region.numberGrouping	Digit grouping for numbers	lakh,crore,indian numbering,group thousands	Time & language / Language & region / Regional format
-region.listSeparator	List separator	CSV delimiter,excel separator,semicolon	Time & language / Language & region / Regional format
-region.currencyFormat	Positive currency format	currency symbol position,money format	Time & language / Language & region / Regional format
-region.negativeCurrency	Negative currency format	negative money,accounting format	Time & language / Language & region / Regional format
-region.currencyDecimalSymbol	Currency decimal symbol	monetary decimal separator,money decimal point	Time & language / Language & region / Regional format
-region.currencyGroupSymbol	Currency digit grouping symbol	monetary thousands separator,money comma	Time & language / Language & region / Regional format
-region.currencyGrouping	Digit grouping for currency	money grouping,lakh rupees	Time & language / Language & region / Regional format
-region.negativeSign	Negative sign symbol	minus character,hyphen minus	Time & language / Language & region / Regional format

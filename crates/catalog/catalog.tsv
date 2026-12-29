@@ -389,15 +389,3 @@ power.brightnessPlugged	direct	display	display/brightness
 power.brightnessBattery	direct	display	display/brightness		battery	
 radio.wifi	direct	network	network/wifi		wifi	
 radio.bluetooth	direct	devices	devices/bluetooth		bluetooth	
-region.calendar	direct	language	language/regionformatting			
-region.clock24	direct	language	language/regionformatting			
-region.decimalSymbol	direct	language	language/regionformatting			
-region.groupSymbol	direct	language	language/regionformatting			
-region.numberGrouping	direct	language	language/regionformatting			
-region.listSeparator	direct	language	language/regionformatting			
-region.currencyFormat	direct	language	language/regionformatting			
-region.negativeCurrency	direct	language	language/regionformatting			
-region.currencyDecimalSymbol	direct	language	language/regionformatting			
-region.currencyGroupSymbol	direct	language	language/regionformatting			
-region.currencyGrouping	direct	language	language/regionformatting			
-region.negativeSign	direct	language	language/regionformatting			
