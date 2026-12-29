@@ -16,16 +16,16 @@ jobs:
         with:
           persist-credentials: false
       - name: Tools
-        if: ${{ false || '' == 'app' }}
+        if: ${{ true || 'app' == 'app' }}
         run: |
           rustup toolchain install stable-x86_64-pc-windows-gnu --force-non-host --profile minimal
           rustup override set stable-x86_64-pc-windows-gnu
           foreach ($p in 'C:\mingw64\bin','C:\msys64\mingw64\bin') { if (Test-Path "$p\windres.exe") { $p | Out-File -FilePath $env:GITHUB_PATH -Append; break } }
       - name: Settings
-        if: ${{ false }}
+        if: ${{ true }}
         env:
           RUSTDECK_DISPOSABLE_ACCOUNT: 'yes'
-          RUSTDECK_ONLY: '-'
+          RUSTDECK_ONLY: 'power.'
         run: |
           Write-Output 'LAB-BEGIN'
           if (Test-Path lab-before.ps1) { ./lab-before.ps1 *>&1 | Out-String -Width 220 -Stream }
@@ -33,7 +33,7 @@ jobs:
           Write-Output "LAB-END $LASTEXITCODE"
           exit 0
       - name: App
-        if: ${{ '' == 'app' }}
+        if: ${{ 'app' == 'app' }}
         run: |
           Write-Output 'LAB-BEGIN'
           cargo build --workspace --release --locked 2>&1 | Select-String -Pattern 'error|warning: unused|Finished' | Out-String -Width 220 -Stream
