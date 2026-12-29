@@ -389,3 +389,4 @@ power.brightnessPlugged	direct	display	display/brightness
 power.brightnessBattery	direct	display	display/brightness		battery	
 radio.wifi	direct	network	network/wifi		wifi	
 radio.bluetooth	direct	devices	devices/bluetooth		bluetooth	
+screen.brightness	direct	display	display/screen			

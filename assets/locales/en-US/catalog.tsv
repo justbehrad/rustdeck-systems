@@ -389,3 +389,4 @@ power.brightnessPlugged	Plan brightness when plugged in (%)	panel,screen brightn
 power.brightnessBattery	Plan brightness on battery (%)	panel,screen brightness,DC	Display / Brightness policy
 radio.wifi	Wi-Fi radio	WLAN,turn on Wi-Fi,turn off Wi-Fi,wireless adapter	Network & internet / Wi-Fi
 radio.bluetooth	Bluetooth radio	turn on Bluetooth,turn off Bluetooth,wireless devices	Devices / Bluetooth
+screen.brightness	Main display brightness (%)	monitor brightness,backlight,dim screen,screen too bright,DDC/CI	Display / Screen

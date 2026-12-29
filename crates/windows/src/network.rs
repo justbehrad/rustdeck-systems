@@ -9,13 +9,18 @@ use windows::Networking::Connectivity::{
 use windows_sys::{
     Win32::{
         Foundation::{ERROR_BUFFER_OVERFLOW, ERROR_NO_DATA, NO_ERROR},
-        NetworkManagement::{IpHelper::*, Ndis::*},
-        Networking::WinSock::*,
+        NetworkManagement::{
+            IpHelper::*,
+            Ndis::{IfOperStatusUp, NET_LUID_LH},
+        },
+        Networking::WinSock::{
+            AF_INET, AF_INET6, AF_UNSPEC, SOCKADDR_IN, SOCKADDR_IN6, SOCKET_ADDRESS,
+        },
     },
     core::GUID,
 };
 
-pub(crate) fn err(op: &str, code: u32) -> String {
+fn err(op: &str, code: u32) -> String {
     format!("3: {op} (0x{code:08X})")
 }
 
@@ -24,7 +29,7 @@ fn format_id(id: GUID) -> String {
     format!("{win:?}").to_ascii_lowercase()
 }
 
-pub(crate) fn parse_id(id: &str) -> Result<GUID, String> {
+fn parse_id(id: &str) -> Result<GUID, String> {
     let mut value = 0u128;
     let invalid = || "2: Invalid adapter identifier".to_owned();
     if id.len() != 36 {
@@ -88,235 +93,10 @@ fn kind(ty: u32) -> String {
     }
 }
 
-/// What the interface is, from documented fields only. PPP covers the VPN profiles of Windows as
-/// well as dial-up and PPPoE. "physical" is the driver's own statement, also inside a virtual machine.
-fn class(ty: u32, tunnel: TUNNEL_TYPE, flags: Option<u8>) -> Option<&'static str> {
-    // The first bit is HardwareInterface, the third one ConnectorPresent.
-    const HARDWARE: u8 = 0b101;
-    match ty {
-        IF_TYPE_PPP => Some("ppp"),
-        IF_TYPE_TUNNEL => Some("tunnel"),
-        _ if tunnel != TUNNEL_TYPE_NONE => Some("tunnel"),
-        IF_TYPE_PROP_VIRTUAL => Some("virtual"),
-        _ => flags.map(|f| {
-            if f & HARDWARE != 0 {
-                "physical"
-            } else {
-                "virtual"
-            }
-        }),
-    }
-}
-
-fn admin_state(state: NET_IF_ADMIN_STATUS) -> Option<&'static str> {
-    Some(match state {
-        NET_IF_ADMIN_STATUS_UP => "up",
-        NET_IF_ADMIN_STATUS_DOWN => "down",
-        NET_IF_ADMIN_STATUS_TESTING => "testing",
-        _ => return None,
-    })
-}
-
-#[allow(non_upper_case_globals)] // Names from the Windows headers.
-fn media_state(state: NET_IF_MEDIA_CONNECT_STATE) -> Option<&'static str> {
-    Some(match state {
-        MediaConnectStateConnected => "connected",
-        MediaConnectStateDisconnected => "disconnected",
-        _ => return None,
-    })
-}
-
-#[allow(non_upper_case_globals)] // Names from the Windows headers.
-fn oper_state(state: IF_OPER_STATUS) -> Option<&'static str> {
-    Some(match state {
-        IfOperStatusUp => "up",
-        IfOperStatusDown => "down",
-        IfOperStatusTesting => "testing",
-        IfOperStatusDormant => "dormant",
-        IfOperStatusNotPresent => "not_present",
-        IfOperStatusLowerLayerDown => "lower_down",
-        _ => return None,
-    })
-}
-
-/// Where an address comes from. A router prefix with a random ending is a temporary address.
-#[allow(non_upper_case_globals)] // Names from the Windows headers.
-fn origin(ip: &IpAddr, prefix: NL_PREFIX_ORIGIN, suffix: NL_SUFFIX_ORIGIN) -> &'static str {
-    let link_local = match ip {
-        IpAddr::V4(v) => v.is_link_local(),
-        IpAddr::V6(v) => v.is_unicast_link_local(),
-    };
-    match (prefix, suffix) {
-        (IpPrefixOriginManual, _) => "manual",
-        _ if link_local => "link_local",
-        (IpPrefixOriginDhcp, _) | (_, IpSuffixOriginDhcp) => "dhcp",
-        (IpPrefixOriginRouterAdvertisement, IpSuffixOriginRandom) => "temporary",
-        (IpPrefixOriginRouterAdvertisement, _) => "router",
-        (IpPrefixOriginWellKnown, _) => "well_known",
-        _ => "other",
-    }
-}
-
-#[allow(non_upper_case_globals)] // Names from the Windows headers.
-fn dad_state(state: NL_DAD_STATE) -> Option<&'static str> {
-    Some(match state {
-        IpDadStateInvalid => "invalid",
-        IpDadStateTentative => "tentative",
-        IpDadStateDuplicate => "duplicate",
-        IpDadStateDeprecated => "deprecated",
-        IpDadStatePreferred => "preferred",
-        _ => return None,
-    })
-}
-
-/// Seconds, or "forever" for the documented value without an end.
-fn lifetime(seconds: u32) -> Value {
-    match seconds {
-        u32::MAX => json!("forever"),
-        n => json!(n),
-    }
-}
-
-/// Networks and hosts this interface reaches directly. The list also names groups, the
-/// broadcast address and the default route, which say nothing about neighbours.
-fn on_link(ip: IpAddr, length: u32) -> Option<String> {
-    let width = if ip.is_ipv4() { 32 } else { 128 };
-    let useful = (1..=width).contains(&length)
-        && !ip.is_multicast()
-        && !ip.is_unspecified()
-        && ip != IpAddr::V4(Ipv4Addr::BROADCAST);
-    useful.then(|| format!("{ip}/{length}"))
-}
-
-/// The IP layer keeps one row for each family with its own metric and packet size.
-fn ip_interface(luid: NET_LUID_LH, family: ADDRESS_FAMILY) -> Option<MIB_IPINTERFACE_ROW> {
-    let mut row = MIB_IPINTERFACE_ROW::default();
-    // SAFETY: one complete writable row. Windows fills it and keeps no pointer. Its BOOLEAN
-    // members are documented as TRUE or FALSE, which matches bool.
-    let rc = unsafe {
-        InitializeIpInterfaceEntry(&mut row);
-        row.Family = family;
-        row.InterfaceLuid = luid;
-        GetIpInterfaceEntry(&mut row)
-    };
-    (rc == NO_ERROR).then_some(row)
-}
-
-struct DefaultRoute {
-    luid: u64,
-    gateway: IpAddr,
-    metric: u32,
-}
-
-/// A table Windows allocated. Released exactly once, also when reading it panics.
-struct Table<T>(*mut T);
-impl<T> Drop for Table<T> {
-    fn drop(&mut self) {
-        // SAFETY: the pointer came from a successful table call and is not used afterwards.
-        unsafe { FreeMibTable(self.0.cast()) }
-    }
-}
-
-/// Default routes of every interface. The metric is the route part only, the interface adds its own.
-fn default_routes() -> Option<Vec<DefaultRoute>> {
-    let mut table = std::ptr::null_mut();
-    // SAFETY: Windows writes one pointer to a table it allocates, which Table frees.
-    if unsafe { GetIpForwardTable2(AF_UNSPEC, &mut table) } != NO_ERROR || table.is_null() {
-        return None;
-    }
-    let table = Table(table);
-    // SAFETY: a successful call returns NumEntries initialized rows after the header. The
-    // borrowed slice ends before the table is freed.
-    let rows = unsafe {
-        std::slice::from_raw_parts(
-            (&raw const (*table.0).Table).cast::<MIB_IPFORWARD_ROW2>(),
-            (*table.0).NumEntries as usize,
-        )
-    };
-    let routes = rows
-        .iter()
-        .filter(|r| r.DestinationPrefix.PrefixLength == 0 && !r.Loopback)
-        .filter_map(|r| {
-            // SAFETY: the family names the initialized member. LUIDs are plain 64-bit numbers.
-            let (gateway, luid) = unsafe {
-                let gateway = match r.NextHop.si_family {
-                    AF_INET => {
-                        Ipv4Addr::from(r.NextHop.Ipv4.sin_addr.S_un.S_addr.to_ne_bytes()).into()
-                    }
-                    AF_INET6 => Ipv6Addr::from(r.NextHop.Ipv6.sin6_addr.u.Byte).into(),
-                    _ => return None,
-                };
-                (gateway, r.InterfaceLuid.Value)
-            };
-            Some(DefaultRoute {
-                luid,
-                gateway,
-                metric: r.Metric,
-            })
-        })
-        .collect();
-    Some(routes)
-}
-
-/// Hardware adapters that are turned off in Windows. They have no IP interface, so the address
-/// list leaves them out. Removed devices and internal ones report no connector or no presence.
-fn disabled() -> Vec<Value> {
-    let mut table = std::ptr::null_mut();
-    // SAFETY: Windows writes one pointer to a table it allocates, which Table frees.
-    if unsafe { GetIfTable2(&mut table) } != NO_ERROR || table.is_null() {
-        return Vec::new();
-    }
-    let table = Table(table);
-    // SAFETY: a successful call returns NumEntries initialized rows after the header. The
-    // borrowed slice ends before the table is freed.
-    let rows = unsafe {
-        std::slice::from_raw_parts(
-            (&raw const (*table.0).Table).cast::<MIB_IF_ROW2>(),
-            (*table.0).NumEntries as usize,
-        )
-    };
-    let text = |s: &[u16]| {
-        let end = s.iter().position(|c| *c == 0).unwrap_or(s.len());
-        String::from_utf16_lossy(&s[..end])
-    };
-    rows.iter()
-        .filter(|r| {
-            r.AdminStatus == NET_IF_ADMIN_STATUS_DOWN
-                && r.OperStatus != IfOperStatusNotPresent
-                && class(
-                    r.Type,
-                    r.TunnelType,
-                    Some(r.InterfaceAndOperStatusFlags._bitfield),
-                ) == Some("physical")
-        })
-        .map(|r| {
-            json!({
-                "id":format_id(r.InterfaceGuid),"index":r.InterfaceIndex,"name":text(&r.Alias),
-                "description":text(&r.Description),"kind":kind(r.Type),"class":"physical",
-                "up":false,"admin":"down","oper":oper_state(r.OperStatus),
-                "media":media_state(r.MediaConnectState),
-                "mac":mac(&r.PhysicalAddress, r.PhysicalAddressLength),
-                "ipv4":[],"ipv6":[],"dns":[],"gateway":[],"addresses":[],"prefixes":[],
-                "routes":[],"suffixes":[]
-            })
-        })
-        .collect()
-}
-
-fn mac(bytes: &[u8], length: u32) -> String {
-    bytes
-        .get(..length as usize)
-        .unwrap_or_default()
-        .iter()
-        .map(|b| format!("{b:02X}"))
-        .collect::<Vec<_>>()
-        .join(":")
-}
-
 /// # Safety
-/// Pointer must be null or a valid NUL-terminated UTF-16 string that stays
-/// alive during the call. Only copies, never takes ownership.
-pub(crate) unsafe fn wide(ptr: *const u16) -> String {
+/// Pointer must be null or a valid NUL-terminated UTF-16 string in the live
+/// GetAdaptersAddresses buffer. Only copies, never takes ownership.
+unsafe fn wide(ptr: *const u16) -> String {
     if ptr.is_null() {
         return String::new();
     }
@@ -352,10 +132,7 @@ unsafe fn address(addr: &SOCKET_ADDRESS) -> Option<IpAddr> {
 /// # Safety
 /// The supplied adapter and its nested pointers must belong to a live Windows
 /// 11 IP Helper snapshot. No borrowed data escapes the function.
-unsafe fn adapter(
-    a: &IP_ADAPTER_ADDRESSES_LH,
-    routes: Option<&[DefaultRoute]>,
-) -> Result<Value, String> {
+unsafe fn adapter(a: &IP_ADAPTER_ADDRESSES_LH) -> Result<Value, String> {
     let row = entry(a.Luid).ok();
     let mut guid = GUID::default();
     if let Some(r) = &row {
@@ -371,9 +148,6 @@ unsafe fn adapter(
     let mut ipv6 = Vec::new();
     let mut dns = Vec::new();
     let mut gateway = Vec::new();
-    let mut addresses = Vec::new();
-    let mut prefixes = Vec::new();
-    let mut suffixes = Vec::new();
     // SAFETY: Windows fills and terminates these lists and wide strings in
     // the same allocation. The backing buffer is kept unchanged by adapters().
     let (name, description, dns_suffix, flags, index, dhcp_server) = unsafe {
@@ -386,12 +160,6 @@ unsafe fn adapter(
                 } else {
                     ip.to_string()
                 };
-                addresses.push(json!({
-                    "address":label,"family":if ip.is_ipv4() {4} else {6},
-                    "origin":origin(&ip, node.PrefixOrigin, node.SuffixOrigin),
-                    "state":dad_state(node.DadState),
-                    "valid":lifetime(node.ValidLifetime),"preferred":lifetime(node.PreferredLifetime)
-                }));
                 if ip.is_ipv4() {
                     ipv4.push(label)
                 } else {
@@ -414,24 +182,6 @@ unsafe fn adapter(
             }
             p = node.Next;
         }
-        let mut p = a.FirstPrefix;
-        while let Some(node) = p.as_ref() {
-            if let Some(ip) = address(&node.Address)
-                && let Some(prefix) = on_link(ip, node.PrefixLength)
-                && !prefixes.contains(&prefix)
-            {
-                prefixes.push(prefix)
-            }
-            p = node.Next;
-        }
-        let mut p = a.FirstDnsSuffix;
-        while let Some(node) = p.as_ref() {
-            let suffix = wide(node.String.as_ptr());
-            if !suffix.is_empty() && !suffixes.contains(&suffix) {
-                suffixes.push(suffix)
-            }
-            p = node.Next;
-        }
         (
             wide(a.FriendlyName),
             wide(a.Description),
@@ -441,33 +191,19 @@ unsafe fn adapter(
             address(&a.Dhcpv4Server).filter(|ip| !ip.is_unspecified()),
         )
     };
-    if !dns_suffix.is_empty() && !suffixes.contains(&dns_suffix) {
-        suffixes.insert(0, dns_suffix.clone())
-    }
-    // SAFETY: a LUID is a plain 64-bit number in every representation.
-    let luid = unsafe { a.Luid.Value };
-    let routes = routes.map(|list| {
-        list.iter()
-            .filter(|route| route.luid == luid)
-            .map(|route| {
-                let v4 = route.gateway.is_ipv4();
-                let own = if v4 { a.Ipv4Metric } else { a.Ipv6Metric };
-                json!({
-                    "family":if v4 {4} else {6},"gateway":route.gateway,
-                    "metric":u64::from(route.metric) + u64::from(own)
-                })
-            })
-            .collect::<Vec<_>>()
-    });
+    let mac = a
+        .PhysicalAddress
+        .get(..a.PhysicalAddressLength as usize)
+        .unwrap_or_default()
+        .iter()
+        .map(|b| format!("{b:02X}"))
+        .collect::<Vec<_>>()
+        .join(":");
     let r = row.as_ref();
-    let (v4, v6) = (
-        ip_interface(a.Luid, AF_INET),
-        ip_interface(a.Luid, AF_INET6),
-    );
     let mut value = json!({
         "id":format_id(guid),"index":index,"name":name,"description":description,
         "up":a.OperStatus==IfOperStatusUp,"kind":kind(a.IfType),"mtu":a.Mtu,
-        "mac":mac(&a.PhysicalAddress, a.PhysicalAddressLength),"ipv4":ipv4,"ipv6":ipv6,"dns":dns,"gateway":gateway,
+        "mac":mac,"ipv4":ipv4,"ipv6":ipv6,"dns":dns,"gateway":gateway,
         "ipv4_enabled":flags&IP_ADAPTER_IPV4_ENABLED!=0,
         "ipv6_enabled":flags&IP_ADAPTER_IPV6_ENABLED!=0,
         "dhcp":flags&IP_ADAPTER_DHCP_ENABLED!=0,"dhcp_server":dhcp_server,
@@ -475,22 +211,6 @@ unsafe fn adapter(
         "rx_speed":speed(a.ReceiveLinkSpeed),"tx_speed":speed(a.TransmitLinkSpeed),
         "rx_bytes":r.map(|e|e.InOctets),"tx_bytes":r.map(|e|e.OutOctets)
     });
-    value["class"] = json!(class(
-        a.IfType,
-        a.TunnelType,
-        r.map(|e| e.InterfaceAndOperStatusFlags._bitfield)
-    ));
-    value["admin"] = json!(r.and_then(|e| admin_state(e.AdminStatus)));
-    value["media"] = json!(r.and_then(|e| media_state(e.MediaConnectState)));
-    value["oper"] = json!(oper_state(a.OperStatus));
-    value["addresses"] = json!(addresses);
-    value["prefixes"] = json!(prefixes);
-    value["suffixes"] = json!(suffixes);
-    value["routes"] = json!(routes);
-    value["auto_metric"] = json!(v4.as_ref().map(|i| i.UseAutomaticMetric));
-    value["auto_metric6"] = json!(v6.as_ref().map(|i| i.UseAutomaticMetric));
-    value["mtu4"] = json!(v4.as_ref().map(|i| i.NlMtu));
-    value["mtu6"] = json!(v6.as_ref().map(|i| i.NlMtu));
     value["rx_packets"] = json!(r.and_then(|e| e.InUcastPkts.checked_add(e.InNUcastPkts)));
     value["tx_packets"] = json!(r.and_then(|e| e.OutUcastPkts.checked_add(e.OutNUcastPkts)));
     value["rx_errors"] = json!(r.map(|e| e.InErrors));
@@ -500,14 +220,10 @@ unsafe fn adapter(
     Ok(value)
 }
 
-/// IP-enabled interfaces in this compartment, excluding software loopback, then hardware adapters
-/// that are turned off. Windows can change the required snapshot length between API calls.
+/// IP-enabled interfaces in this compartment, excluding software loopback.
+/// Windows can change the required snapshot length between API calls.
 pub fn adapters() -> Result<Vec<Value>, String> {
-    let flags = GAA_FLAG_INCLUDE_GATEWAYS
-        | GAA_FLAG_INCLUDE_PREFIX
-        | GAA_FLAG_SKIP_ANYCAST
-        | GAA_FLAG_SKIP_MULTICAST;
-    let routes = default_routes();
+    let flags = GAA_FLAG_INCLUDE_GATEWAYS | GAA_FLAG_SKIP_ANYCAST | GAA_FLAG_SKIP_MULTICAST;
     let mut size = 15 * 1024u32;
     for _ in 0..4 {
         if size == 0 || size > 64 * 1024 * 1024 {
@@ -529,7 +245,7 @@ pub fn adapters() -> Result<Vec<Value>, String> {
         };
         match rc {
             ERROR_BUFFER_OVERFLOW => continue,
-            ERROR_NO_DATA => return Ok(disabled()),
+            ERROR_NO_DATA => return Ok(Vec::new()),
             NO_ERROR => {}
             _ => return Err(err("GetAdaptersAddresses", rc)),
         }
@@ -540,7 +256,7 @@ pub fn adapters() -> Result<Vec<Value>, String> {
         unsafe {
             while let Some(a) = ptr.as_ref() {
                 if a.IfType != IF_TYPE_SOFTWARE_LOOPBACK {
-                    match adapter(a, routes.as_deref()) {
+                    match adapter(a) {
                         Ok(item) => items.push(item),
                         Err(e) => failed = Some(e),
                     }
@@ -559,12 +275,6 @@ pub fn adapters() -> Result<Vec<Value>, String> {
                 row["gateway"].as_array().is_none_or(Vec::is_empty),
             )
         });
-        let known: Vec<_> = items.iter().map(|row| row["id"].clone()).collect();
-        items.extend(
-            disabled()
-                .into_iter()
-                .filter(|row| !known.contains(&row["id"])),
-        );
         return Ok(items);
     }
     Err(err("GetAdaptersAddresses", ERROR_BUFFER_OVERFLOW))
@@ -605,15 +315,11 @@ fn encryption(cipher: Encryption) -> Option<&'static str> {
 }
 
 /// Current preferred Internet profile from Windows. This doesn't initiate a
-/// connectivity test. Missing optional properties are emitted as JSON null. The
-/// whole value is null when Windows answers that no connection is preferred.
+/// connectivity test. Missing optional properties are emitted as JSON null.
 pub fn profile() -> Result<Value, String> {
     let _apartment = super::Apartment::new()?;
-    let profile = match NetworkInformation::GetInternetConnectionProfile() {
-        // A missing profile is a successful call that returns no object.
-        Err(e) if e.code().is_ok() => return Ok(Value::Null),
-        other => other.map_err(|e| super::error("GetInternetConnectionProfile", e))?,
-    };
+    let profile = NetworkInformation::GetInternetConnectionProfile()
+        .map_err(|e| super::error("GetInternetConnectionProfile", e))?;
     let guid = profile
         .NetworkAdapter()
         .and_then(|a| a.NetworkAdapterId())
@@ -661,193 +367,6 @@ mod tests {
         assert_eq!(speed(0), None);
     }
     #[test]
-    fn connection_kinds_come_from_documented_fields() {
-        // Flags of a network card, of a Hyper-V host adapter and of one that is not reported.
-        assert_eq!(class(6, 0, Some(5)), Some("physical"));
-        assert_eq!(class(6, 0, Some(0)), Some("virtual"));
-        assert_eq!(class(6, 0, None), None);
-        assert_eq!(class(IF_TYPE_PPP, 0, Some(5)), Some("ppp"));
-        assert_eq!(class(IF_TYPE_TUNNEL, 0, None), Some("tunnel"));
-        assert_eq!(class(6, TUNNEL_TYPE_TEREDO, Some(5)), Some("tunnel"));
-        assert_eq!(class(IF_TYPE_PROP_VIRTUAL, 0, Some(5)), Some("virtual"));
-        assert_eq!(admin_state(NET_IF_ADMIN_STATUS_DOWN), Some("down"));
-        assert_eq!(media_state(MediaConnectStateUnknown), None);
-        assert_eq!(oper_state(IfOperStatusUnknown), None);
-    }
-    #[test]
-    fn address_origin_and_lifetime_keep_their_meaning() {
-        let ip = |s: &str| s.parse::<IpAddr>().unwrap();
-        let global = ip("2001:db8::7");
-        for (address, prefix, suffix, expected) in [
-            (&global, 4, 5, "temporary"),
-            (&global, 4, 4, "router"),
-            (&global, 4, 3, "dhcp"),
-            (&global, 0, 0, "other"),
-            (&ip("192.0.2.7"), 3, 3, "dhcp"),
-            (&ip("192.0.2.7"), 1, 1, "manual"),
-            (&ip("169.254.7.7"), 2, 5, "link_local"),
-            (&ip("fe80::7"), 2, 4, "link_local"),
-            (&ip("fe80::7"), 1, 1, "manual"),
-        ] {
-            assert_eq!(origin(address, prefix, suffix), expected);
-        }
-        assert_eq!(dad_state(2), Some("duplicate"));
-        assert_eq!(dad_state(9), None);
-        assert_eq!(lifetime(u32::MAX), "forever");
-        assert_eq!(lifetime(0), 0);
-    }
-    #[test]
-    fn prefixes_leave_out_groups_broadcast_and_the_default_route() {
-        let ip = |s: &str| s.parse::<IpAddr>().unwrap();
-        assert_eq!(on_link(ip("192.0.2.0"), 24).unwrap(), "192.0.2.0/24");
-        assert_eq!(on_link(ip("2001:db8::"), 64).unwrap(), "2001:db8::/64");
-        for (address, length) in [
-            ("0.0.0.0", 0),
-            ("224.0.0.0", 4),
-            ("ff00::", 8),
-            ("255.255.255.255", 32),
-            ("192.0.2.0", 33),
-        ] {
-            assert_eq!(on_link(ip(address), length), None);
-        }
-    }
-    /// Prints only how many values agree with the cmdlets of Windows, never a value itself.
-    /// Run it with --ignored --nocapture on any Windows 11 computer. It changes nothing.
-    #[test]
-    #[ignore = "starts PowerShell and compares with its network cmdlets"]
-    fn agrees_with_the_windows_cmdlets() {
-        const SCRIPT: &str = r#"$i=@(Get-NetIPAddress|select ifIndex,IPAddress,PrefixLength,@{n='p';e={[int]$_.PrefixOrigin}},@{n='s';e={[int]$_.SuffixOrigin}},@{n='d';e={[int]$_.AddressState}})
-$r=@(Get-NetRoute|?{$_.DestinationPrefix -in '0.0.0.0/0','::/0'}|select ifIndex,NextHop,RouteMetric,InterfaceMetric)
-$f=@(Get-NetIPInterface|select ifIndex,@{n='f';e={[int]$_.AddressFamily}},InterfaceMetric,@{n='a';e={"$($_.AutomaticMetric)" -eq 'Enabled'}},NlMtu)
-$d=@(Get-DnsClientServerAddress|select InterfaceIndex,@{n='f';e={[int]$_.AddressFamily}},@{n='l';e={"$($_.ServerAddresses)"}})
-@{i=$i;r=$r;f=$f;d=$d}|ConvertTo-Json -Depth 4 -Compress"#;
-        let output = std::process::Command::new("powershell")
-            .args(["-NoProfile", "-NonInteractive", "-Command", SCRIPT])
-            .output()
-            .unwrap();
-        let theirs: Value = serde_json::from_slice(&output.stdout).unwrap();
-        let of = |key: &str, field: &str, index: &Value| {
-            theirs[key]
-                .as_array()
-                .into_iter()
-                .flatten()
-                .filter(|row| row[field] == *index)
-                .cloned()
-                .collect::<Vec<_>>()
-        };
-        let ip = |v: &Value| {
-            let text = v.as_str().unwrap_or_default().split('%').next();
-            text.and_then(|t| t.parse::<IpAddr>().ok())
-        };
-        let mut counts = std::collections::BTreeMap::<&str, (u32, u32)>::new();
-        let mut note = |what, same: bool| {
-            let entry = counts.entry(what).or_default();
-            if same { entry.0 += 1 } else { entry.1 += 1 }
-        };
-        for a in adapters().unwrap() {
-            let index = &a["index"];
-            if a["admin"] == "down" {
-                note(
-                    "disabled without IP interface",
-                    of("f", "ifIndex", index).is_empty(),
-                );
-                continue;
-            }
-            let mut mine: Vec<_> = a["addresses"]
-                .as_array()
-                .unwrap()
-                .iter()
-                .map(|x| format!("{} {} {}", x["address"], x["origin"], x["state"]))
-                .collect();
-            let mut other: Vec<_> = of("i", "ifIndex", index)
-                .iter()
-                .map(|x| {
-                    let (address, n) = (ip(&x["IPAddress"]).unwrap(), |k: &str| {
-                        x[k].as_i64().unwrap() as i32
-                    });
-                    format!(
-                        "{} {} {}",
-                        json!(format!("{address}/{}", n("PrefixLength"))),
-                        json!(origin(&address, n("p"), n("s"))),
-                        json!(dad_state(n("d")))
-                    )
-                })
-                .collect();
-            mine.sort();
-            other.sort();
-            note("addresses, origin and state", mine == other);
-            let mut mine: Vec<_> = a["routes"]
-                .as_array()
-                .unwrap()
-                .iter()
-                .map(|r| (ip(&r["gateway"]), r["metric"].as_u64()))
-                .collect();
-            let mut other: Vec<_> = of("r", "ifIndex", index)
-                .iter()
-                .map(|r| {
-                    (
-                        ip(&r["NextHop"]),
-                        r["RouteMetric"]
-                            .as_u64()
-                            .zip(r["InterfaceMetric"].as_u64())
-                            .map(|(a, b)| a + b),
-                    )
-                })
-                .collect();
-            mine.sort();
-            other.sort();
-            note("default routes and metric", mine == other);
-            let dns = crate::dns::read(a["id"].as_str().unwrap());
-            for (family, metric, auto, mtu, half) in [
-                (2, "metric", "auto_metric", "mtu4", "ipv4"),
-                (23, "metric6", "auto_metric6", "mtu6", "ipv6"),
-            ] {
-                for row in of("f", "ifIndex", index)
-                    .iter()
-                    .filter(|r| r["f"] == family)
-                {
-                    note("interface metric", a[metric] == row["InterfaceMetric"]);
-                    note("automatic metric", a[auto] == row["a"]);
-                    note("MTU", a[mtu] == row["NlMtu"]);
-                }
-                for row in of("d", "InterfaceIndex", index)
-                    .iter()
-                    .filter(|r| r["f"] == family)
-                {
-                    let theirs: Vec<_> = row["l"]
-                        .as_str()
-                        .unwrap()
-                        .split_whitespace()
-                        .filter_map(|s| ip(&json!(s)))
-                        .collect();
-                    let mine: Vec<_> = a["dns"]
-                        .as_array()
-                        .unwrap()
-                        .iter()
-                        .filter_map(ip)
-                        .filter(|ip| ip.is_ipv4() == (family == 2))
-                        .collect();
-                    note("DNS servers in order", mine == theirs);
-                    let settings = dns.as_ref().map_or(&Value::Null, |d| &d[half]);
-                    if settings["source"] == "manual" {
-                        let own: Vec<_> = settings["servers"]
-                            .as_array()
-                            .unwrap()
-                            .iter()
-                            .filter_map(ip)
-                            .collect();
-                        note("DNS servers set by hand", own == theirs);
-                    }
-                    note("DNS source readable", settings["source"].is_string());
-                }
-            }
-        }
-        for (what, (same, different)) in &counts {
-            println!("agreement: {what}: {same} agree, {different} differ");
-        }
-        assert!(counts.values().all(|(_, different)| *different == 0));
-    }
-    #[test]
     fn reads_local_interfaces_without_logging_details() {
         let rows = adapters().unwrap();
         for row in &rows {
@@ -858,9 +377,7 @@ $d=@(Get-DnsClientServerAddress|select InterfaceIndex,@{n='f';e={[int]$_.Address
                 assert!(counters(id).is_ok());
             }
         }
-        if let Ok(p) = profile()
-            && !p.is_null()
-        {
+        if let Ok(p) = profile() {
             assert!(parse_id(p["id"].as_str().unwrap()).is_ok());
             assert!(p["level"].is_string());
             assert!(p["signal"].as_u64().is_none_or(|n| n <= 5));
