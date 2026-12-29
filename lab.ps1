@@ -8,7 +8,7 @@ $res=(Get-ChildItem crates/desktop/view/*.xaml -ErrorAction SilentlyContinue)|Fo
 
 # run.ps1 splats a single source as characters, so this test is compiled directly with the same options.
 $exe=Join-Path $env:RUNNER_TEMP 'MeterTests.exe'
-& "$clr/csc.exe" /nologo /target:exe /platform:x64 /codepage:65001 /warnaserror /r:System.Web.Extensions.dll "/out:$exe" crates/desktop/view/NetMeter.cs tests/network/MeterTests.cs
+& "$clr/csc.exe" /nologo /target:exe /platform:x64 /codepage:65001 /warnaserror /r:System.Web.Extensions.dll "/out:$exe" (Resolve-Path crates/desktop/view/NetMeter.cs).Path (Resolve-Path tests/network/MeterTests.cs).Path
 "test compiler exit $LASTEXITCODE"
 & $exe
 "MeterTests exit $LASTEXITCODE"
