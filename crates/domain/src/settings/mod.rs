@@ -7,13 +7,14 @@
 use std::{collections::BTreeMap, sync::LazyLock};
 
 mod accessibility;
+mod apps;
 mod audio;
 mod devices;
 mod effects;
 mod explorer;
+mod look;
 mod network;
 mod power;
-mod privacy;
 mod radio;
 mod region;
 mod screen;
@@ -89,12 +90,13 @@ impl Spec {
     }
 }
 
-const AREAS: [&[Spec]; 13] = [
+const AREAS: [&[Spec]; 14] = [
     devices::SETTINGS,
     touchpad::SETTINGS,
     audio::SETTINGS,
     accessibility::SETTINGS,
     effects::SETTINGS,
+    look::SETTINGS,
     explorer::SETTINGS,
     system::SETTINGS,
     power::SETTINGS,
@@ -102,7 +104,7 @@ const AREAS: [&[Spec]; 13] = [
     network::SETTINGS,
     radio::SETTINGS,
     region::SETTINGS,
-    privacy::SETTINGS,
+    apps::SETTINGS,
 ];
 
 static INDEX: LazyLock<BTreeMap<&'static str, &'static Spec>> =

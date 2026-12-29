@@ -2,6 +2,7 @@
 //!
 //! Every module here owns the settings of one area and uses only interfaces Microsoft
 //! documents. `adapter` maps an identifier to its module by the part before the dot.
+mod account;
 mod audio;
 mod events;
 mod explorer;
@@ -10,7 +11,6 @@ mod info;
 mod microphone;
 pub mod network;
 mod power;
-mod privacy;
 mod proxy;
 mod radio;
 mod region;
@@ -106,11 +106,16 @@ type Write = fn(&str, &Value) -> Result<(), String>;
 
 /// Audio output is the exception. It addresses endpoints and is handled by the provider.
 fn adapter(id: &str) -> (Read, Write) {
+    // The Shell owns one taskbar option. The account stores the others.
+    if id == "taskbar.autoHide" {
+        return (explorer::read, explorer::write);
+    }
     match id.split('.').next().unwrap_or_default() {
-        "explorer" | "desktop" | "taskbar" => (explorer::read, explorer::write),
+        "theme" | "taskbar" | "start" | "typing" | "gaming" | "autoplay" | "devices"
+        | "privacy" => (account::read, account::write),
+        "explorer" | "desktop" => (explorer::read, explorer::write),
         "microphone" => (microphone::read, microphone::write),
         "power" => (power::read, power::write),
-        "privacy" => (privacy::read, privacy::write),
         "proxy" => (proxy::read, proxy::write),
         "radio" => (radio::read, radio::write),
         "region" => (region::read, region::write),
@@ -252,7 +257,9 @@ impl SettingsProvider for WindowsProvider {
     }
     fn verified(&mut self, observed: &ObservedValue, requested: &Value) -> bool {
         if observed.id != "audio.volume" {
-            return observed.value == *requested;
+            // Windows stores a pointer trail of 1 as 0. Both mean no trail.
+            return observed.value == *requested
+                || (observed.id == "mouse.trails" && observed.value == 0 && *requested == 1);
         }
         self.devices()
             .and_then(|en| audio::endpoint(&en, &observed.target))
