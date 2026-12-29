@@ -13,7 +13,7 @@ Review Windows settings in English or Persian. Compare a draft with live values,
 2. Open **Home → All controls** for the 52 direct settings or press **Ctrl+K** and search for a setting. Try **Pointer speed**. Adjust it, open **Review changes** and compare the values. **Discard** cancels the draft. **Apply** changes Windows.
 3. Save a profile, pin a control or review a previous run under **History**. A later external change can make a restore unsafe. Check the current value before proceeding.
 
-Switch languages in **Preferences**. The layout mirrors for right-to-left input. [Persian quick start](docs/fa-IR.md) · [Contributor agent guide](AGENTS.md)
+Switch languages in **Preferences**. The layout mirrors for right-to-left input. [Persian quick start](docs/fa-IR.md) · [Full catalog in Persian](docs/features-fa.md) · [Contributor agent guide](AGENTS.md)
 
 ![Persian light mode](docs/screenshots/home-fa-light.png)
 

@@ -13,6 +13,27 @@ Windows 11 Home x64 10.0.26300.10251, 12 logical processors, 16 GB RAM. Local ch
 
 The initial [clean Windows CI](https://github.com/justbehrad/rustdeck-systems/actions/runs/52540459485) ran formatting, Clippy with warnings denied, locked tests, release packaging and the extracted console smoke test. The expanded version passed 44 workspace tests and all three opt-in Windows tests separately, with locked release build, formatting and Clippy clean. The portable ZIP extracted to a directory with spaces. Its console listed all 39 controls, read and dry-ran one proposal per control and left isolated history empty. The UI harness also exercised All controls, category filtering, menu delay review, discard, local network health and the calculator. An isolated run exercised traffic pause, resume, reset, unit changes and Persian decimal entry. Budget threshold crossing and CSV clipboard output remain untested. The optional renderer check uses an isolated pattern. Live desktop capture, actual external network probes and full GPU performance remain unverified.
 
+## Version 0.2.0
+
+The local Windows GNU run passed 52 workspace tests with three live tests skipped by default. Running the Windows suite with ignored tests enabled passed 16 tests including those three. The portable CLI in a new directory with spaces listed 52 controls, read and dry-ran one proposal for each, returned CPU and memory data and left history empty. The add-on harness compared member hashes and sizes and passed host, shortcut and uninstall launch checks. These are isolated protocol tests, not confirmation of upstream catalog acceptance.
+
+The desktop harness verified both names on [About](screenshots/about.png), CPU and memory sampling, pause, the 60-point bound and clearing on navigation. It exercised [profile comparison with two QA profiles](screenshots/compare.png), swapping, filtering and [the offline subnet calculator](screenshots/subnet.png) with documentation addresses for IPv4 and IPv6. No Windows settings were applied. Live rollback and the manual tests in the table remain open.
+
+Local commands with cached dependencies and the Windows GNU toolchain on PATH
+
+```powershell
+cargo +stable fmt --all -- --check
+cargo clippy --workspace --all-targets --locked --offline -- -D warnings
+cargo test --workspace --locked --offline
+cargo test -p deck-windows --locked --offline -- --include-ignored
+cargo build --workspace --release --locked --offline
+./tests/acceptance/capture.ps1
+./packaging/package.ps1 -Toolchain i2p-gnu -SkipBuild
+./packaging/test-addon.ps1
+```
+
+`i2p-gnu` is a local toolchain alias. For a fresh install use the GNU toolchain and packaging defaults in the [README](../README.md).
+
 ## Screenshots and repeated checks
 
 Run `./tests/acceptance/capture.ps1` from the project root after a release build. Python is used for a disposable database fixture. The harness launches the real Rust executable with an instrumented build of the same view sources and records the client area using RenderTargetBitmap. It deliberately omits native chrome. The history conflict is a seeded test run. The acceptance hook is absent from both shipped binaries.

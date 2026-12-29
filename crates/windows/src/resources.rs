@@ -21,7 +21,10 @@ impl Times {
             .checked_sub(old.kernel)?
             .checked_add(self.user.checked_sub(old.user)?)?;
         let used = total.checked_sub(self.idle.checked_sub(old.idle)?)?;
-        (total != 0).then(|| 100.0 * used as f64 / total as f64)
+        if total == 0 {
+            return None;
+        }
+        Some(100.0 * used as f64 / total as f64)
     }
 }
 fn ticks(t: FILETIME) -> u64 {
