@@ -25,7 +25,7 @@ jobs:
         if: ${{ true }}
         env:
           RUSTDECK_DISPOSABLE_ACCOUNT: 'yes'
-          RUSTDECK_ONLY: 'accessibility.con'
+          RUSTDECK_ONLY: 'screen.'
         run: |
           Write-Output 'LAB-BEGIN'
           if (Test-Path lab-before.ps1) { ./lab-before.ps1 *>&1 | Out-String -Width 220 -Stream }

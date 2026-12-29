@@ -14,8 +14,8 @@ mod power;
 mod proxy;
 mod radio;
 mod region;
-mod registry;
 pub mod resources;
+mod screen;
 mod spi;
 mod touchpad;
 
@@ -119,6 +119,7 @@ fn adapter(id: &str) -> (Read, Write) {
         "proxy" => (proxy::read, proxy::write),
         "radio" => (radio::read, radio::write),
         "region" => (region::read, region::write),
+        "screen" => (screen::read, screen::write),
         "touchpad" => (touchpad::read, touchpad::write),
         _ => (spi::read, spi::write),
     }
@@ -269,6 +270,7 @@ impl SettingsProvider for WindowsProvider {
                 Some("radio") => radio::write_checked,
                 Some("microphone") => microphone::write_checked,
                 Some("proxy") => proxy::write_checked,
+                Some("screen") => screen::write_checked,
                 _ => return Err("3: Unknown setting owner.".into()),
             };
             return checked(&before.id, value, scope);
