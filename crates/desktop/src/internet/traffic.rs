@@ -1,5 +1,5 @@
 //! Counters of the selected adapter. The meter itself runs in view/NetTraffic.cs.
-use super::format_number;
+use super::{facts, format_number, health};
 use crate::{pages::group, state::App};
 use serde_json::{Value, json};
 
@@ -15,8 +15,15 @@ impl App {
             ("errors", "Errors", "خطاها", ""),
             ("drops", "Discards", "بسته‌های کنار گذاشته‌شده", ""),
         ] {
-            let r = format_number(&a[format!("rx_{field}")], unit);
-            let s = format_number(&a[format!("tx_{field}")], unit);
+            // A fault count says little without the packets it belongs to.
+            let part = |side: &str| match (field, facts::share(a, side, field)) {
+                ("errors" | "drops", Some(share)) => {
+                    format!(" ({})", health::percent(share, &t))
+                }
+                _ => String::new(),
+            };
+            let r = format_number(&a[format!("rx_{field}")], unit) + &part("rx");
+            let s = format_number(&a[format!("tx_{field}")], unit) + &part("tx");
             usage.push(self.net_value(
                 field,
                 t(en, fa),

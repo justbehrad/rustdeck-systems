@@ -1,6 +1,6 @@
 //! Direct network controls, Windows links and manual paths.
 use crate::{
-    pages::{group, row},
+    pages::{btn, group, row},
     state::App,
 };
 use serde_json::{Value, json};
@@ -99,12 +99,17 @@ impl App {
             ),
         ] {
             let path = t(path, path_fa);
-            paths.push(row(
-                en,
-                t(en, fa),
-                &path,
-                vec![json!({"label":t("Copy path","کپی مسیر"),"copy":path})],
-            ))
+            let mut sub = path.clone();
+            let mut buttons = vec![json!({"label":t("Copy path","کپی مسیر"),"copy":path})];
+            if en.starts_with("DNS") {
+                sub += "\n";
+                sub += &t(
+                    "This needs administrator rights, which RustDeck never asks for.",
+                    "این کار دسترسی مدیر می‌خواهد که RustDeck هرگز درخواست نمی‌کند.",
+                );
+                buttons.push(btn("net:details", t("Show DNS", "نمایش DNS")));
+            }
+            paths.push(row(en, t(en, fa), sub, buttons))
         }
         cards.push(group(
             t("Manual paths in Windows", "مسیرهای دستی در ویندوز"),
