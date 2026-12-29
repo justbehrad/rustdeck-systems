@@ -45,6 +45,11 @@ jobs:
       - run: cargo fmt --all -- --check
       - run: cargo clippy --workspace --all-targets --locked -- -D warnings
       - run: cargo test --workspace --locked
+      # The hosted runner is a throwaway Windows machine. Never do this on a personal account.
+      - name: Change and restore every setting on this disposable runner
+        env:
+          RUSTDECK_DISPOSABLE_ACCOUNT: 'yes'
+        run: cargo test -p deck-windows --locked -- --ignored --nocapture --test-threads=1 write_and_restore
       - run: ./packaging/package.ps1
       - name: Test console from an extracted package
         run: |
@@ -55,6 +60,19 @@ jobs:
           if ($LASTEXITCODE -ne 0 -or $hits[0].id -ne 'mouse.speed') { throw 'Catalog smoke test failed.' }
           $snapshot = & (Join-Path $testDir 'rustdeck.com') resources --json | ConvertFrom-Json
           if ($LASTEXITCODE -ne 0 -or $snapshot.memoryTotalBytes -le 0) { throw 'Resource smoke test failed.' }
+      - name: Open the desktop app and capture its pages
+        run: ./tests/acceptance/capture.ps1
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: rustdeck-screens
+          path: |
+            .cache/qa-*/*.png
+            .cache/qa-*/*.log
+            .cache/qa-*/failure.txt
+          include-hidden-files: true
+          if-no-files-found: ignore
+          retention-days: 7
       - uses: actions/upload-artifact@v4
         with:
           name: rustdeck-windows-x64

@@ -143,4 +143,35 @@ mod tests {
         assert_eq!(seen.len(), 4);
         assert!(timeout("power.other").is_err());
     }
+
+    /// Changes the active power plan, then puts every timeout back. Requires a disposable
+    /// account or VM and an explicit opt-in, so including ignored tests is still safe.
+    #[test]
+    #[ignore = "writes power timeouts on a disposable Windows account"]
+    fn live_power_write_and_restore() {
+        if std::env::var("RUSTDECK_DISPOSABLE_ACCOUNT").as_deref() != Ok("yes") {
+            println!("Skipped. Set RUSTDECK_DISPOSABLE_ACCOUNT=yes on a disposable account.");
+            return;
+        }
+        for id in [
+            "power.screenOffPlugged",
+            "power.screenOffBattery",
+            "power.sleepPlugged",
+            "power.sleepBattery",
+        ] {
+            let (before, raw) = read(id).unwrap();
+            let other = if before == json!(1260) {
+                json!(1320)
+            } else {
+                json!(1260)
+            };
+            let changed = write(id, &other).and_then(|()| read(id));
+            let restored = write(id, &before).and_then(|()| read(id));
+            assert_eq!(restored, Ok((before.clone(), raw.clone())), "{id}");
+            let (value, plan) = changed.unwrap();
+            assert_eq!(value, other, "{id}");
+            assert_eq!(plan["plan"], raw["plan"], "{id}");
+            println!("{id}: {before} -> {other} -> {before}");
+        }
+    }
 }
