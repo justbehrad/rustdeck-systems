@@ -389,3 +389,35 @@ power.brightnessPlugged	direct	display	display/brightness
 power.brightnessBattery	direct	display	display/brightness		battery	
 radio.wifi	direct	network	network/wifi		wifi	
 radio.bluetooth	direct	devices	devices/bluetooth		bluetooth	
+accessibility.caretBlink	direct	accessibility	accessibility/visual			
+accessibility.slowKeysTime	direct	accessibility	accessibility/timing			
+accessibility.repeatKeysDelay	direct	accessibility	accessibility/timing			
+accessibility.repeatKeysRate	direct	accessibility	accessibility/timing			
+accessibility.bounceKeysTime	direct	accessibility	accessibility/timing			
+accessibility.timeout	direct	accessibility	accessibility/timing			
+accessibility.timeoutMinutes	direct	accessibility	accessibility/timing			
+accessibility.timeoutSound	direct	accessibility	accessibility/timing			
+accessibility.visualAlert	direct	accessibility	accessibility/sound			
+accessibility.visualAlertStyle	direct	accessibility	accessibility/sound			
+accessibility.contrast	direct	accessibility	accessibility/contrast			
+accessibility.contrastShortcut	direct	accessibility	accessibility/contrast			
+accessibility.contrastConfirm	direct	accessibility	accessibility/contrast			
+accessibility.contrastSound	direct	accessibility	accessibility/contrast			
+accessibility.gestureFeedback	direct	accessibility	accessibility/touch		touch	
+keyboard.perWindowInput	direct	language	language/typing			
+keyboard.languageBar	direct	language	language/typing			
+pen.visualEffects	direct	devices	devices/pen		pen	
+pen.cursor	direct	devices	devices/pen		pen	
+system.focusProtection	direct	system	system/multitasking			
+system.borderWidth	direct	system	system/multitasking			
+system.hungAppTime	direct	system	system/unresponsive			
+system.closeAppTime	direct	system	system/unresponsive			
+system.screenSaver	direct	system	system/screensaver			
+system.screenSaverLock	direct	system	system/screensaver			
+system.ignoreSimulatedInput	direct	system	system/screensaver			
+effects.iconSpacingX	direct	personalization	personalization/desktop			
+effects.iconSpacingY	direct	personalization	personalization/desktop			
+touchpad.feedbackStrength	direct	devices	devices/touchpad		touchpad	26027
+touchpad.clickForce	direct	devices	devices/touchpad		touchpad	26027
+touchpad.zoneWidth	direct	devices	devices/touchpad		touchpad	26027
+touchpad.zoneHeight	direct	devices	devices/touchpad		touchpad	26027

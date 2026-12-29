@@ -16,16 +16,16 @@ jobs:
         with:
           persist-credentials: false
       - name: Tools
-        if: ${{ false || 'app' == 'app' }}
+        if: ${{ true || '' == 'app' }}
         run: |
           rustup toolchain install stable-x86_64-pc-windows-gnu --force-non-host --profile minimal
           rustup override set stable-x86_64-pc-windows-gnu
           foreach ($p in 'C:\mingw64\bin','C:\msys64\mingw64\bin') { if (Test-Path "$p\windres.exe") { $p | Out-File -FilePath $env:GITHUB_PATH -Append; break } }
       - name: Settings
-        if: ${{ false }}
+        if: ${{ true }}
         env:
           RUSTDECK_DISPOSABLE_ACCOUNT: 'yes'
-          RUSTDECK_ONLY: '-'
+          RUSTDECK_ONLY: 'accessibility.,system.,keyboard.,pen.,effects.icon,touchpad.'
         run: |
           Write-Output 'LAB-BEGIN'
           if (Test-Path lab-before.ps1) { ./lab-before.ps1 *>&1 | Out-String -Width 220 -Stream }
@@ -33,7 +33,7 @@ jobs:
           Write-Output "LAB-END $LASTEXITCODE"
           exit 0
       - name: App
-        if: ${{ 'app' == 'app' }}
+        if: ${{ '' == 'app' }}
         run: |
           Write-Output 'LAB-BEGIN'
           cargo build --workspace --release --locked 2>&1 | Select-String -Pattern 'error|warning: unused|Finished' | Out-String -Width 220 -Stream
@@ -44,10 +44,11 @@ jobs:
           if (Test-Path lab.ps1) { ./lab.ps1 *>&1 | Out-String -Width 220 -Stream }
           Write-Output 'LAB-END'
           exit 0
-      - uses: actions/upload-artifact@v4
+      - name: Files
         if: always()
-        with:
-          name: lab-out
-          path: lab-out/**
-          if-no-files-found: ignore
-          retention-days: 3
+        run: |
+          if (Test-Path lab-out) { foreach ($f in Get-ChildItem lab-out -File | Sort-Object Name | Select-Object -First 40) {
+            if ($f.Length -gt 1200KB) { Write-Output "LAB-SKIP $($f.Name) $($f.Length)"; continue }
+            Write-Output "LAB-FILE $($f.Name)"; $b = [Convert]::ToBase64String([IO.File]::ReadAllBytes($f.FullName))
+            for ($i = 0; $i -lt $b.Length; $i += 8000) { Write-Output $b.Substring($i, [Math]::Min(8000, $b.Length - $i)) }
+            Write-Output 'LAB-FILE-END' } }
