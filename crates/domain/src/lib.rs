@@ -4,6 +4,9 @@ use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
 use std::collections::BTreeSet;
 
+pub mod settings;
+pub use settings::{Caution, Kind, choices, numeric_bounds};
+
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct Setting {
@@ -36,6 +39,14 @@ impl ObservedValue {
     pub fn unchanged(&self, other: &Self) -> bool {
         self.same_key(other) && self.raw == other.raw && self.value == other.value
     }
+    /// The value to request when restoring this reading. Volume keeps its exact scalar.
+    pub fn original(&self) -> Value {
+        if self.id == "audio.volume" {
+            self.raw.clone()
+        } else {
+            self.value.clone()
+        }
+    }
     pub fn check(&self, id: &str, target: &str) -> Result<(), String> {
         if self.id != id || self.target != target {
             return Err("4: The observed target changed. Refresh and review again.".into());
@@ -44,6 +55,12 @@ impl ObservedValue {
         if id == "audio.volume" {
             if !self.raw.is_f64() || !self.raw.as_f64().is_some_and(|v| (0.0..=1.0).contains(&v)) {
                 return Err("3: Missing raw audio reading.".into());
+            }
+        } else if settings::find(id).is_some_and(|spec| spec.scoped) {
+            // A power plan or device owns the value. Switching it is a conflict.
+            let scope = self.raw["scope"].as_str().unwrap_or_default();
+            if scope.is_empty() || self.raw["value"] != self.value {
+                return Err("3: The reading does not name its owner.".into());
             }
         } else if self.raw != self.value {
             return Err("3: Inconsistent setting reading.".into());
@@ -118,37 +135,18 @@ pub trait SettingsProvider {
     }
 }
 
-/// Editable numeric intervals, including both endpoints. New desktop controls use
-/// intentionally conservative ranges. A custom value outside them is rejected at
-/// read time to avoid overwriting a setting that we could not later restore.
-pub fn numeric_bounds(id: &str) -> Option<(u32, u32)> {
-    Some(match id {
-        "mouse.speed" => (1, 20),
-        "mouse.doubleClickTime" => (100, 5000),
-        "mouse.trails" => (0, 7),
-        "display.clearTypeContrast" => (1000, 2200),
-        "system.hoverDelay" => (0, 5000),
-        "system.flashCount" => (1, 10),
-        "mouse.chars" => (0, u32::MAX),
-        "keyboard.delay" => (0, 3),
-        "keyboard.rate" => (0, 31),
-        "audio.volume" => (0, 100),
-        "mouse.hoverTime" => (10, 5000),
-        "mouse.hoverWidth" => (1, 128),
-        "mouse.hoverHeight" => (1, 128),
-        "accessibility.focusWidth" => (1, 20),
-        "accessibility.focusHeight" => (1, 20),
-        "accessibility.messageDuration" => (5, 300),
-        "effects.menuDelay" => (0, 5000),
-        "accessibility.caretWidth" => (1, 20),
-        _ => return None,
-    })
-}
-
 /// Portable volumes are integral percentages. Floating point scalars are confined to undo.
 pub fn validate(id: &str, value: &Value) -> Result<(), String> {
-    let good = match id {
-        "mouse.lines" => {
+    let whole = |low: u32, high: u32| {
+        value
+            .as_u64()
+            .is_some_and(|n| (u64::from(low)..=u64::from(high)).contains(&n))
+    };
+    let good = match settings::find(id).ok_or("2: Unknown setting.")?.kind {
+        Kind::Switch => value.is_boolean(),
+        Kind::Number(low, high) => whole(low, high),
+        Kind::Choice(labels) => whole(0, labels.len() as u32 - 1),
+        Kind::Lines => {
             value
                 .as_object()
                 .is_some_and(|map| match map.get("mode").and_then(Value::as_str) {
@@ -158,49 +156,10 @@ pub fn validate(id: &str, value: &Value) -> Result<(), String> {
                             && map
                                 .get("count")
                                 .and_then(Value::as_u64)
-                                .is_some_and(|v| v < u32::MAX as u64)
+                                .is_some_and(|v| v < u64::from(u32::MAX))
                     }
                     _ => false,
                 })
-        }
-        "audio.mute"
-        | "mouse.hideTyping"
-        | "mouse.locate"
-        | "keyboard.cues"
-        | "mouse.snap"
-        | "mouse.clickLock"
-        | "mouse.shadow"
-        | "keyboard.preference"
-        | "accessibility.animations"
-        | "accessibility.showSounds"
-        | "effects.comboAnimation"
-        | "effects.smoothLists"
-        | "effects.menuAnimation"
-        | "effects.menuFade"
-        | "effects.selectionFade"
-        | "effects.tooltipAnimation"
-        | "effects.tooltipFade"
-        | "effects.dropShadow"
-        | "system.beep"
-        | "display.smoothing"
-        | "system.arrange"
-        | "system.dock"
-        | "system.dragRestore"
-        | "system.snapSize"
-        | "system.dragContent"
-        | "system.hoverActivate"
-        | "system.hoverRaise"
-        | "effects.windowAnimation"
-        | "effects.iconWrap"
-        | "effects.flatMenus"
-        | "effects.rightMenus"
-        | "effects.hotTracking"
-        | "effects.gradientTitles" => value.is_boolean(),
-        _ => {
-            let (lo, hi) = numeric_bounds(id).ok_or("2: Unknown setting.")?;
-            value
-                .as_u64()
-                .is_some_and(|n| (u64::from(lo)..=u64::from(hi)).contains(&n))
         }
     };
     if good {
@@ -235,8 +194,14 @@ pub fn needs_confirmation(change: &DraftChange) -> bool {
             let scalar = if change.value.is_f64() { x } else { x / 100.0 };
             scalar > change.before.raw.as_f64().unwrap_or_default()
         }),
-        _ => false,
+        _ => caution(change).is_some(),
     }
+}
+
+/// Why this change needs an acknowledgement of its own, unless it is about loudness.
+pub fn caution(change: &DraftChange) -> Option<Caution> {
+    let (reason, when) = settings::find(&change.before.id)?.caution?;
+    (change.value == when && change.before.value != when).then_some(reason)
 }
 
 /// Sort key ensures mute, then volume, then unmute on every endpoint.
@@ -332,78 +297,27 @@ pub fn merge_drafts(
 mod tests {
     use super::*;
     #[test]
-    fn exact_domains_and_special_scroll_values() {
-        for (id, lo, hi) in [
-            ("mouse.hoverTime", 10, 5000),
-            ("mouse.hoverWidth", 1, 128),
-            ("mouse.hoverHeight", 1, 128),
-            ("accessibility.focusWidth", 1, 20),
-            ("accessibility.focusHeight", 1, 20),
-            ("accessibility.messageDuration", 5, 300),
-            ("effects.menuDelay", 0, 5000),
-            ("accessibility.caretWidth", 1, 20),
-            ("mouse.speed", 1, 20),
-            ("mouse.doubleClickTime", 100, 5000),
-            ("mouse.trails", 0, 7),
-            ("display.clearTypeContrast", 1000, 2200),
-            ("system.hoverDelay", 0, 5000),
-            ("system.flashCount", 1, 10),
-            ("keyboard.delay", 0, 3),
-            ("keyboard.rate", 0, 31),
-            ("audio.volume", 0, 100),
-            ("mouse.chars", 0, u32::MAX as i64),
-        ] {
-            for n in [lo, hi] {
-                assert!(validate(id, &json!(n)).is_ok())
-            }
-            for n in [
-                json!(lo - 1),
-                json!(hi + 1),
-                json!(0.0),
-                json!(false),
-                json!("3"),
-            ] {
-                assert!(validate(id, &n).is_err())
-            }
-        }
-        for id in [
-            "mouse.snap",
-            "mouse.clickLock",
-            "mouse.shadow",
-            "keyboard.preference",
-            "accessibility.animations",
-            "accessibility.showSounds",
-            "effects.comboAnimation",
-            "effects.smoothLists",
-            "effects.menuAnimation",
-            "effects.menuFade",
-            "effects.selectionFade",
-            "effects.tooltipAnimation",
-            "effects.tooltipFade",
-            "effects.dropShadow",
-            "system.beep",
-            "display.smoothing",
-            "system.arrange",
-            "system.dock",
-            "system.dragRestore",
-            "system.snapSize",
-            "system.dragContent",
-            "system.hoverActivate",
-            "system.hoverRaise",
-            "effects.windowAnimation",
-            "effects.iconWrap",
-            "effects.flatMenus",
-            "effects.rightMenus",
-            "effects.hotTracking",
-            "effects.gradientTitles",
-            "keyboard.cues",
-            "mouse.locate",
-            "mouse.hideTyping",
-            "audio.mute",
-        ] {
-            assert!(validate(id, &json!(true)).is_ok());
-            assert!(validate(id, &json!(0)).is_err());
-        }
+    fn a_new_owner_is_a_conflict_even_at_the_same_value() {
+        let on = |plan: &str| ObservedValue {
+            id: "power.sleepPlugged".into(),
+            target: "user".into(),
+            value: json!(900),
+            raw: json!({"scope":plan,"value":900}),
+            time: 1,
+        };
+        assert!(on("a").check("power.sleepPlugged", "user").is_ok());
+        assert!(on("").check("power.sleepPlugged", "user").is_err());
+        assert!(on("a").unchanged(&on("a")));
+        assert!(!on("a").unchanged(&on("b")));
+        assert_eq!(on("a").original(), json!(900));
+        let mut stale = on("a");
+        stale.raw["value"] = json!(60);
+        assert!(stale.check("power.sleepPlugged", "user").is_err());
+        stale.raw = json!(900);
+        assert!(stale.check("power.sleepPlugged", "user").is_err());
+    }
+    #[test]
+    fn special_scroll_values() {
         for value in [
             json!({"mode":"lines","count":0}),
             json!({"mode":"lines","count":4294967294u32}),

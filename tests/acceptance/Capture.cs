@@ -24,7 +24,7 @@ public partial class View {
   tests.Enqueue(()=>Send("nav:about"));
   tests.Enqueue(()=>{
    var json=new System.Web.Script.Serialization.JavaScriptSerializer().Serialize(data);
-   if(!anchors.ContainsKey("credits")||!json.Contains("Behrad Ghasemi")||!json.Contains("ParsaESC"))throw new Exception("About credits missing");
+   if(!anchors.ContainsKey("credits")||!json.Contains("Behrad Ghasemi")||!json.Contains("ParsaESC")||!json.Contains("Danyal"))throw new Exception("About credits missing");
    Capture("about");
   });
   tests.Enqueue(()=>Send("nav:resources"));

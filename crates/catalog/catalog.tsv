@@ -70,6 +70,44 @@ effects.flatMenus	direct	personalization	personalization/effects
 effects.rightMenus	direct	personalization	personalization/effects			
 effects.hotTracking	direct	personalization	personalization/effects			
 effects.gradientTitles	direct	personalization	personalization/effects			
+mouse.precision	direct	devices	devices/mouse			
+mouse.swapButtons	direct	devices	devices/mouse			
+mouse.hoverScroll	direct	devices	devices/mouse			
+mouse.clickLockTime	direct	devices	devices/mouse			
+mouse.doubleClickWidth	direct	devices	devices/mouse			
+mouse.doubleClickHeight	direct	devices	devices/mouse			
+mouse.dragWidth	direct	devices	devices/mouse			
+mouse.dragHeight	direct	devices	devices/mouse			
+accessibility.stickyKeys	direct	accessibility	accessibility/keys			
+accessibility.stickyShortcut	direct	accessibility	accessibility/keys			
+accessibility.toggleKeys	direct	accessibility	accessibility/keys			
+accessibility.toggleShortcut	direct	accessibility	accessibility/keys			
+accessibility.filterKeys	direct	accessibility	accessibility/keys			
+accessibility.filterShortcut	direct	accessibility	accessibility/keys			
+accessibility.mouseKeys	direct	accessibility	accessibility/keys			
+accessibility.mouseKeysShortcut	direct	accessibility	accessibility/keys			
+accessibility.hideBackgrounds	direct	accessibility	accessibility/visual			
+accessibility.audioDescription	direct	accessibility	accessibility/visual			
+display.clearType	direct	display	display/text			
+display.subpixelRgb	direct	display	display/text			
+system.screenSaverDelay	direct	system	system/screensaver			
+accessibility.stickySound	direct	accessibility	accessibility/keys			
+accessibility.stickyLock	direct	accessibility	accessibility/keys			
+accessibility.stickyTwoKeysOff	direct	accessibility	accessibility/keys			
+accessibility.stickyShortcutSound	direct	accessibility	accessibility/keys			
+accessibility.toggleShortcutSound	direct	accessibility	accessibility/keys			
+accessibility.filterClick	direct	accessibility	accessibility/keys			
+accessibility.filterShortcutSound	direct	accessibility	accessibility/keys			
+accessibility.mouseKeysShortcutSound	direct	accessibility	accessibility/keys			
+accessibility.mouseKeysModifiers	direct	accessibility	accessibility/keys			
+accessibility.mouseKeysNumLock	direct	accessibility	accessibility/keys			
+accessibility.mouseKeysSpeed	direct	accessibility	accessibility/keys			
+accessibility.mouseKeysRamp	direct	accessibility	accessibility/keys			
+accessibility.touchFeedback	direct	accessibility	accessibility/touch		touch	
+power.screenOffPlugged	direct	system	system/power			
+power.screenOffBattery	direct	system	system/power		battery	
+power.sleepPlugged	direct	system	system/power			
+power.sleepBattery	direct	system	system/power		battery	
 info.build	info	system	system			
 info.memory	info	system	system			
 info.storage	info	system	system			

@@ -1,6 +1,7 @@
 use crate::state::App;
-use domain::{Profile, display_value, needs_confirmation};
+use domain::{Caution, Profile, caution, display_value, needs_confirmation};
 use serde_json::{Value, json};
+use std::collections::BTreeSet;
 pub fn btn(a: impl ToString, label: impl ToString) -> Value {
     json!({"a":a.to_string(),"label":label.to_string()})
 }
@@ -28,11 +29,12 @@ fn choice(action: &str, label: &str, opts: Vec<String>, index: usize) -> Value {
 fn toggle(action: &str, label: &str, value: bool) -> Value {
     json!({"a":action,"type":"switch","label":label,"value":value})
 }
-fn direct_in(category: &str) -> impl Iterator<Item = &'static str> {
-    catalog::entries()
-        .iter()
-        .filter(move |e| e.kind == "direct" && e.category == category)
-        .map(|e| e.id)
+/// Direct settings of a category in the order of the domain table, which keeps related
+/// controls together.
+fn direct_in(category: &str) -> impl Iterator<Item = &'static catalog::Entry> {
+    domain::settings::all()
+        .filter_map(|spec| catalog::find(spec.id))
+        .filter(move |e| e.category == category)
 }
 fn direct_categories() -> Vec<&'static str> {
     let mut sections = Vec::new();
@@ -88,6 +90,12 @@ impl App {
         if id == "audio.volume" {
             return format!("{v}%");
         }
+        if let Some(label) = domain::choices(id)
+            .zip(v.as_u64())
+            .and_then(|(labels, n)| labels.get(n as usize))
+        {
+            return self.t(label.0, label.1);
+        }
         if id == "mouse.lines" {
             return if v["mode"] == "page" {
                 self.t("One page", "یک صفحه")
@@ -96,6 +104,14 @@ impl App {
             };
         }
         v.to_string()
+    }
+    /// Names of a setting's choices. A position is also the stored value.
+    pub(crate) fn options(&self, id: &str) -> Vec<String> {
+        domain::choices(id)
+            .unwrap_or_default()
+            .iter()
+            .map(|(en, fa)| self.t(en, fa))
+            .collect()
     }
     fn pin(&self, id: &str) -> Value {
         if self.pins.iter().any(|x| x == id) {
@@ -156,17 +172,6 @@ impl App {
                         "mouse.speed" => controls.push(numeric("slider", &value, 1, 20)),
                         "audio.volume" => controls.push(numeric("slider", &value, 0, 100)),
                         "keyboard.rate" => controls.push(numeric("slider", &value, 0, 31)),
-                        "keyboard.delay" => controls.push(choice(
-                            &action,
-                            &title,
-                            vec![
-                                self.t("0 · Shortest", "۰ · کوتاه‌ترین"),
-                                "1".into(),
-                                "2".into(),
-                                self.t("3 · Longest", "۳ · بلندترین"),
-                            ],
-                            value.as_u64().unwrap_or_default() as usize,
-                        )),
                         "mouse.lines" => {
                             let page = value["mode"] == "page";
                             controls.push(choice(
@@ -180,6 +185,12 @@ impl App {
                             }
                         }
                         "mouse.chars" => controls.push(numeric("number", &value, 0, 100)),
+                        _ if domain::choices(id).is_some() => controls.push(choice(
+                            &action,
+                            &title,
+                            self.options(id),
+                            value.as_u64().unwrap_or_default() as usize,
+                        )),
                         _ => match domain::numeric_bounds(id) {
                             Some((min, max)) => controls.push(numeric(
                                 if max <= 32 { "slider" } else { "number" },
@@ -306,7 +317,7 @@ impl App {
             if cat == "audio" {
                 rows.push(self.output_selector());
             }
-            rows.extend(direct_in(cat).map(|id| self.item(id, false)));
+            rows.extend(direct_in(cat).map(|e| self.item(e.id, false)));
             groups.push(group(self.name(cat), rows));
         }
         groups
@@ -338,72 +349,42 @@ impl App {
     }
     fn category(&self) -> Vec<Value> {
         let mut groups = Vec::new();
-        let mut add = |name: String, items: &[&str]| {
+        if self.page == "audio" {
             groups.push(group(
-                name,
-                items.iter().map(|id| self.item(id, false)).collect(),
-            ))
-        };
-        match self.page.as_str() {
-            "devices" => {
-                add(
-                    self.t("Pointer", "نشانگر"),
-                    &["mouse.speed", "mouse.locate", "mouse.hideTyping"],
-                );
-                add(
-                    self.t("Scrolling", "پیمایش"),
-                    &["mouse.lines", "mouse.chars"],
-                );
-                add(
-                    self.t("Keyboard", "صفحه‌کلید"),
-                    &["keyboard.delay", "keyboard.rate", "keyboard.cues"],
-                );
-                groups.push(group(
-                    "",
-                    vec![row(
-                        "typing",
-                        self.t("Test key repeat", "آزمون تکرار کلید"),
-                        self.t(
-                            "Hold a key here. This text is never saved.",
-                            "یک کلید نگه دارید. متن ذخیره نمی‌شود.",
-                        ),
-                        vec![json!({"type":"test","label":self.t("Typing test","آزمون تایپ")})],
-                    )],
-                ));
-            }
-            "accessibility" => add(self.t("Keyboard", "صفحه‌کلید"), &["keyboard.cues"]),
-            "audio" => {
-                groups.push(group(
-                    self.t("Output", "خروجی"),
-                    vec![
-                        self.output_selector(),
-                        self.item("audio.volume", false),
-                        self.item("audio.mute", false),
-                    ],
-                ));
-            }
-            _ => {}
+                self.t("Output", "خروجی"),
+                vec![
+                    self.output_selector(),
+                    self.item("audio.volume", false),
+                    self.item("audio.mute", false),
+                ],
+            ));
         }
-        let extra: Vec<_> = direct_in(&self.page)
-            .filter(|id| {
-                !matches!(
-                    *id,
-                    "mouse.speed"
-                        | "mouse.locate"
-                        | "mouse.hideTyping"
-                        | "mouse.lines"
-                        | "mouse.chars"
-                        | "keyboard.delay"
-                        | "keyboard.rate"
-                        | "keyboard.cues"
-                        | "audio.volume"
-                        | "audio.mute"
-                )
-            })
-            .map(|id| self.item(id, false))
-            .collect();
-        if !extra.is_empty() {
-            groups.push(group(self.t("More controls", "کنترل‌های بیشتر"), extra));
+        // One group for each area of the category, named by the end of its path.
+        let mut areas: Vec<(&str, &str, Vec<Value>)> = Vec::new();
+        for entry in direct_in(&self.page).filter(|e| !e.id.starts_with("audio.")) {
+            let row = self.item(entry.id, false);
+            match areas.iter_mut().find(|area| area.0 == entry.route) {
+                Some(area) => area.2.push(row),
+                None => areas.push((entry.route, entry.id, vec![row])),
+            }
+        }
+        for (route, first, mut rows) in areas {
+            if route == "devices/keyboard" {
+                rows.push(row(
+                    "typing",
+                    self.t("Test key repeat", "آزمون تکرار کلید"),
+                    self.t(
+                        "Hold a key here. This text is never saved.",
+                        "یک کلید نگه دارید. متن ذخیره نمی‌شود.",
+                    ),
+                    vec![json!({"type":"test","label":self.t("Typing test","آزمون تایپ")})],
+                ));
+            }
+            let path = catalog::find(first)
+                .map(|e| e.path(self.fa))
+                .unwrap_or_default();
+            let area = path.rsplit(" / ").next().unwrap_or_default();
+            groups.push(group(area, rows));
         }
         for kind in ["info", "link", "manual"] {
             let rows: Vec<_> = catalog::entries()
@@ -574,7 +555,34 @@ impl App {
  row("reset",self.t("Reset preferences","بازنشانی ترجیحات"),self.t("Profiles and Windows settings stay unchanged.","پروفایل‌ها و تنظیمات ویندوز تغییر نمی‌کنند."),vec![btn("reset",self.t("Reset","بازنشانی"))]),
  row("clear",self.t("Delete local data","پاک‌کردن داده‌های محلی"),self.t("Removes profiles, rules, pins, preferences and history.","پروفایل‌ها، قوانین، سنجاق‌ها، ترجیحات و تاریخچه حذف می‌شوند."),vec![json!({"a":"clearData","label":self.t("Delete","حذف"),"confirm":self.t("Permanently delete all RustDeck local data? Windows settings will remain unchanged.","همه داده‌های محلی برنامه حذف شوند؟ تنظیمات ویندوز تغییر نمی‌کنند.")})])]),
  group(self.t("Keyboard shortcuts","میانبرها"),vec![row("keys",self.t("Navigation & review","پیمایش و مرور"),self.t("Ctrl+K  Search   ·   Ctrl+Shift+P  Commands   ·   Ctrl+B  Sidebar\nAlt+← / →  Back / forward   ·   F6  Next region   ·   F5  Refresh\nCtrl+Enter  Review   ·   Ctrl+Z  Preview undo   ·   Shift+F10  Menu","Ctrl+K جستجو   ·   Ctrl+Shift+P فرمان‌ها   ·   Ctrl+B ستون کناری\nAlt+← / → عقب و جلو   ·   F6 بخش بعدی   ·   F5 تازه‌خوانی\nCtrl+Enter مرور   ·   Ctrl+Z بازگشت   ·   Shift+F10 منو"),vec![])]),
- group(self.t("About","درباره"),vec![row("about",concat!("RustDeck Systems   ", env!("CARGO_PKG_VERSION")),"Behrad Ghasemi  ·  ParsaESC",vec![btn("nav:about",self.t("About","درباره")),btn("licenses",self.t("Licenses","مجوزها"))])])]
+ group(self.t("About","درباره"),vec![row("about",concat!("RustDeck Systems   ", env!("CARGO_PKG_VERSION")),"Behrad Ghasemi  ·  ParsaESC  ·  Danyal",vec![btn("nav:about",self.t("About","درباره")),btn("licenses",self.t("Licenses","مجوزها"))])])]
+    }
+    fn update_row(&self) -> Value {
+        let title = self.t("Updates", "به‌روزرسانی");
+        if ui::look::path().is_some() {
+            return row(
+                "updates",
+                title,
+                self.t(
+                    "RustyFiles installs new versions of this add-on.",
+                    "نسخه‌های جدید این افزونه را RustyFiles نصب می‌کند.",
+                ),
+                vec![],
+            );
+        }
+        let label = self.t("Check automatically", "بررسی خودکار");
+        row(
+            "updates",
+            title,
+            self.t(
+                "Automatic checks ask GitHub at start and once a day while RustDeck is open. GitHub can see your public IP. You choose when to install.",
+                "بررسی خودکار هنگام شروع و روزی یک بار تا زمانی که برنامه باز است از گیت‌هاب انجام می‌شود. گیت‌هاب نشانی IP عمومی شما را می‌بیند. زمان نصب با شماست.",
+            ),
+            vec![
+                btn("update:check", self.t("Check now", "بررسی")),
+                toggle("pref:updates", &label, self.prefs["updates"] == true),
+            ],
+        )
     }
     fn about_page(&self) -> Vec<Value> {
         let version = concat!("RustDeck Systems ", env!("CARGO_PKG_VERSION"));
@@ -583,7 +591,8 @@ impl App {
         vec![
             group(self.t("Application","برنامه"),vec![
                 row("version",version,self.t("Windows 11 x64  ·  MIT license","ویندوز ۱۱، ۶۴ بیتی  ·  مجوز MIT"),vec![copy(version),btn("licenses",self.t("Licenses","مجوزها"))]),
-                row("credits",self.t("Credits","سازندگان"),"Behrad Ghasemi\nParsaESC",vec![]),
+                self.update_row(),
+                row("credits",self.t("Credits","سازندگان"),"Behrad Ghasemi\nParsaESC\nDanyal",vec![]),
             ]),
             group(self.t("Open source","متن‌باز"),vec![
                 row("source",self.t("Project on GitHub","پروژه در گیت‌هاب"),repo,vec![copy(repo)]),
@@ -609,7 +618,7 @@ impl App {
             (
                 "about",
                 self.t("About RustDeck", "دربارهٔ برنامه"),
-                "about version credits behrad ghasemi parsaesc contributors github درباره نسخه سازندگان به‌راد بهراد پارسا",
+                "about version update upgrade credits behrad ghasemi parsaesc danyal contributors github به‌روزرسانی آپدیت درباره نسخه سازندگان به‌راد بهراد پارسا دانیال",
                 "\u{e946}",
             ),
         ] {
@@ -692,6 +701,22 @@ impl App {
         }
         json!({"hits":items,"query":q})
     }
+    fn caution_text(&self, reason: Caution) -> String {
+        match reason {
+            Caution::Input => self.t(
+                "Typing, clicking or pointing will respond differently, also in RustDeck. Filter keys ignores short key presses.",
+                "پاسخ صفحه‌کلید، کلیک یا نشانگر، در این برنامه هم، تغییر می‌کند. فیلتر کلیدها فشردن‌های کوتاه را نادیده می‌گیرد.",
+            ),
+            Caution::Connection => self.t(
+                "Wireless devices or the network can disconnect. Keep another way to control this computer.",
+                "ممکن است دستگاه‌های بی‌سیم یا شبکه قطع شوند. راه دیگری برای کنترل رایانه داشته باشید.",
+            ),
+            Caution::Protection => self.t(
+                "This makes your account less protected.",
+                "این کار حفاظت حساب شما را کمتر می‌کند.",
+            ),
+        }
+    }
     fn review_panel(&self) -> Value {
         let mut diffs = vec![];
         for (i, c) in self.draft.iter().enumerate() {
@@ -731,12 +756,21 @@ impl App {
         apply["primary"] = json!(true);
         apply["disabled"] = json!(selected.is_empty());
         if risk {
-            let text = self.t(
-                "This will raise volume or unmute an output. Continue?",
-                "صدا بلندتر یا از حالت سکوت خارج می‌شود. ادامه می‌دهید؟",
-            );
-            warnings.push(text.clone());
-            apply["confirm"] = json!(text)
+            let mut texts = Vec::new();
+            if selected
+                .iter()
+                .any(|c| needs_confirmation(c) && caution(c).is_none())
+            {
+                texts.push(self.t(
+                    "This will raise volume or unmute an output.",
+                    "صدا بلندتر یا از حالت سکوت خارج می‌شود.",
+                ))
+            }
+            let reasons: BTreeSet<_> = selected.iter().filter_map(caution).collect();
+            texts.extend(reasons.into_iter().map(|reason| self.caution_text(reason)));
+            texts.push(self.t("Continue?", "ادامه می‌دهید؟"));
+            warnings.extend(texts.iter().cloned());
+            apply["confirm"] = json!(texts.join("\n"))
         }
         json!({"items":diffs,"apply":apply,"warnings":warnings,"name":self.source.clone().unwrap_or_else(||if self.undo.is_some(){self.t("Selective undo","بازگشت انتخابی")}else{self.t("Manual changes","تغییرات دستی")})})
     }

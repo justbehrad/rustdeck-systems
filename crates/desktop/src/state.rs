@@ -335,7 +335,20 @@ impl App {
                     "خروجی‌های متفاوت انتخاب کنید.",
                 ));
             }
-            let before = self.provider.read(&s.id, target)?;
+            let before = match self.provider.read(&s.id, target) {
+                Ok(before) => before,
+                // One setting this computer cannot read must not block the others.
+                Err(e) if !s.id.starts_with("audio.") => {
+                    self.skipped.push(format!(
+                        "{} · {} · {}",
+                        self.name(&s.id),
+                        self.t("Skipped", "کنار گذاشته شد"),
+                        self.local_error(&e)
+                    ));
+                    continue;
+                }
+                Err(e) => return Err(e),
+            };
             if let Some(d) = self.draft.iter().find(|d| d.before.same_key(&before))
                 && d.value != s.value
             {
@@ -723,6 +736,9 @@ impl App {
             return e.into();
         }
         let reason = match e.chars().next() {
+            Some('3') if e.contains("custom value") => {
+                "ویندوز مقداری سفارشی گزارش می‌کند که از اینجا قابل بازگردانی نیست."
+            }
             Some('2') => "ورودی نامعتبر است. نام، مقدار و قالب را بررسی کنید.",
             Some('3') => "دسترسی یا دستگاه لازم موجود نیست.",
             Some('4') => "وضعیت تغییر کرده یا تأیید لازم است. دوباره بررسی کنید.",

@@ -2,7 +2,9 @@
 [CmdletBinding()]
 param(
     [string] $Toolchain = 'stable-x86_64-pc-windows-gnu',
-    [switch] $SkipBuild
+    [switch] $SkipBuild,
+    # Builds the ZIPs without NSIS. Tagged releases always include the installer.
+    [switch] $SkipInstaller
 )
 Set-StrictMode -Version Latest
 $ErrorActionPreference = 'Stop'
@@ -66,6 +68,28 @@ try {
     $files['rustdeck.com'] = Join-Path $release 'rustdeck-console.exe'
     $files['README.md'] = Join-Path $root 'README.md'
     $portable = New-DeckArchive "RustDeck-Systems-$version-portable-x64.zip" $files
+    $setup = $null
+    if (-not $SkipInstaller) {
+        $nsis = Get-Command makensis -ErrorAction SilentlyContinue
+        $makensis = if ($nsis) { $nsis.Source } else { Join-Path ${env:ProgramFiles(x86)} 'NSIS/makensis.exe' }
+        if (-not (Test-Path -LiteralPath $makensis)) { throw 'NSIS 3 is required for the installer. Install it or pass -SkipInstaller.' }
+        # The installer holds exactly the portable files, copied to a fresh folder.
+        $stage = Join-Path ([IO.Path]::GetTempPath()) "RustDeck setup $([guid]::NewGuid().ToString('N'))"
+        try {
+            foreach ($entry in $files.GetEnumerator()) {
+                $target = Join-Path $stage $entry.Key
+                [void] [IO.Directory]::CreateDirectory([IO.Path]::GetDirectoryName($target))
+                Copy-Item -LiteralPath $entry.Value -Destination $target
+            }
+            Copy-Item -LiteralPath (Join-Path $root 'assets/brand/rustdeck.ico') -Destination $stage
+            $output = Join-Path $dest "RustDeck-Systems-$version-setup-x64.exe"
+            & $makensis /V2 /WX "/DVERSION=$version" "/DSOURCE=$stage" "/DOUTPUT=$output" (Join-Path $PSScriptRoot 'installer/setup.nsi')
+            if ($LASTEXITCODE -ne 0) { throw 'Installer build failed.' }
+            $setup = [ordered]@{ url = $output; sha256 = (Get-FileHash -LiteralPath $output -Algorithm SHA256).Hash.ToLowerInvariant() }
+        } finally {
+            if (Test-Path -LiteralPath $stage) { Remove-Item -LiteralPath $stage -Recurse -Force }
+        }
+    }
     $theme = New-DeckArchive "RustDeck-Theme-$version.zip" ([ordered]@{
         'theme.toml' = Join-Path $PSScriptRoot 'RustDeck/theme.toml'
     })
@@ -99,7 +123,7 @@ try {
     }
     @{ themes = @($themeEntry) } | ConvertTo-Json -Depth 6 |
         Set-Content -LiteralPath (Join-Path $dest 'local-themes.json') -Encoding utf8NoBOM
-    @($portable, $addon, $theme) | ForEach-Object {
+    @($portable, $addon, $theme, $setup) | Where-Object { $_ } | ForEach-Object {
         '{0}  {1}' -f $_.sha256, [IO.Path]::GetFileName($_.url)
     } | Set-Content -LiteralPath (Join-Path $dest 'SHA256SUMS.txt') -Encoding ascii
     Get-Content -LiteralPath (Join-Path $dest 'SHA256SUMS.txt')

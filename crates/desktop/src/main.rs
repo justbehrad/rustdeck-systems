@@ -20,7 +20,7 @@ fn handle(request: Value) -> Result<Value, String> {
         }
         "tokens" => {
             return Ok(
-                json!({"tokens":serde_json::from_str::<Value>(ui::TOKENS).unwrap(),"theme":ui::look::theme(),"lang":ui::look::language(),"path":ui::look::path(),"debug":cfg!(debug_assertions)}),
+                json!({"tokens":serde_json::from_str::<Value>(ui::TOKENS).unwrap(),"theme":ui::look::theme(),"lang":ui::look::language(),"path":ui::look::path(),"version":env!("CARGO_PKG_VERSION"),"debug":cfg!(debug_assertions)}),
             );
         }
         "glass" => {

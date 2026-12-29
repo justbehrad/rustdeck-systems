@@ -372,17 +372,12 @@ impl App {
             let invalid = self.edit.invalid.get(&i);
             if let Some(b) = s.value.as_bool() {
                 controls.push(toggle(&action, label, b))
-            } else if s.id == "keyboard.delay" {
+            } else if domain::choices(&s.id).is_some() {
                 controls.push(choice(
                     &action,
                     label,
                     s.value.as_u64().unwrap_or_default() as usize,
-                    vec![
-                        t("0 · Shortest", "۰ · کوتاه‌ترین"),
-                        t("1 · Short", "۱ · کوتاه"),
-                        t("2 · Long", "۲ · بلند"),
-                        t("3 · Longest", "۳ · بلندترین"),
-                    ],
+                    self.options(&s.id),
                 ))
             } else if s.id == "mouse.lines" {
                 let page = s.value["mode"] == "page";

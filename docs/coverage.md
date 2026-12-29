@@ -8,20 +8,25 @@ The matrix records the catalog test on this build. The search test checked Engli
 |---|---:|---|
 | Required Windows URI suffixes indexed | 110/110 | Product specification §8 |
 | Distinct documented URI suffixes indexed | 179/220 | Includes 69 additional conditional or less common Windows pages |
-| Discoverable by title in both languages | 261/261 | Includes 19 navigation destinations |
-| Direct controls | 52/242 | All entries except navigation |
+| Discoverable by title in both languages | 299/299 | Includes 19 navigation destinations |
+| Direct controls | 90/280 | All entries except navigation |
 | Read-only information | 7/7 | Seven information groups. Displays can include multiple monitors |
-| Live reads of direct controls | 52/52 | Windows adapter tests, including Core Audio on two outputs |
-| Live rollback tests | 0/52 | Needs a separate authorized test account or VM. See QA for simulated changes |
+| Live reads of direct controls | 52/90 | Windows adapter tests, including Core Audio on two outputs. The 38 later additions need a run on Windows |
+| Live rollback tests | 0/90 | Needs a separate authorized test account or VM. See QA for simulated changes |
 
 ## Direct controls
 
-The Windows provider uses [SystemParametersInfoW](https://learn.microsoft.com/en-us/windows/win32/api/winuser/nf-winuser-systemparametersinfow) for 50 current-user settings and Core Audio for two settings per selected endpoint. The double-click interval uses [GetDoubleClickTime](https://learn.microsoft.com/en-us/windows/win32/api/winuser/nf-winuser-getdoubleclicktime) for reads. The adapter tests checked every live read and the scalar setter argument slots without issuing Windows writes. Window animation uses an `ANIMATIONINFO` structure. Reproduce the read-only pass on an interactive Windows desktop with `cargo test --locked -p deck-windows live_reads -- --ignored --nocapture`.
+The Windows provider uses [SystemParametersInfoW](https://learn.microsoft.com/en-us/windows/win32/api/winuser/nf-winuser-systemparametersinfow) for 84 current-user settings, the power plan functions for four timeouts and Core Audio for two settings per selected endpoint. Reads use [GetDoubleClickTime](https://learn.microsoft.com/en-us/windows/win32/api/winuser/nf-winuser-getdoubleclicktime) for the double-click interval and GetSystemMetricsForDpi for button swap and the double-click and drag distances. The adapter tests checked live reads of the first 52 controls and the scalar setter argument slots without issuing Windows writes. Window animation uses an `ANIMATIONINFO` structure. Reproduce the read-only pass on an interactive Windows desktop with `cargo test --locked -p deck-windows live_reads -- --ignored --nocapture`.
 
 - UI effects, sound captions, keyboard preference and font smoothing affect compatible controls. Some apps implement their own appearance. Hover settings affect controls that honor the Windows defaults.
 - Menu and tooltip fading depend on their corresponding animation switches. Window docking, restoring by dragging and vertical expansion require Snap windows.
 - Pointer trail lengths of 0 and 1 both disable trails. RustDeck preserves the raw value. Hover activation delay and raising a window take effect when hover activation is enabled. Flash count applies to rejected foreground requests.
 - Text contrast affects ClearType rendering. Changing contrast leaves the font smoothing mode untouched. Classic menu styles and gradient title bars depend on support from the application and theme.
+- Sticky keys, Toggle keys, Filter keys and Mouse keys share one Windows structure per feature. RustDeck reads the whole structure immediately before writing and changes one switch, so timing, sounds and the other switch stay as they were. Momentary flags for latched modifiers and pressed buttons are never written back.
+- Pointer precision is editable only in the two states the Windows mouse control panel writes. With custom acceleration thresholds or hybrid wheel routing, RustDeck shows an error instead of a value and offers no editor.
+- Double-click and drag distances are read at 96 DPI because their setters take unscaled pixels. ClickLock hold time needs ClickLock. ClearType needs smooth font edges. Screen saver wait time has no visible effect without a selected screen saver and Windows can refuse the change while the session is locked.
+- Screen and sleep timeouts belong to the active power plan. The plan is part of the recorded reading, so switching plans blocks an undo that would otherwise change a different plan. Firmware, organization policy and Modern Standby can override a timeout.
+- Turning on Filter keys or swapping the mouse buttons needs the same separate confirmation as raising the volume. A profile skips settings this computer cannot read and lists the reason.
 - Numeric controls use conservative editable intervals defined in `domain::numeric_bounds`. A preexisting custom value outside the interval prevents editing so RustDeck cannot overwrite a value it could not restore.
 
 ## Documentation comparison
@@ -113,6 +118,44 @@ The method and date apply to every row below. Run `cargo test --locked -p catalo
 | Right-align pop-up menus | `personalization/effects` | `effects.rightMenus` | direct | — | — | Indexed |
 | Highlight items on hover | `personalization/effects` | `effects.hotTracking` | direct | — | — | Indexed |
 | Gradient title bars in classic apps | `personalization/effects` | `effects.gradientTitles` | direct | — | Compatible title bars | Indexed |
+| Enhance pointer precision | `devices/mouse` | `mouse.precision` | direct | — | — | Indexed |
+| Swap left and right mouse buttons | `devices/mouse` | `mouse.swapButtons` | direct | — | — | Indexed |
+| Scroll inactive windows on hover | `devices/mouse` | `mouse.hoverScroll` | direct | — | — | Indexed |
+| ClickLock hold time (ms) | `devices/mouse` | `mouse.clickLockTime` | direct | — | ClickLock | Indexed |
+| Double-click area width (px) | `devices/mouse` | `mouse.doubleClickWidth` | direct | — | — | Indexed |
+| Double-click area height (px) | `devices/mouse` | `mouse.doubleClickHeight` | direct | — | — | Indexed |
+| Horizontal distance before dragging starts (px) | `devices/mouse` | `mouse.dragWidth` | direct | — | — | Indexed |
+| Vertical distance before dragging starts (px) | `devices/mouse` | `mouse.dragHeight` | direct | — | — | Indexed |
+| Sticky keys | `accessibility/keys` | `accessibility.stickyKeys` | direct | — | — | Indexed |
+| Sticky keys shortcut (Shift five times) | `accessibility/keys` | `accessibility.stickyShortcut` | direct | — | — | Indexed |
+| Toggle keys sounds | `accessibility/keys` | `accessibility.toggleKeys` | direct | — | — | Indexed |
+| Toggle keys shortcut (hold Num Lock) | `accessibility/keys` | `accessibility.toggleShortcut` | direct | — | — | Indexed |
+| Filter keys | `accessibility/keys` | `accessibility.filterKeys` | direct | — | — | Indexed |
+| Filter keys shortcut (hold right Shift) | `accessibility/keys` | `accessibility.filterShortcut` | direct | — | — | Indexed |
+| Mouse keys | `accessibility/keys` | `accessibility.mouseKeys` | direct | — | — | Indexed |
+| Mouse keys shortcut (left Alt + left Shift + Num Lock) | `accessibility/keys` | `accessibility.mouseKeysShortcut` | direct | — | — | Indexed |
+| Hide background images where possible | `accessibility/visual` | `accessibility.hideBackgrounds` | direct | — | Compatible apps | Indexed |
+| Prefer audio descriptions in videos | `accessibility/visual` | `accessibility.audioDescription` | direct | — | Compatible video apps | Indexed |
+| Use ClearType when smoothing fonts | `display/text` | `display.clearType` | direct | — | Smooth font edges | Indexed |
+| RGB subpixel order for ClearType (off for BGR) | `display/text` | `display.subpixelRgb` | direct | — | ClearType rendering | Indexed |
+| Screen saver wait time (seconds, 0 not set) | `system/screensaver` | `system.screenSaverDelay` | direct | — | A selected screen saver | Indexed |
+| Sticky keys sound for modifier keys | `accessibility/keys` | `accessibility.stickySound` | direct | — | Sticky keys | Indexed |
+| Lock modifier key when pressed twice | `accessibility/keys` | `accessibility.stickyLock` | direct | — | Sticky keys | Indexed |
+| Turn off Sticky keys when two keys are pressed together | `accessibility/keys` | `accessibility.stickyTwoKeysOff` | direct | — | Sticky keys | Indexed |
+| Sound when the Sticky keys shortcut is used | `accessibility/keys` | `accessibility.stickyShortcutSound` | direct | — | Sticky keys shortcut | Indexed |
+| Sound when the Toggle keys shortcut is used | `accessibility/keys` | `accessibility.toggleShortcutSound` | direct | — | Toggle keys shortcut | Indexed |
+| Filter keys click sound | `accessibility/keys` | `accessibility.filterClick` | direct | — | Filter keys | Indexed |
+| Sound when the Filter keys shortcut is used | `accessibility/keys` | `accessibility.filterShortcutSound` | direct | — | Filter keys shortcut | Indexed |
+| Sound when the Mouse keys shortcut is used | `accessibility/keys` | `accessibility.mouseKeysShortcutSound` | direct | — | Mouse keys shortcut | Indexed |
+| Hold Ctrl to speed up and Shift to slow down Mouse keys | `accessibility/keys` | `accessibility.mouseKeysModifiers` | direct | — | Mouse keys | Indexed |
+| Use Mouse keys when Num Lock is on | `accessibility/keys` | `accessibility.mouseKeysNumLock` | direct | — | Mouse keys | Indexed |
+| Mouse keys top speed | `accessibility/keys` | `accessibility.mouseKeysSpeed` | direct | — | Mouse keys | Indexed |
+| Mouse keys time to top speed (ms) | `accessibility/keys` | `accessibility.mouseKeysRamp` | direct | — | Mouse keys | Indexed |
+| Touch feedback (0 off, 1 on, 2 larger) | `accessibility/touch` | `accessibility.touchFeedback` | direct | — | Requires a touchscreen | Indexed |
+| Turn off screen when plugged in (seconds, 0 never) | `system/power` | `power.screenOffPlugged` | direct | — | — | Indexed |
+| Turn off screen on battery (seconds, 0 never) | `system/power` | `power.screenOffBattery` | direct | — | Requires a battery | Indexed |
+| Sleep when plugged in (seconds, 0 never) | `system/power` | `power.sleepPlugged` | direct | — | — | Indexed |
+| Sleep on battery (seconds, 0 never) | `system/power` | `power.sleepBattery` | direct | — | Requires a battery | Indexed |
 | Windows build | `system` | `info.build` | info | — | — | Indexed |
 | Physical memory | `system` | `info.memory` | info | — | — | Indexed |
 | Free space on system drive | `system` | `info.storage` | info | — | — | Indexed |

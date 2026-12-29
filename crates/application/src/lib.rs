@@ -241,7 +241,7 @@ impl Engine {
                 Ok(now) => {
                     let change = DraftChange {
                         before: now,
-                        value: b.raw.clone(),
+                        value: b.original(),
                     };
                     if !change.is_noop() {
                         changes.push(change)
@@ -254,7 +254,8 @@ impl Engine {
         Ok((changes, skipped))
     }
 
-    /// `confirmed` is a separate acknowledgement of audible increases/unmute.
+    /// `confirmed` is a separate acknowledgement of audible increases, unmuting and
+    /// switches with a caution, such as filter keys or a wireless radio.
     /// A dry run does not enter this method. No write occurs before group preflight
     /// and a durable journal entry (or explicit memory-only session policy).
     #[allow(clippy::too_many_arguments)]
@@ -304,7 +305,19 @@ impl Engine {
                 return Err("2: Duplicate setting and target.".into());
             }
             if needs_confirmation(change) && !confirmed {
-                return Err("4: Confirm the volume increase or unmute separately.".into());
+                return Err(match domain::caution(change) {
+                    None => "4: Confirm the volume increase or unmute separately.",
+                    Some(domain::Caution::Input) => {
+                        "4: Confirm the change to typing or pointing separately."
+                    }
+                    Some(domain::Caution::Connection) => {
+                        "4: Confirm the possible disconnection separately."
+                    }
+                    Some(domain::Caution::Protection) => {
+                        "4: Confirm the reduced protection separately."
+                    }
+                }
+                .into());
             }
         }
         changes.sort_by(|a, b| order(a).cmp(&order(b)));

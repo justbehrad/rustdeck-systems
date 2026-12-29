@@ -1,0 +1,37 @@
+//! Accessibility features, through SystemParametersInfo.
+use super::{Caution, Spec, choice, number, switch};
+
+pub(super) const SETTINGS: &[Spec] = &[
+    switch("accessibility.animations"),
+    switch("accessibility.showSounds"),
+    number("accessibility.focusWidth", 1, 20),
+    number("accessibility.focusHeight", 1, 20),
+    number("accessibility.messageDuration", 5, 300),
+    number("accessibility.caretWidth", 1, 20),
+    switch("accessibility.hideBackgrounds"),
+    switch("accessibility.audioDescription"),
+    switch("accessibility.stickyKeys"),
+    switch("accessibility.stickyShortcut"),
+    switch("accessibility.stickySound"),
+    switch("accessibility.stickyLock"),
+    switch("accessibility.stickyTwoKeysOff"),
+    switch("accessibility.stickyShortcutSound"),
+    switch("accessibility.toggleKeys"),
+    switch("accessibility.toggleShortcut"),
+    switch("accessibility.toggleShortcutSound"),
+    switch("accessibility.filterKeys").caution(Caution::Input, true),
+    switch("accessibility.filterShortcut"),
+    switch("accessibility.filterClick"),
+    switch("accessibility.filterShortcutSound"),
+    switch("accessibility.mouseKeys"),
+    switch("accessibility.mouseKeysShortcut"),
+    switch("accessibility.mouseKeysShortcutSound"),
+    switch("accessibility.mouseKeysModifiers"),
+    switch("accessibility.mouseKeysNumLock"),
+    number("accessibility.mouseKeysSpeed", 10, 360),
+    number("accessibility.mouseKeysRamp", 1000, 5000),
+    choice(
+        "accessibility.touchFeedback",
+        &[("Off", "خاموش"), ("On", "روشن"), ("Larger", "بزرگ‌تر")],
+    ),
+];

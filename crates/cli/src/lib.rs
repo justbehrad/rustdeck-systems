@@ -97,6 +97,8 @@ fn control_catalog(fa: bool) -> Vec<Value> {
     catalog::entries().iter().filter(|e|e.kind=="direct").map(|e|{
         let input=if e.id=="mouse.lines" {
             json!({"type":"integer_or_page","min":0,"max":u32::MAX-1})
+        }else if let Some(labels)=domain::choices(e.id){
+            json!({"type":"choice","options":labels.iter().map(|(en,persian)|if fa{persian}else{en}).collect::<Vec<_>>()})
         }else if let Some((min,max))=domain::numeric_bounds(e.id){
             json!({"type":"integer","min":min,"max":max})
         }else{json!({"type":"boolean"})};
@@ -109,6 +111,15 @@ fn setting_value(id: &str, text: &str) -> Result<Value> {
         ("mouse.lines", "page") => json!({"mode":"page"}),
         ("mouse.lines", num) => {
             json!({"mode":"lines","count":num.parse::<u32>().map_err(|_|"2: Enter a nonnegative line count or page.")?})
+        }
+        // A choice accepts its name in either language or its position.
+        _ if let Some(position) = domain::choices(id).and_then(|labels| {
+            labels.iter().position(|(en, fa)| {
+                en.eq_ignore_ascii_case(text) || domain::normalize(fa) == domain::normalize(text)
+            })
+        }) =>
+        {
+            json!(position)
         }
         (_, "true" | "on") => json!(true),
         (_, "false" | "off") => json!(false),
@@ -180,14 +191,27 @@ fn resolve(settings: &mut [Setting], outputs: &[Output], mappings: &[String]) ->
     Ok(mapped)
 }
 
-fn drafts(provider: &mut dyn SettingsProvider, settings: Vec<Setting>) -> Result<Vec<DraftChange>> {
+/// Returns changes and, for a profile, the settings this computer cannot read.
+fn drafts(
+    provider: &mut dyn SettingsProvider,
+    settings: Vec<Setting>,
+) -> Result<(Vec<DraftChange>, Vec<String>)> {
     if settings.is_empty() {
         return Err("2: Empty profiles cannot be applied.".into());
     }
+    let single = settings.len() == 1;
     let mut changes = Vec::new();
+    let mut skipped = Vec::new();
     for Setting { id, target, value } in settings {
         domain::validate(&id, &value)?;
-        let before = provider.read(&id, &target)?;
+        let before = match provider.read(&id, &target) {
+            Ok(before) => before,
+            Err(e) if !single && !id.starts_with("audio.") => {
+                skipped.push(format!("{id}: {e}"));
+                continue;
+            }
+            Err(e) => return Err(e),
+        };
         before.check(&id, &target)?;
         let change = DraftChange { before, value };
         if !change.is_noop() {
@@ -195,7 +219,7 @@ fn drafts(provider: &mut dyn SettingsProvider, settings: Vec<Setting>) -> Result
         }
     }
     changes.sort_by(|a, b| domain::order(a).cmp(&domain::order(b)));
-    Ok(changes)
+    Ok((changes, skipped))
 }
 
 struct Review<'a> {
@@ -220,11 +244,21 @@ impl Review<'_> {
             let device=outputs.iter().find(|o|o.id==c.before.target).map(|o|&o.name);
             json!({"id":c.before.id,"target":c.before.target,"device":device,"current":c.before.value,
                 "requested":domain::display_value(&c.before.id,&c.value),
-                "audioWarning":domain::needs_confirmation(c)})
+                "audioWarning":domain::needs_confirmation(c)&&domain::caution(c).is_none(),
+                "caution":domain::caution(c).map(caution_text)})
         }).collect();
         json!({"profile":self.profile,"undoOf":self.undo,"changes":rows,
             "skipped":self.skipped,"historyLimit":retention,"confirmOutput":self.mapping,
             "requiresConfirmation":self.mapping||retention==0||self.changes.iter().any(domain::needs_confirmation)})
+    }
+}
+fn caution_text(reason: domain::Caution) -> &'static str {
+    match reason {
+        domain::Caution::Input => {
+            "Typing, clicking or pointing will respond differently. Filter keys ignores short key presses."
+        }
+        domain::Caution::Connection => "Wireless devices or the network can disconnect.",
+        domain::Caution::Protection => "This makes your account less protected.",
     }
 }
 fn confirm(prompt: &str, preview: &Value) -> Result<()> {
@@ -294,9 +328,16 @@ fn execute(
     if retention == 0 {
         warnings.push("History is off. This command cannot be undone after exit.")
     }
-    if review.changes.iter().any(domain::needs_confirmation) {
+    if review
+        .changes
+        .iter()
+        .any(|c| domain::needs_confirmation(c) && domain::caution(c).is_none())
+    {
         warnings.push("Volume will increase or an output will be unmuted.")
     }
+    let reasons: std::collections::BTreeSet<_> =
+        review.changes.iter().filter_map(domain::caution).collect();
+    warnings.extend(reasons.into_iter().map(caution_text));
     if !warnings.is_empty() {
         confirm(&warnings.join("\n"), &preview)?
     }
@@ -505,7 +546,7 @@ fn dispatch(
                 Vec::new()
             };
             let target = target(&id, output.as_deref(), &devices)?;
-            let plan = drafts(&mut p, vec![Setting { id, target, value }])?;
+            let (plan, _) = drafts(&mut p, vec![Setting { id, target, value }])?;
             return execute(
                 &mut Engine::open()?,
                 &mut p,
@@ -538,7 +579,9 @@ fn dispatch(
                 Vec::new()
             };
             let mapped = resolve(&mut profile.settings, &devices, &mappings)?;
-            let mut review = Review::new(drafts(&mut p, profile.settings)?);
+            let (changes, skipped) = drafts(&mut p, profile.settings)?;
+            let mut review = Review::new(changes);
+            review.skipped = skipped;
             review.profile = Some(&profile.name);
             review.mapping = mapped
                 && review
@@ -610,26 +653,77 @@ mod tests {
             );
         }
     }
+    struct OneUnreadable;
+    impl SettingsProvider for OneUnreadable {
+        fn read(&mut self, id: &str, target: &str) -> Result<domain::ObservedValue> {
+            if id == "mouse.precision" || target != "user" {
+                return Err("3: Custom value".into());
+            }
+            Ok(domain::ObservedValue {
+                id: id.into(),
+                target: target.into(),
+                value: json!(5),
+                raw: json!(5),
+                time: 1,
+            })
+        }
+        fn write(&mut self, _: &str, _: &str, _: &Value) -> Result<()> {
+            unreachable!("drafts never write")
+        }
+    }
+    #[test]
+    fn one_unreadable_setting_does_not_block_a_profile() {
+        let setting = |id: &str, target: &str, value| Setting {
+            id: id.into(),
+            target: target.into(),
+            value,
+        };
+        let precision = setting("mouse.precision", "user", json!(true));
+        let speed = setting("mouse.speed", "user", json!(7));
+        let (changes, skipped) =
+            drafts(&mut OneUnreadable, vec![precision.clone(), speed.clone()]).unwrap();
+        assert_eq!(changes.len(), 1);
+        assert_eq!(changes[0].before.id, "mouse.speed");
+        assert_eq!(skipped, ["mouse.precision: 3: Custom value"]);
+        // A direct request and a missing audio device remain errors.
+        assert!(drafts(&mut OneUnreadable, vec![precision]).is_err());
+        let mute = setting("audio.mute", "missing", json!(true));
+        assert!(drafts(&mut OneUnreadable, vec![mute, speed]).is_err());
+    }
     #[test]
     fn advertised_controls_use_valid_inputs_in_both_languages() {
+        // The rules and the catalog must name the same settings.
+        let mut rules: Vec<_> = domain::settings::all().map(|spec| spec.id).collect();
+        let mut listed: Vec<_> = catalog::entries()
+            .iter()
+            .filter(|e| e.kind == "direct")
+            .map(|e| e.id)
+            .collect();
+        rules.sort_unstable();
+        listed.sort_unstable();
+        assert_eq!(rules, listed);
         let english = control_catalog(false);
-        assert_eq!(
-            english.len(),
-            catalog::entries()
-                .iter()
-                .filter(|e| e.kind == "direct")
-                .count()
-        );
+        assert_eq!(english.len(), listed.len());
         for (row, translated) in english.iter().zip(control_catalog(true)) {
             let id = row["id"].as_str().unwrap();
             assert_eq!(row["id"], translated["id"]);
-            assert_eq!(row["input"], translated["input"]);
+            assert_eq!(row["input"]["type"], translated["input"]["type"]);
             assert!(!translated["title"].as_str().unwrap().trim().is_empty());
             let input = &row["input"];
             if input["type"] == "boolean" {
                 for value in ["true", "false"] {
                     assert!(setting_value(id, value).is_ok(), "{id}");
                 }
+            } else if input["type"] == "choice" {
+                let names = input["options"].as_array().unwrap();
+                let persian = translated["input"]["options"].as_array().unwrap();
+                assert_eq!(names.len(), persian.len());
+                for (i, (en, fa)) in names.iter().zip(persian).enumerate() {
+                    for text in [en.as_str().unwrap(), fa.as_str().unwrap(), &i.to_string()] {
+                        assert_eq!(setting_value(id, text), Ok(json!(i)), "{id} {text}");
+                    }
+                }
+                assert!(setting_value(id, &names.len().to_string()).is_err());
             } else {
                 for bound in ["min", "max"] {
                     assert!(setting_value(id, &input[bound].to_string()).is_ok(), "{id}");

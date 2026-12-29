@@ -1,0 +1,35 @@
+name: Settings lab
+on:
+  push:
+    branches: ['swarm/**']
+permissions:
+  contents: read
+jobs:
+  lab:
+    runs-on: windows-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: |
+          rustup toolchain install stable-x86_64-pc-windows-gnu --force-non-host --profile minimal
+          rustup override set stable-x86_64-pc-windows-gnu
+      - name: Settings
+        env:
+          RUSTDECK_DISPOSABLE_ACCOUNT: 'yes'
+          RUSTDECK_ONLY: 'mouse.trails'
+        run: |
+          Write-Output 'LAB-BEGIN'
+          cargo test -p deck-windows --locked -- --ignored --nocapture --test-threads=1 live_write_and_restore
+          Write-Output "LAB-END $LASTEXITCODE"
+          exit 0
+      - name: Script
+        run: |
+          Write-Output 'LAB-BEGIN'
+          if (Test-Path lab.ps1) { ./lab.ps1 *>&1 | Out-String -Width 220 -Stream }
+          Write-Output 'LAB-END'
+          exit 0
