@@ -8,21 +8,9 @@
 mod apps;
 mod look;
 
-use crate::{Reading, custom, switch, word};
+use crate::{Reading, custom, registry, switch, word};
 use serde_json::{Value, json};
-use std::{collections::BTreeMap, ffi::c_void, sync::LazyLock};
-use windows::{
-    Win32::{
-        Foundation::{ERROR_FILE_NOT_FOUND, ERROR_SUCCESS, LPARAM, WPARAM},
-        System::Registry::{
-            HKEY_CURRENT_USER, REG_DWORD, RRF_RT_REG_DWORD, RegGetValueW, RegSetKeyValueW,
-        },
-        UI::WindowsAndMessaging::{
-            HWND_BROADCAST, SMTO_ABORTIFHUNG, SendMessageTimeoutW, WM_SETTINGCHANGE,
-        },
-    },
-    core::{HSTRING, PCWSTR},
-};
+use std::{collections::BTreeMap, sync::LazyLock};
 
 /// How a stored value maps to the setting.
 #[derive(Debug, Clone, Copy)]
@@ -62,30 +50,6 @@ fn entry(id: &str) -> Result<&'static Entry, String> {
         .ok_or_else(|| "3: Unknown setting".into())
 }
 
-fn load_word(entry: &Entry) -> Result<Option<u32>, String> {
-    let (key, name) = (HSTRING::from(entry.key), HSTRING::from(entry.name));
-    let mut data = 0_u32;
-    let mut size = size_of::<u32>() as u32;
-    // SAFETY: both strings are terminated and outlive the call. The destination is an
-    // aligned DWORD whose size is passed, and RRF_RT_REG_DWORD admits nothing else.
-    let result = unsafe {
-        RegGetValueW(
-            HKEY_CURRENT_USER,
-            &key,
-            &name,
-            RRF_RT_REG_DWORD,
-            None,
-            Some((&raw mut data).cast::<c_void>()),
-            Some(&raw mut size),
-        )
-    };
-    match result {
-        ERROR_SUCCESS => Ok(Some(data)),
-        ERROR_FILE_NOT_FOUND => Ok(None),
-        e => Err(super::error("RegGetValue", e.into())),
-    }
-}
-
 /// Turns stored data into the value of the setting. Unknown data stays read-only.
 fn decode(stored: Stored, data: u32) -> Result<Value, String> {
     Ok(match (stored, data) {
@@ -99,8 +63,8 @@ fn decode(stored: Stored, data: u32) -> Result<Value, String> {
 }
 
 fn current(entry: &Entry) -> Result<Value, String> {
-    let data =
-        load_word(entry)?.ok_or("3: No saved Windows preference. Set it in Windows first.")?;
+    let data = registry::word(entry.key, entry.name)?
+        .ok_or("3: No saved Windows preference. Set it in Windows first.")?;
     decode(entry.stored, data)
 }
 pub(super) fn read(id: &str) -> Result<Reading, String> {
@@ -117,47 +81,9 @@ pub(super) fn write(id: &str, value: &Value) -> Result<(), String> {
             .get(word(value)? as usize)
             .ok_or("2: Unknown choice")?,
     };
-    let kind = REG_DWORD;
-    let data = raw.to_le_bytes();
-    let (key, name) = (HSTRING::from(entry.key), HSTRING::from(entry.name));
-    // SAFETY: both strings are terminated, and data points to exactly the bytes whose
-    // length is passed. Everything outlives this synchronous call.
-    unsafe {
-        RegSetKeyValueW(
-            HKEY_CURRENT_USER,
-            &key,
-            &name,
-            kind.0,
-            Some(data.as_ptr().cast::<c_void>()),
-            data.len() as u32,
-        )
-    }
-    .ok()
-    .map_err(|e| super::write_error("RegSetKeyValue", e))?;
-    announce(entry.area);
+    registry::set_word(entry.key, entry.name, raw)?;
+    registry::announce(entry.area);
     Ok(())
-}
-
-/// Tells running programs which area changed. The value is already stored, so a program
-/// that does not answer in time is not an error.
-fn announce(area: &str) {
-    if area.is_empty() {
-        return;
-    }
-    let area = HSTRING::from(area);
-    // SAFETY: WM_SETTINGCHANGE carries a terminated string that User32 copies for each
-    // receiver. It outlives this call, which waits a bounded time per window.
-    unsafe {
-        SendMessageTimeoutW(
-            HWND_BROADCAST,
-            WM_SETTINGCHANGE,
-            WPARAM(0),
-            LPARAM(PCWSTR(area.as_ptr()).0 as isize),
-            SMTO_ABORTIFHUNG,
-            100,
-            None,
-        );
-    }
 }
 
 #[cfg(test)]
