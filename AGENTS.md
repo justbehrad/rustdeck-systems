@@ -1,12 +1,12 @@
 # Agent guide for RustDeck Systems
 
-Read this before editing. The same guidance applies to a human contributor or a coding agent working from a fork. Keep the main [README](README.md) in English. See [Contributing](CONTRIBUTING.md) for reporting and collaboration. A closer AGENTS.md covers Windows adapters, the desktop UI and distribution.
+Read this before editing. Pick a follow-up from [NEXT.md](NEXT.md) and check the current pull requests. The same guidance applies to a human contributor or a coding agent working from a fork. Keep the main [README](README.md) in English. See [Contributing](CONTRIBUTING.md) for reporting and collaboration. A closer AGENTS.md covers Windows adapters, the desktop UI and distribution.
 
 ## Find the right layer
 
 | Change | Start here | Keep in sync |
 |---|---|---|
-| New setting or value type | crates/domain/src/lib.rs | Windows provider, CLI, GUI, profiles, undo |
+| New setting or value type | crates/domain/src/settings and crates/domain/src/lib.rs | Windows provider, CLI, GUI, profiles, undo |
 | Hardware or notifications | crates/windows/src | [Adapter rules](crates/windows/AGENTS.md), live read tests |
 | Change review and recovery | crates/application/src | draft merge, preflight, history and undo scenarios |
 | SQLite and profile files | crates/storage/src | schema, interrupted runs, portable import limits |

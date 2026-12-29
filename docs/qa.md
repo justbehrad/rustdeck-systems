@@ -34,20 +34,27 @@ cargo build --workspace --release --locked --offline
 
 `i2p-gnu` is a local toolchain alias. For a fresh install use the GNU toolchain and packaging defaults in the [README](../README.md).
 
-## After version 0.2.0
+## Version 0.3.0
 
-The 38 additions were cross-compiled for x86_64-pc-windows-gnu with Rust 1.100.1 on Linux and exercised under Wine 9.0 with a disposable prefix. No Windows computer was used. Formatting passed. Clippy passed for the workspace apart from `missing_const_for_thread_local` in `glass.rs`, which the unchanged source also reports in this setup. The desktop crate was only type-checked, with stand-ins for `csc.exe` and `windres`, so the WPF view, layouts and screenshots still need a Windows run.
+This release extends the 90-control contribution with Explorer, power, account, regional, touchpad, microphone, proxy and radio adapters. The [coverage table](coverage.md) counts registered controls. A missing value, policy or unsupported device is a legitimate unavailable result. The application suite includes a regression for a verified value coming from the wrong power plan. The isolated desktop harness checks credits, default selection, rename and deletion, network controls, filtering, comparison and CPU history.
 
-Under Wine, 11 additions changed, read back and returned to their original value: pointer precision, button swap, ClickLock time, both double-click and both drag distances, background images, ClearType, subpixel order and screen saver wait. A CLI run also applied pointer precision, recorded it and undid it. Wine does not implement Sticky, Toggle, Filter and Mouse keys, wheel routing or touch feedback, and ignores the audio description switch. Its power functions are stubs. Those additions are covered by unit tests of their flags and arguments only.
-
-Before a release, run `live_reads` and then `live_write_and_restore` on a disposable Windows account. The second test writes every setting except audio and power timeouts and restores each one. It does nothing unless `RUSTDECK_DISPOSABLE_ACCOUNT` is `yes`.
+Repeat from the repository root on Windows 11 x64 with the stable GNU toolchain, PowerShell 7, Python 3 and NSIS 3.11. The updater harness uses local fixtures. The live read command explicitly excludes the write harness. A temporary application database does not isolate Windows preferences.
 
 ```powershell
-$env:RUSTDECK_DISPOSABLE_ACCOUNT = 'yes'
-cargo test -p deck-windows --locked -- --ignored --nocapture live_
+$env:RUSTUP_TOOLCHAIN = 'stable-x86_64-pc-windows-gnu'
+python scripts/catalog-docs.py --check
+cargo fmt --all -- --check
+cargo clippy --workspace --all-targets --locked -- -D warnings
+cargo test --workspace --locked
+cargo test -p deck-windows --locked -- --ignored --skip live_write_and_restore --nocapture
+cargo build --workspace --release --locked
+./tests/acceptance/UpdaterTests.ps1
+./tests/acceptance/capture.ps1
+./packaging/package.ps1 -SkipBuild
+./packaging/test-addon.ps1
 ```
 
-Check in particular wheel routing and ClickLock time, whose setter arguments the Microsoft reference describes differently, drag and double-click distances above 100% scaling, a fresh profile without a screen saver, persistence of the keyboard features after signing out, and power timeouts with a plan switch before undo.
+The Windows workflow uses a fresh runner for the separate opt-in write test. It excludes microphone, proxy and radio changes and skips unsafe power samples. See the [tag workflow](https://github.com/justbehrad/rustdeck-systems/actions/workflows/windows.yml) for exact results and skips. The installer workflow can skip old Windows builds. A physical-device rollback matrix, real in-app upgrade, cross-monitor DPI, high contrast, Narrator and full performance measurements remain open in [NEXT.md](../NEXT.md).
 
 ## Screenshots and repeated checks
 
