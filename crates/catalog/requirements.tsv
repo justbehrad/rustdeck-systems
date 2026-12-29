@@ -1,0 +1,29 @@
+#code, en-US, fa-IR
+output	Requires a connected audio output	خروجی صدا باید متصل باشد
+input	Requires a connected audio input	ورودی صدا باید متصل باشد
+battery	Requires a battery	نیاز به باتری دارد
+cast	Requires wireless display support	نیاز به پشتیبانی از نمایش بی‌سیم دارد
+remote	Hosting needs a supported Windows edition	میزبانی به نسخهٔ سازگار ویندوز نیاز دارد
+graphics	Requires advanced graphics support	به پشتیبانی از گرافیک پیشرفته نیاز دارد
+touchpad	Requires a touchpad	نیاز به تاچ‌پد دارد
+bluetooth	Requires a Bluetooth adapter	به رابط بلوتوث نیاز دارد
+pen	Requires a compatible pen	نیاز به قلم سازگار دارد
+camera	Requires a camera	نیاز به دوربین دارد
+touch	Requires a touchscreen	نیاز به صفحهٔ لمسی دارد
+wifi	Requires a Wi-Fi adapter	به رابط وای‌فای نیاز دارد
+ethernet	Requires an Ethernet adapter	به رابط اترنت نیاز دارد
+cellular	Requires a cellular modem	نیاز به مودم همراه دارد
+encryption	Requires device encryption support	نیاز به پشتیبانی از رمزگذاری دارد
+dial	Requires a paired Surface Dial	نیاز به Surface Dial جفت‌شده دارد
+presence	Requires a presence sensor	نیاز به حسگر حضور دارد
+eye	Requires an eye tracker	نیاز به ردیاب چشم دارد
+motion	Requires a motion sensor	نیاز به حسگر حرکت دارد
+hearing	Requires compatible hearing devices	نیاز به سمعک سازگار دارد
+enterprise	Requires organizational configuration	نیاز به پیکربندی سازمان دارد
+kiosk	Requires a compatible Windows edition	نیاز به نسخهٔ سازگار ویندوز دارد
+light	Requires compatible lighting equipment	نیاز به تجهیزات نورپردازی سازگار دارد
+ime	Requires the corresponding input method	روش ورودی مربوطه باید نصب باشد
+insider	Requires Windows Insider enrollment	نیاز به عضویت در برنامهٔ اینسایدر دارد
+addon	Requires a compatible app	نیاز به برنامهٔ سازگار دارد
+copilot	Requires a compatible keyboard	نیاز به صفحه‌کلید سازگار دارد
+legacy	May be unavailable on newer builds	ممکن است در بیلدهای جدید در دسترس نباشد

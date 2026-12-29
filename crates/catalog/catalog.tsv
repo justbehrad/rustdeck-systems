@@ -1,0 +1,391 @@
+#id, method, category, route, allowed suffix, conditions, minimum documented build
+home	nav	home	home			
+profiles	nav	profiles	profiles			
+history	nav	history	history			
+automations	nav	automations	automations			
+system	nav	system	system			
+display	nav	display	display			
+audio	nav	audio	audio			
+devices	nav	devices	devices			
+network	nav	network	network			
+personalization	nav	personalization	personalization			
+apps	nav	apps	apps			
+accounts	nav	accounts	accounts			
+language	nav	language	language			
+gaming	nav	gaming	gaming			
+accessibility	nav	accessibility	accessibility			
+privacy	nav	privacy	privacy			
+updates	nav	updates	updates			
+diagnostics	nav	diagnostics	diagnostics			
+preferences	nav	preferences	preferences			
+mouse.speed	direct	devices	devices/mouse			
+mouse.locate	direct	devices	devices/mouse			
+mouse.hideTyping	direct	devices	devices/mouse			
+mouse.lines	direct	devices	devices/mouse			
+mouse.chars	direct	devices	devices/mouse			
+keyboard.delay	direct	devices	devices/keyboard			
+keyboard.rate	direct	devices	devices/keyboard			
+keyboard.cues	direct	devices	devices/keyboard			
+audio.volume	direct	audio	audio/output		output	
+audio.mute	direct	audio	audio/output		output	
+mouse.snap	direct	devices	devices/mouse			
+mouse.clickLock	direct	devices	devices/mouse			
+mouse.shadow	direct	devices	devices/mouse			
+mouse.hoverTime	direct	devices	devices/mouse			
+mouse.hoverWidth	direct	devices	devices/mouse			
+mouse.hoverHeight	direct	devices	devices/mouse			
+keyboard.preference	direct	devices	devices/keyboard			
+accessibility.animations	direct	accessibility	accessibility/visual			
+accessibility.showSounds	direct	accessibility	accessibility/visual			
+accessibility.focusWidth	direct	accessibility	accessibility/visual			
+accessibility.focusHeight	direct	accessibility	accessibility/visual			
+accessibility.messageDuration	direct	accessibility	accessibility/visual			
+effects.comboAnimation	direct	personalization	personalization/effects			
+effects.smoothLists	direct	personalization	personalization/effects			
+effects.menuAnimation	direct	personalization	personalization/effects			
+effects.menuFade	direct	personalization	personalization/effects			
+effects.selectionFade	direct	personalization	personalization/effects			
+effects.tooltipAnimation	direct	personalization	personalization/effects			
+effects.tooltipFade	direct	personalization	personalization/effects			
+effects.menuDelay	direct	personalization	personalization/effects			
+effects.dropShadow	direct	personalization	personalization/effects			
+system.beep	direct	system	system/sounds			
+display.smoothing	direct	display	display/text			
+accessibility.caretWidth	direct	accessibility	accessibility/visual			
+system.arrange	direct	system	system/multitasking			
+system.dock	direct	system	system/multitasking			
+system.dragRestore	direct	system	system/multitasking			
+system.snapSize	direct	system	system/multitasking			
+system.dragContent	direct	system	system/multitasking			
+mouse.doubleClickTime	direct	devices	devices/mouse			
+mouse.trails	direct	devices	devices/mouse			
+display.clearTypeContrast	direct	display	display/text			
+system.hoverActivate	direct	system	system/multitasking			
+system.hoverRaise	direct	system	system/multitasking			
+system.hoverDelay	direct	system	system/multitasking			
+system.flashCount	direct	system	system/multitasking			
+effects.windowAnimation	direct	personalization	personalization/effects			
+effects.iconWrap	direct	personalization	personalization/effects			
+effects.flatMenus	direct	personalization	personalization/effects			
+effects.rightMenus	direct	personalization	personalization/effects			
+effects.hotTracking	direct	personalization	personalization/effects			
+effects.gradientTitles	direct	personalization	personalization/effects			
+mouse.precision	direct	devices	devices/mouse			
+mouse.swapButtons	direct	devices	devices/mouse			
+mouse.hoverScroll	direct	devices	devices/mouse			
+mouse.clickLockTime	direct	devices	devices/mouse			
+mouse.doubleClickWidth	direct	devices	devices/mouse			
+mouse.doubleClickHeight	direct	devices	devices/mouse			
+mouse.dragWidth	direct	devices	devices/mouse			
+mouse.dragHeight	direct	devices	devices/mouse			
+accessibility.stickyKeys	direct	accessibility	accessibility/keys			
+accessibility.stickyShortcut	direct	accessibility	accessibility/keys			
+accessibility.toggleKeys	direct	accessibility	accessibility/keys			
+accessibility.toggleShortcut	direct	accessibility	accessibility/keys			
+accessibility.filterKeys	direct	accessibility	accessibility/keys			
+accessibility.filterShortcut	direct	accessibility	accessibility/keys			
+accessibility.mouseKeys	direct	accessibility	accessibility/keys			
+accessibility.mouseKeysShortcut	direct	accessibility	accessibility/keys			
+accessibility.hideBackgrounds	direct	accessibility	accessibility/visual			
+accessibility.audioDescription	direct	accessibility	accessibility/visual			
+display.clearType	direct	display	display/text			
+display.subpixelRgb	direct	display	display/text			
+system.screenSaverDelay	direct	system	system/screensaver			
+accessibility.stickySound	direct	accessibility	accessibility/keys			
+accessibility.stickyLock	direct	accessibility	accessibility/keys			
+accessibility.stickyTwoKeysOff	direct	accessibility	accessibility/keys			
+accessibility.stickyShortcutSound	direct	accessibility	accessibility/keys			
+accessibility.toggleShortcutSound	direct	accessibility	accessibility/keys			
+accessibility.filterClick	direct	accessibility	accessibility/keys			
+accessibility.filterShortcutSound	direct	accessibility	accessibility/keys			
+accessibility.mouseKeysShortcutSound	direct	accessibility	accessibility/keys			
+accessibility.mouseKeysModifiers	direct	accessibility	accessibility/keys			
+accessibility.mouseKeysNumLock	direct	accessibility	accessibility/keys			
+accessibility.mouseKeysSpeed	direct	accessibility	accessibility/keys			
+accessibility.mouseKeysRamp	direct	accessibility	accessibility/keys			
+accessibility.touchFeedback	direct	accessibility	accessibility/touch		touch	
+power.screenOffPlugged	direct	system	system/power			
+power.screenOffBattery	direct	system	system/power		battery	
+power.sleepPlugged	direct	system	system/power			
+power.sleepBattery	direct	system	system/power		battery	
+info.build	info	system	system			
+info.memory	info	system	system			
+info.storage	info	system	system			
+info.power	info	system	system			
+info.battery	info	system	system		battery	
+info.network	info	network	network			
+info.display	info	display	display			
+manual.mouse	manual	devices	devices/mouse			
+manual.keyboard	manual	devices	devices/keyboard			
+manual.audio	manual	audio	audio/output			
+manual.power	manual	system	system			
+about	link	system	system/about	about		
+powersleep	link	system	system/powersleep	powersleep		
+energyrecommendations	link	system	system/energyrecommendations	energyrecommendations		22624
+batterysaver	link	system	system/batterysaver	batterysaver	battery	
+batterysaver-usagedetails	link	system	system/batterysaver-usagedetails	batterysaver-usagedetails	battery	
+storagesense	link	system	system/storagesense	storagesense		
+storagepolicies	link	system	system/storagepolicies	storagepolicies		
+storagerecommendations	link	system	system/storagerecommendations	storagerecommendations		
+disksandvolumes	link	system	system/disksandvolumes	disksandvolumes		
+savelocations	link	system	system/savelocations	savelocations		
+notifications	link	system	system/notifications	notifications		
+multitasking	link	system	system/multitasking	multitasking		
+clipboard	link	system	system/clipboard	clipboard		
+project	link	system	system/project	project	cast	
+remotedesktop	link	system	system/remotedesktop	remotedesktop	remote	
+activation	link	system	system/activation	activation		
+troubleshoot	link	system	system/troubleshoot	troubleshoot		
+recovery	link	system	system/recovery	recovery		
+win.display	link	display	display/display	display		
+display-advanced	link	display	display/display-advanced	display-advanced		
+display-advancedgraphics	link	display	display/display-advancedgraphics	display-advancedgraphics	graphics	
+nightlight	link	display	display/nightlight	nightlight		
+sound	link	audio	audio/sound	sound		
+sound-devices	link	audio	audio/sound-devices	sound-devices		
+apps-volume	link	audio	audio/apps-volume	apps-volume		
+sound-defaultinputproperties	link	audio	audio/input	sound-defaultinputproperties	input	
+sound-defaultoutputproperties	link	audio	audio/output	sound-defaultoutputproperties	output	
+mousetouchpad	link	devices	devices/mouse	mousetouchpad		
+devices-touchpad	link	devices	devices/devices-touchpad	devices-touchpad	touchpad	
+bluetooth	link	devices	devices/bluetooth	bluetooth	bluetooth	
+connecteddevices	link	devices	devices/connecteddevices	connecteddevices		
+printers	link	devices	devices/printers	printers		
+camera	link	devices	devices/camera	camera	camera	22000
+pen	link	devices	devices/pen	pen	pen	
+usb	link	devices	devices/usb	usb		
+autoplay	link	devices	devices/autoplay	autoplay		
+devices-touch	link	devices	devices/devices-touch	devices-touch	touch	
+network-status	link	network	network/network-status	network-status		
+network-wifi	link	network	network/network-wifi	network-wifi	wifi	
+network-wifisettings	link	network	network/network-wifisettings	network-wifisettings	wifi	
+network-ethernet	link	network	network/network-ethernet	network-ethernet	ethernet	
+network-vpn	link	network	network/network-vpn	network-vpn		
+network-proxy	link	network	network/network-proxy	network-proxy		
+network-airplanemode	link	network	network/network-airplanemode	network-airplanemode		
+network-mobilehotspot	link	network	network/network-mobilehotspot	network-mobilehotspot	wifi	
+network-advancedsettings	link	network	network/network-advancedsettings	network-advancedsettings		
+network-cellular	link	network	network/network-cellular	network-cellular	cellular	
+win.personalization	link	personalization	personalization/personalization	personalization		
+personalization-background	link	personalization	personalization/personalization-background	personalization-background		
+personalization-colors	link	personalization	personalization/personalization-colors	personalization-colors		
+lockscreen	link	personalization	personalization/lockscreen	lockscreen		
+personalization-start	link	personalization	personalization/personalization-start	personalization-start		
+taskbar	link	personalization	personalization/taskbar	taskbar		
+themes	link	personalization	personalization/themes	themes		
+fonts	link	personalization	personalization/fonts	fonts		
+appsfeatures	link	apps	apps/appsfeatures	appsfeatures		
+defaultapps	link	apps	apps/defaultapps	defaultapps		
+startupapps	link	apps	apps/startupapps	startupapps		
+optionalfeatures	link	apps	apps/optionalfeatures	optionalfeatures		
+appsforwebsites	link	apps	apps/appsforwebsites	appsforwebsites		
+videoplayback	link	apps	apps/videoplayback	videoplayback		
+yourinfo	link	accounts	accounts/yourinfo	yourinfo		
+signinoptions	link	accounts	accounts/signinoptions	signinoptions		
+emailandaccounts	link	accounts	accounts/emailandaccounts	emailandaccounts		
+otherusers	link	accounts	accounts/otherusers	otherusers		
+workplace	link	accounts	accounts/workplace	workplace		
+sync	link	accounts	accounts/sync	sync		
+dateandtime	link	language	language/dateandtime	dateandtime		
+regionlanguage	link	language	language/regionlanguage	regionlanguage		
+regionformatting	link	language	language/regionformatting	regionformatting		
+typing	link	language	language/typing	typing		
+keyboard-advanced	link	language	devices/keyboard	keyboard-advanced		
+speech	link	language	language/speech	speech		
+gaming-gamebar	link	gaming	gaming/gaming-gamebar	gaming-gamebar		
+gaming-gamedvr	link	gaming	gaming/gaming-gamedvr	gaming-gamedvr		
+gaming-gamemode	link	gaming	gaming/gaming-gamemode	gaming-gamemode		
+easeofaccess-display	link	accessibility	accessibility/easeofaccess-display	easeofaccess-display		
+easeofaccess-visualeffects	link	accessibility	accessibility/easeofaccess-visualeffects	easeofaccess-visualeffects		
+easeofaccess-mousepointer	link	accessibility	accessibility/easeofaccess-mousepointer	easeofaccess-mousepointer		
+easeofaccess-magnifier	link	accessibility	accessibility/easeofaccess-magnifier	easeofaccess-magnifier		
+easeofaccess-colorfilter	link	accessibility	accessibility/easeofaccess-colorfilter	easeofaccess-colorfilter		
+easeofaccess-highcontrast	link	accessibility	accessibility/easeofaccess-highcontrast	easeofaccess-highcontrast		
+easeofaccess-narrator	link	accessibility	accessibility/easeofaccess-narrator	easeofaccess-narrator		
+easeofaccess-audio	link	accessibility	accessibility/easeofaccess-audio	easeofaccess-audio		
+easeofaccess-closedcaptioning	link	accessibility	accessibility/easeofaccess-closedcaptioning	easeofaccess-closedcaptioning		
+easeofaccess-keyboard	link	accessibility	accessibility/easeofaccess-keyboard	easeofaccess-keyboard		
+easeofaccess-mouse	link	accessibility	accessibility/easeofaccess-mouse	easeofaccess-mouse		
+win.privacy	link	privacy	privacy/privacy	privacy		
+windowsdefender	link	privacy	privacy/windowsdefender	windowsdefender		
+deviceencryption	link	privacy	privacy/deviceencryption	deviceencryption	encryption	
+findmydevice	link	privacy	privacy/findmydevice	findmydevice		
+privacy-location	link	privacy	privacy/privacy-location	privacy-location		
+privacy-webcam	link	privacy	privacy/privacy-webcam	privacy-webcam		
+privacy-microphone	link	privacy	privacy/privacy-microphone	privacy-microphone		
+privacy-notifications	link	privacy	privacy/privacy-notifications	privacy-notifications		
+privacy-accountinfo	link	privacy	privacy/privacy-accountinfo	privacy-accountinfo		
+privacy-contacts	link	privacy	privacy/privacy-contacts	privacy-contacts		
+privacy-calendar	link	privacy	privacy/privacy-calendar	privacy-calendar		
+privacy-documents	link	privacy	privacy/privacy-documents	privacy-documents		
+privacy-downloadsfolder	link	privacy	privacy/privacy-downloadsfolder	privacy-downloadsfolder		
+privacy-pictures	link	privacy	privacy/privacy-pictures	privacy-pictures		
+privacy-videos	link	privacy	privacy/privacy-videos	privacy-videos		
+privacy-feedback	link	privacy	privacy/privacy-feedback	privacy-feedback		
+search-permissions	link	privacy	privacy/search-permissions	search-permissions		
+windowsupdate	link	updates	updates/windowsupdate	windowsupdate		
+windowsupdate-history	link	updates	updates/windowsupdate-history	windowsupdate-history		
+windowsupdate-activehours	link	updates	updates/windowsupdate-activehours	windowsupdate-activehours		
+windowsupdate-options	link	updates	updates/windowsupdate-options	windowsupdate-options		
+windowsupdate-optionalupdates	link	updates	updates/windowsupdate-optionalupdates	windowsupdate-optionalupdates		
+delivery-optimization	link	updates	updates/delivery-optimization	delivery-optimization		
+workplace-provisioning	link	accounts	accounts/workplace-provisioning	workplace-provisioning	enterprise	
+assignedaccess	link	accounts	accounts/assignedaccess	assignedaccess	kiosk	
+signinoptions-dynamiclock	link	accounts	accounts/signinoptions-dynamiclock	signinoptions-dynamiclock	bluetooth	
+family-group	link	accounts	accounts/family-group	family-group		
+maps	link	apps	apps/maps	maps	legacy	
+pen-button	link	devices	devices/pen-button	pen-button	pen	
+devicestyping-hwkbtextsuggestions	link	language	language/devicestyping-hwkbtextsuggestions	devicestyping-hwkbtextsuggestions		
+wheel	link	devices	devices/wheel	wheel	dial	
+mobile-devices	link	devices	devices/mobile-devices	mobile-devices		
+easeofaccess-eyecontrol	link	accessibility	accessibility/easeofaccess-eyecontrol	easeofaccess-eyecontrol	eye	
+easeofaccess-hearingaids	link	accessibility	accessibility/easeofaccess-hearingaids	easeofaccess-hearingaids	hearing	26100
+easeofaccess-speechrecognition	link	accessibility	accessibility/easeofaccess-speechrecognition	easeofaccess-speechrecognition		
+easeofaccess-cursor	link	accessibility	accessibility/easeofaccess-cursor	easeofaccess-cursor		
+extras	link	apps	apps/extras	extras	addon	
+gaming-fullscreen	link	gaming	gaming/gaming-fullscreen	gaming-fullscreen	addon	
+quietmomentsgame	link	gaming	gaming/quietmomentsgame	quietmomentsgame		
+network-dialup	link	network	network/network-dialup	network-dialup		
+network-directaccess	link	network	network/network-directaccess	network-directaccess	enterprise	
+wifi-provisioning	link	network	network/wifi-provisioning	wifi-provisioning	enterprise	
+personalization-start-places	link	personalization	personalization/personalization-start-places	personalization-start-places		
+personalization-textinput-copilot-hardwarekey	link	personalization	personalization/personalization-textinput-copilot-hardwarekey	personalization-textinput-copilot-hardwarekey	copilot	
+personalization-lighting	link	personalization	personalization/personalization-lighting	personalization-lighting	light	
+personalization-textinput	link	personalization	personalization/personalization-textinput	personalization-textinput		
+personalization-touchkeyboard	link	personalization	personalization/personalization-touchkeyboard	personalization-touchkeyboard	touch	
+deviceusage	link	personalization	personalization/deviceusage	deviceusage		
+privacy-activityhistory	link	privacy	privacy/privacy-activityhistory	privacy-activityhistory		
+privacy-appdiagnostics	link	privacy	privacy/privacy-appdiagnostics	privacy-appdiagnostics		
+privacy-automaticfiledownloads	link	privacy	privacy/privacy-automaticfiledownloads	privacy-automaticfiledownloads		
+privacy-callhistory	link	privacy	privacy/privacy-callhistory	privacy-callhistory		
+privacy-email	link	privacy	privacy/privacy-email	privacy-email		
+privacy-eyetracker	link	privacy	privacy/privacy-eyetracker	privacy-eyetracker	eye	
+privacy-broadfilesystemaccess	link	privacy	privacy/privacy-broadfilesystemaccess	privacy-broadfilesystemaccess		
+privacy-graphicscaptureprogrammatic	link	privacy	privacy/privacy-graphicscaptureprogrammatic	privacy-graphicscaptureprogrammatic		
+privacy-graphicscapturewithoutborder	link	privacy	privacy/privacy-graphicscapturewithoutborder	privacy-graphicscapturewithoutborder		
+privacy-speechtyping	link	privacy	privacy/privacy-speechtyping	privacy-speechtyping		
+privacy-messaging	link	privacy	privacy/privacy-messaging	privacy-messaging		
+privacy-motion	link	privacy	privacy/privacy-motion	privacy-motion	motion	
+privacy-musiclibrary	link	privacy	privacy/privacy-musiclibrary	privacy-musiclibrary		
+privacy-customdevices	link	privacy	privacy/privacy-customdevices	privacy-customdevices		
+privacy-phonecalls	link	privacy	privacy/privacy-phonecalls	privacy-phonecalls		
+privacy-radios	link	privacy	privacy/privacy-radios	privacy-radios		
+privacy-speech	link	privacy	privacy/privacy-speech	privacy-speech		
+privacy-tasks	link	privacy	privacy/privacy-tasks	privacy-tasks		
+privacy-voiceactivation	link	privacy	privacy/privacy-voiceactivation	privacy-voiceactivation		
+search	link	privacy	privacy/search	search		
+search-moredetails	link	privacy	privacy/search-moredetails	search-moredetails		
+batterysaver-settings	link	system	system/batterysaver-settings	batterysaver-settings	battery	
+screenrotation	link	display	display/screenrotation	screenrotation	motion	
+quietmomentspresentation	link	system	system/quietmomentspresentation	quietmomentspresentation		
+quietmomentsscheduled	link	system	system/quietmomentsscheduled	quietmomentsscheduled		
+quiethours	link	system	system/quiethours	quiethours		
+display-advancedgraphics-default	link	display	display/display-advancedgraphics-default	display-advancedgraphics-default	graphics	
+crossdevice	link	apps	apps/crossdevice	crossdevice		
+presence	link	privacy	privacy/presence	presence	presence	22624
+delivery-optimization-activity	link	updates	updates/delivery-optimization-activity	delivery-optimization-activity		
+delivery-optimization-advanced	link	updates	updates/delivery-optimization-advanced	delivery-optimization-advanced		
+developers	link	system	system/developers	developers		
+windowsinsider	link	updates	updates/windowsinsider	windowsinsider	insider	
+regionlanguage-jpnime	link	language	language/regionlanguage-jpnime	regionlanguage-jpnime	ime	
+regionlanguage-bpmfime	link	language	language/regionlanguage-bpmfime	regionlanguage-bpmfime	ime	
+regionlanguage-cangjieime	link	language	language/regionlanguage-cangjieime	regionlanguage-cangjieime	ime	
+regionlanguage-chsime-wubi-udp	link	language	language/regionlanguage-chsime-wubi-udp	regionlanguage-chsime-wubi-udp	ime	
+regionlanguage-quickime	link	language	language/regionlanguage-quickime	regionlanguage-quickime	ime	
+regionlanguage-korime	link	language	language/regionlanguage-korime	regionlanguage-korime	ime	
+regionlanguage-chsime-pinyin	link	language	language/regionlanguage-chsime-pinyin	regionlanguage-chsime-pinyin	ime	
+regionlanguage-chsime-pinyin-domainlexicon	link	language	language/regionlanguage-chsime-pinyin-domainlexicon	regionlanguage-chsime-pinyin-domainlexicon	ime	
+regionlanguage-chsime-pinyin-keyconfig	link	language	language/regionlanguage-chsime-pinyin-keyconfig	regionlanguage-chsime-pinyin-keyconfig	ime	
+regionlanguage-chsime-pinyin-udp	link	language	language/regionlanguage-chsime-pinyin-udp	regionlanguage-chsime-pinyin-udp	ime	
+regionlanguage-chsime-wubi	link	language	language/regionlanguage-chsime-wubi	regionlanguage-chsime-wubi	ime	
+theme.appsDark	direct	personalization	personalization/theme			
+theme.systemDark	direct	personalization	personalization/theme			
+theme.transparent	direct	personalization	personalization/theme			
+theme.titleAccent	direct	personalization	personalization/theme			
+start.layout	direct	personalization	personalization/start			
+start.recommendations	direct	personalization	personalization/start			
+start.allPins	direct	personalization	personalization/start			
+gaming.mode	direct	gaming	gaming/gaming			
+gaming.controller	direct	gaming	gaming/gaming			
+typing.capitalize	direct	language	language/typing			
+typing.period	direct	language	language/typing			
+typing.autocorrect	direct	language	language/typing			
+typing.dictationKey	direct	language	language/typing			
+typing.multilingual	direct	language	language/typing			
+typing.keyBackground	direct	language	language/typing			
+typing.keySize	direct	language	language/typing			
+autoplay.media	direct	devices	devices/autoplay			
+power.lockDisplayPlugged	direct	system	system/power			
+power.lockDisplayBattery	direct	system	system/power		battery	
+power.dimAfterPlugged	direct	system	system/power			
+power.dimAfterBattery	direct	system	system/power		battery	
+power.dimBrightnessPlugged	direct	system	system/power			
+power.dimBrightnessBattery	direct	system	system/power		battery	
+power.adaptiveDisplayPlugged	direct	system	system/power			
+power.adaptiveDisplayBattery	direct	system	system/power		battery	
+power.adaptiveBrightnessPlugged	direct	system	system/power			
+power.adaptiveBrightnessBattery	direct	system	system/power		battery	
+power.diskIdlePlugged	direct	system	system/power			
+power.diskIdleBattery	direct	system	system/power		battery	
+power.hibernateAfterPlugged	direct	system	system/power			
+power.hibernateAfterBattery	direct	system	system/power		battery	
+power.wakeTimersPlugged	direct	system	system/power			
+power.wakeTimersBattery	direct	system	system/power		battery	
+power.pcieSavingsPlugged	direct	system	system/power			
+power.pcieSavingsBattery	direct	system	system/power		battery	
+power.cpuMinPlugged	direct	system	system/power			
+power.cpuMinBattery	direct	system	system/power		battery	
+power.cpuMaxPlugged	direct	system	system/power			
+power.cpuMaxBattery	direct	system	system/power		battery	
+power.cpuEnergyPlugged	direct	system	system/power			
+power.cpuEnergyBattery	direct	system	system/power		battery	
+power.cpuBoostPlugged	direct	system	system/power			
+power.cpuBoostBattery	direct	system	system/power		battery	
+power.lidClosePlugged	direct	system	system/power			
+power.lidCloseBattery	direct	system	system/power		battery	
+power.powerButtonPlugged	direct	system	system/power			
+power.powerButtonBattery	direct	system	system/power		battery	
+power.sleepButtonPlugged	direct	system	system/power			
+power.sleepButtonBattery	direct	system	system/power		battery	
+power.saverBrightnessPlugged	direct	system	system/power			
+power.saverBrightnessBattery	direct	system	system/power		battery	
+power.saverThresholdBattery	direct	system	system/power		battery	
+explorer.showExtensions	direct	apps	apps/explorer			
+explorer.showHidden	direct	apps	apps/explorer			
+explorer.checkboxes	direct	apps	apps/explorer			
+explorer.thumbnails	direct	apps	apps/explorer			
+explorer.typeOverlay	direct	apps	apps/explorer			
+explorer.infoTips	direct	apps	apps/explorer			
+explorer.statusBar	direct	apps	apps/explorer			
+explorer.colorNames	direct	apps	apps/explorer			
+explorer.separateProcess	direct	apps	apps/explorer			
+explorer.confirmRecycle	direct	apps	apps/explorer			
+desktop.showIcons	direct	personalization	personalization/desktop			
+taskbar.autoHide	direct	personalization	personalization/taskbar			
+touchpad.keepActive	direct	devices	devices/touchpad		touchpad	26027
+touchpad.feedback	direct	devices	devices/touchpad		touchpad	26027
+touchpad.tap	direct	devices	devices/touchpad		touchpad	26027
+touchpad.tapDrag	direct	devices	devices/touchpad		touchpad	26027
+touchpad.twoTap	direct	devices	devices/touchpad		touchpad	26027
+touchpad.rightZone	direct	devices	devices/touchpad		touchpad	26027
+touchpad.acceleration	direct	devices	devices/touchpad		touchpad	26027
+touchpad.scroll	direct	devices	devices/touchpad		touchpad	26027
+touchpad.zoom	direct	devices	devices/touchpad		touchpad	26027
+touchpad.reverse	direct	devices	devices/touchpad		touchpad	26027
+touchpad.sensitivity	direct	devices	devices/touchpad		touchpad	26027
+touchpad.speed	direct	devices	devices/touchpad		touchpad	26027
+microphone.mute	direct	audio	audio/input			
+proxy.autoDetect	direct	network	network/proxy			
+region.firstDay	direct	language	language/regionformatting			
+region.firstWeek	direct	language	language/regionformatting			
+region.measurement	direct	language	language/regionformatting			
+region.paper	direct	language	language/regionformatting			
+region.numberDigits	direct	language	language/regionformatting			
+region.currencyDigits	direct	language	language/regionformatting			
+region.leadingZero	direct	language	language/regionformatting			
+region.negativeFormat	direct	language	language/regionformatting			
+region.digitShape	direct	language	language/regionformatting			
+power.brightnessPlugged	direct	display	display/brightness			
+power.brightnessBattery	direct	display	display/brightness		battery	
+radio.wifi	direct	network	network/wifi		wifi	
+radio.bluetooth	direct	devices	devices/bluetooth		bluetooth	

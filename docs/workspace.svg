@@ -1,0 +1,127 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="800" viewBox="0 0 1280 800" role="img" aria-label="Mouse settings and a three-change profile preview">
+<style>text{font-family:Segoe UI,Arial,sans-serif;font-size:14px;fill:#F5F6F7}.s{font-size:12px;fill:#B4BAC3}.b{font-weight:600}.a{fill:#FF8850;font-weight:600}.h{font-size:20px;font-weight:600}.p{fill:#21160F;font-weight:600}</style>
+<rect x="0" y="0" width="1280" height="800" rx="0" fill="#161719"/>
+<rect x="248" y="88" width="1024" height="704" rx="8" fill="#1E2023"/>
+<rect x="944" y="88" width="1" height="672" rx="0" fill="#393C41"/>
+<rect x="248" y="759" width="1024" height="1" rx="0" fill="#393C41"/>
+<g transform="translate(16 10) scale(.625)"><rect width="32" height="32" rx="8" fill="#FF8850"/><path stroke="#21160F" stroke-width="2.6" stroke-linecap="round" d="M7 11h18M7 21h18"/><g fill="#21160F"><circle cx="12" cy="11" r="4"/><circle cx="20" cy="21" r="4"/></g><path stroke="#FF8850" stroke-width="1.6" stroke-linecap="round" d="M12 10v2m8 8v2"/></g>
+<text x="47" y="25" class="b">RustDeck Systems</text>
+<path transform="translate(1158 11)" d="M0 9h11m37-5h10v10H48zM95 4l10 10M95 14l10-10" stroke="#B4BAC3" fill="none" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round"/>
+<path transform="translate(20 54)" d="M1 2h18v16H1zM7 2v16" stroke="#B4BAC3" fill="none" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round"/>
+<path transform="translate(66 54)" d="M13 4l-6 6 6 6M39 4l6 6-6 6" stroke="#B4BAC3" fill="none" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="143" y="69" class="">Devices</text>
+<path transform="translate(203 54)" d="M4 6l4 4-4 4" stroke="#B4BAC3" fill="none" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="225" y="69" class="b">Mouse</text>
+<rect x="934" y="48" width="326" height="32" rx="6" fill="#242629"/>
+<path transform="translate(943 54)" d="M3 8a5 5 0 1 1 10 0 5 5 0 1 1-10 0M12 12l5 5" stroke="#B4BAC3" fill="none" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="972" y="69" class="s">Search settings</text>
+<text x="1202" y="69" class="s">Ctrl  K</text>
+<path transform="translate(24 101)" d="M2 9l8-7 8 7v9h-6v-6H8v6H2z" stroke="#B4BAC3" fill="none" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="56" y="116" class="">Home</text>
+<path transform="translate(24 137)" d="M3 5h14M3 15h14M7 3v4m6 6v4" stroke="#B4BAC3" fill="none" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="56" y="152" class="">Profiles</text>
+<path transform="translate(24 173)" d="M2 10a8 8 0 1 1 3 6M2 4v6h6m2-5v5l3 2" stroke="#B4BAC3" fill="none" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="56" y="188" class="">History</text>
+<path transform="translate(24 209)" d="M12 1L4 12h6l-2 7 8-11h-6z" stroke="#B4BAC3" fill="none" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="56" y="224" class="">Automations</text>
+<path transform="translate(24 287)" d="M2 3h16v11H2zM10 14v4m-4 0h8" stroke="#B4BAC3" fill="none" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="56" y="302" class="">System</text>
+<path transform="translate(24 323)" d="M4 5h12v10H4zM1 18h18" stroke="#B4BAC3" fill="none" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="56" y="338" class="">Display</text>
+<path transform="translate(24 359)" d="M3 8h4l5-4v12l-5-4H3zM15 7q4 3 0 6" stroke="#B4BAC3" fill="none" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="56" y="374" class="">Audio</text>
+<rect x="12" y="387" width="224" height="36" rx="6" fill="#34373C"/>
+<rect x="12" y="396" width="3" height="18" rx="1.5" fill="#FF8850"/>
+<path transform="translate(24 395)" d="M4 8a6 6 0 0 1 12 0v4a6 6 0 0 1-12 0zM10 3v5" stroke="#FF8850" fill="none" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="56" y="410" class="b">Devices</text>
+<path transform="translate(24 431)" d="M1 7q9-8 18 0M4 11q6-5 12 0m-9 4q3-3 6 0m-3 2v1" stroke="#B4BAC3" fill="none" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="56" y="446" class="">Network &amp; internet</text>
+<path transform="translate(24 467)" d="M4 15L15 3l3 3L6 18H2zM12 6l3 3" stroke="#B4BAC3" fill="none" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="56" y="482" class="">Personalization</text>
+<path transform="translate(24 503)" d="M2 2h6v6H2zM12 2h6v6h-6zM2 12h6v6H2zM12 12h6v6h-6z" stroke="#B4BAC3" fill="none" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="56" y="518" class="">Apps</text>
+<path transform="translate(24 539)" d="M6 6a4 4 0 1 0 8 0 4 4 0 1 0-8 0M3 18q0-6 7-6t7 6" stroke="#B4BAC3" fill="none" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="56" y="554" class="">Accounts</text>
+<path transform="translate(24 575)" d="M2 10a8 8 0 1 1 16 0 8 8 0 1 1-16 0M10 5v5l4 2" stroke="#B4BAC3" fill="none" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="56" y="590" class="">Time &amp; language</text>
+<path transform="translate(24 611)" d="M2 11l1-5h14l1 5v5h-3l-2-3H7l-2 3H2zM5 10h4M7 8v4m7-2h1" stroke="#B4BAC3" fill="none" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="56" y="626" class="">Gaming</text>
+<text x="24" y="271" class="s">Windows</text>
+<rect x="15" y="668" width="219" height="3" rx="1.5" fill="#393C41"/>
+<rect x="15" y="695" width="219" height="1" rx="0" fill="#393C41"/>
+<path transform="translate(24 711)" d="M1 10h4l3-7 4 14 3-7h4" stroke="#B4BAC3" fill="none" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="56" y="726" class="">Diagnostics</text>
+<path transform="translate(24 749)" d="M3 5h14M3 15h14M7 3v4m6 6v4" stroke="#B4BAC3" fill="none" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="56" y="764" class="">Preferences</text>
+<text x="272" y="136" class="h">Mouse</text>
+<path transform="translate(883 115)" d="M6 2h8l-1 7 4 4H3l4-4zM10 13v6" stroke="#B4BAC3" fill="none" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="272" y="182" class="b">Pointer</text>
+<rect x="272" y="196" width="648" height="160" rx="8" fill="#242629"/>
+<rect x="322" y="275" width="582" height="1" rx="0" fill="#393C41"/>
+<path transform="translate(288 226)" d="M3 2l14 8-6 1 4 6-3 1-4-6-4 4z" stroke="#B4BAC3" fill="none" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="322" y="233" class="b">Pointer speed</text>
+<text x="322" y="254" class="s">Current 10 of 20</text>
+<rect x="620" y="234" width="220" height="4" rx="2" fill="#565A61"/>
+<rect x="620" y="234" width="70" height="4" rx="2" fill="#FF8850"/>
+<circle cx="690" cy="236" r="9" fill="#FF8850"/>
+<rect x="854" y="220" width="50" height="32" rx="6" fill="#191B1E"/>
+<text x="875" y="241" class="a">7</text>
+<path transform="translate(288 306)" d="M3 10a7 7 0 1 1 14 0 7 7 0 1 1-14 0M10 1v5m0 8v5M1 10h5m8 0h5" stroke="#B4BAC3" fill="none" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="322" y="313" class="b">Locate pointer</text>
+<text x="322" y="334" class="s">Press Ctrl to show the pointer location.</text>
+<rect x="864" y="306" width="40" height="20" rx="10" stroke="#B4BAC3" fill="none"/><circle cx="874" cy="316" r="6" fill="#B4BAC3"/>
+<text x="832" y="321" class="s">Off</text>
+<text x="272" y="397" class="b">Scrolling</text>
+<rect x="272" y="411" width="648" height="160" rx="8" fill="#242629"/>
+<rect x="322" y="490" width="582" height="1" rx="0" fill="#393C41"/>
+<path transform="translate(288 441)" d="M4 8a6 6 0 0 1 12 0v4a6 6 0 0 1-12 0zM10 3v5" stroke="#B4BAC3" fill="none" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="322" y="448" class="b">Lines per scroll</text>
+<text x="322" y="469" class="s">Current 3 lines</text>
+<rect x="760" y="435" width="144" height="32" rx="6" fill="#191B1E"/>
+<text x="773" y="456" class="a">2 lines</text>
+<path transform="translate(877 441)" d="M5 8l5 5 5-5" stroke="#B4BAC3" fill="none" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round"/>
+<path transform="translate(288 521)" d="M1 10h18M5 6l-4 4 4 4m10-8 4 4-4 4" stroke="#B4BAC3" fill="none" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="322" y="528" class="b">Horizontal scrolling</text>
+<text x="322" y="549" class="s">Characters per wheel step</text>
+<rect x="854" y="515" width="50" height="32" rx="6" fill="#191B1E"/>
+<text x="875" y="536" class="">3</text>
+<text x="272" y="613" class="b">Related settings</text>
+<rect x="272" y="627" width="648" height="64" rx="8" fill="#242629"/>
+<path transform="translate(288 649)" d="M4 8a6 6 0 0 1 12 0v4a6 6 0 0 1-12 0zM10 3v5" stroke="#B4BAC3" fill="none" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="322" y="664" class="">More mouse settings</text>
+<text x="740" y="664" class="s">Open in Windows</text>
+<path transform="translate(876 649)" d="M9 4H3v13h13v-6M11 2h7v7m0-7L9 11" stroke="#B4BAC3" fill="none" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="965" y="134" class="h">Review changes</text>
+<path transform="translate(1231 115)" d="M5 5l10 10M5 15 15 5" stroke="#B4BAC3" fill="none" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="965" y="164" class="s">Presentation</text>
+<text x="965" y="215" class="s">Setting</text>
+<text x="1127" y="215" class="s">Current</text>
+<text x="1204" y="215" class="s">New</text>
+<rect x="965" y="228" width="286" height="1" rx="0" fill="#393C41"/>
+<rect x="965" y="250" width="16" height="16" rx="4" fill="#FF8850"/>
+<path transform="translate(964 248)" d="M5 10l3 3 6-6" stroke="#21160F" fill="none" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="993" y="263" class="">Volume</text>
+<text x="1134" y="263" class="s">62%</text>
+<text x="1205" y="263" class="a">32%</text>
+<rect x="965" y="287" width="286" height="1" rx="0" fill="#393C41"/>
+<rect x="965" y="310" width="16" height="16" rx="4" fill="#FF8850"/>
+<path transform="translate(964 308)" d="M5 10l3 3 6-6" stroke="#21160F" fill="none" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="993" y="323" class="">Pointer speed</text>
+<text x="1134" y="323" class="s">10</text>
+<text x="1205" y="323" class="a">7</text>
+<rect x="965" y="347" width="286" height="1" rx="0" fill="#393C41"/>
+<rect x="965" y="370" width="16" height="16" rx="4" fill="#FF8850"/>
+<path transform="translate(964 368)" d="M5 10l3 3 6-6" stroke="#21160F" fill="none" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="993" y="383" class="">Lines per scroll</text>
+<text x="1134" y="383" class="s">3</text>
+<text x="1205" y="383" class="a">2</text>
+<rect x="965" y="407" width="286" height="1" rx="0" fill="#393C41"/>
+<text x="965" y="438" class="s">Output: Speakers (USB Audio)</text>
+<text x="965" y="698" class="s">Nothing has been applied yet.</text>
+<rect x="965" y="710" width="100" height="34" rx="6" fill="#34373C"/>
+<text x="991" y="732" class="">Discard</text>
+<rect x="1075" y="710" width="176" height="34" rx="6" fill="#FF8850"/>
+<text x="1106" y="732" class="p">Apply 3 changes</text>
+<text x="272" y="781" class="a">3 pending changes</text>
+<text x="1140" y="781" class="s">Review changes</text>
+</svg>

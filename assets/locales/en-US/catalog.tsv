@@ -1,0 +1,391 @@
+#id, title, aliases, path
+home	Home	pins,quick access	Home
+profiles	Profiles	presentation,daily work,silent study	Profiles
+history	History	undo,restore,rollback	History
+automations	Automations	rules,automation,power events	Automations
+system	System	computer,pc	System
+display	Display	monitor,screen	Display
+audio	Audio	audio settings	Audio
+devices	Devices	peripherals	Devices
+network	Network & internet	connections	Network & internet
+personalization	Personalization	appearance	Personalization
+apps	Apps	applications	Apps
+accounts	Accounts	users	Accounts
+language	Time & language	regional settings	Time & language
+gaming	Gaming	games	Gaming
+accessibility	Accessibility	ease of access	Accessibility
+privacy	Privacy & security	permissions	Privacy & security
+updates	Windows Update	updates	Windows Update
+diagnostics	Diagnostics	report,errors	Diagnostics
+preferences	Preferences	rustdeck settings,about rustdeck,shortcuts	Preferences
+mouse.speed	Pointer speed	mouse,mouse speed,cursor,pointer	Devices / Mouse
+mouse.locate	Locate pointer	ctrl,mouse sonar,find pointer	Devices / Mouse
+mouse.hideTyping	Hide pointer while typing	mouse vanish,hide cursor	Devices / Mouse
+mouse.lines	Vertical scrolling	scroll,scroll wheel,mouse wheel,lines per scroll,page scroll	Devices / Mouse
+mouse.chars	Horizontal scrolling	scroll,scroll wheel,mouse wheel,characters per scroll	Devices / Mouse
+keyboard.delay	Key repeat delay	keyboard delay,repeat delay	Devices / Keyboard
+keyboard.rate	Key repeat rate	keyboard speed,repeat speed	Devices / Keyboard
+keyboard.cues	Underline access keys	keyboard cues,shortcuts	Devices / Keyboard
+audio.volume	Output volume	volume,sound,speaker volume,headphones	Audio / Output
+audio.mute	Mute output	mute,silence,unmute	Audio / Output
+mouse.snap	Move pointer to default dialog button	Snap To,mouse snap,default button	Devices / Mouse
+mouse.clickLock	ClickLock for dragging	hold to drag,mouse click lock	Devices / Mouse
+mouse.shadow	Pointer shadow	cursor shadow,mouse shadow	Devices / Mouse
+mouse.hoverTime	Hover delay (ms)	hover time,mouse wait	Devices / Mouse
+mouse.hoverWidth	Hover area width (px)	mouse hover rectangle width	Devices / Mouse
+mouse.hoverHeight	Hover area height (px)	mouse hover rectangle height	Devices / Mouse
+keyboard.preference	Prefer keyboard navigation in supported apps	keyboard interface,keyboard preference,tab navigation	Devices / Keyboard
+accessibility.animations	Animation effects in apps	client area animation,reduce motion,visual effects	Accessibility / Visual preferences
+accessibility.showSounds	Ask apps to caption sounds	show sounds,sound captions,visual cues	Accessibility / Visual preferences
+accessibility.focusWidth	Focus border width (px)	keyboard focus rectangle sides	Accessibility / Visual preferences
+accessibility.focusHeight	Focus border height (px)	keyboard focus rectangle top bottom	Accessibility / Visual preferences
+accessibility.messageDuration	Notification duration (seconds)	notification timeout,toast,popup duration	Accessibility / Visual preferences
+effects.comboAnimation	Animate drop-down lists	combo box animation,slide open	Personalization / Visual effects
+effects.smoothLists	Smooth scrolling in list boxes	smooth scroll,lists	Personalization / Visual effects
+effects.menuAnimation	Animate menus	menu animation,slide menus	Personalization / Visual effects
+effects.menuFade	Fade animated menus instead of sliding	menu fade transition	Personalization / Visual effects
+effects.selectionFade	Fade selected menu items	selection fade animation	Personalization / Visual effects
+effects.tooltipAnimation	Animate tooltips	tooltip motion,tool tip animation	Personalization / Visual effects
+effects.tooltipFade	Fade animated tooltips instead of sliding	tooltip fade transition	Personalization / Visual effects
+effects.menuDelay	Submenu delay (ms)	menu delay,submenu hover time	Personalization / Visual effects
+effects.dropShadow	Shadows on supported windows	drop shadow,menu shadows	Personalization / Visual effects
+system.beep	System warning beep	warning sound,system alerts	System / Sounds
+display.smoothing	Smooth font edges	font smoothing,text antialiasing	Display / Text
+accessibility.caretWidth	Text cursor thickness (px)	caret width,text insertion cursor	Accessibility / Visual preferences
+system.arrange	Snap windows	window arrangement,window snapping	System / Multitasking
+system.dock	Snap by dragging to a screen edge	window docking,drag snap	System / Multitasking
+system.dragRestore	Restore maximized windows by dragging the title bar	drag from maximize,window restore	System / Multitasking
+system.snapSize	Expand vertically when resizing to a screen edge	snap sizing,vertical maximize	System / Multitasking
+system.dragContent	Show window contents while dragging	drag full windows,window preview	System / Multitasking
+mouse.doubleClickTime	Double-click interval (ms)	double click speed,double tap timing	Devices / Mouse
+mouse.trails	Pointer trail length (0 or 1 off)	mouse trails,cursor visibility	Devices / Mouse
+display.clearTypeContrast	ClearType text contrast	font smoothing contrast,clear type	Display / Text
+system.hoverActivate	Activate windows on hover	focus follows mouse,active window tracking	System / Multitasking
+system.hoverRaise	Bring hover-activated windows to front	raise window,z order,hover focus	System / Multitasking
+system.hoverDelay	Window activation delay on hover (ms)	hover timeout,focus delay	System / Multitasking
+system.flashCount	Taskbar button flash count	foreground request,taskbar notification	System / Multitasking
+effects.windowAnimation	Animate minimizing and restoring windows	minimize,restore animation	Personalization / Visual effects
+effects.iconWrap	Wrap long icon labels	icon title wrap,multiline labels	Personalization / Visual effects
+effects.flatMenus	Flat menus in classic apps	native menus,flat menu style	Personalization / Visual effects
+effects.rightMenus	Right-align pop-up menus	menu alignment,menu drop direction	Personalization / Visual effects
+effects.hotTracking	Highlight items on hover	hot tracking,menu highlight	Personalization / Visual effects
+effects.gradientTitles	Gradient title bars in classic apps	window caption,gradient colors	Personalization / Visual effects
+mouse.precision	Enhance pointer precision	mouse acceleration,pointer acceleration,raw aim,gaming mouse	Devices / Mouse
+mouse.swapButtons	Swap left and right mouse buttons	left handed mouse,primary button,switch buttons	Devices / Mouse
+mouse.hoverScroll	Scroll inactive windows on hover	wheel routing,scroll inactive windows when hovering over them	Devices / Mouse
+mouse.clickLockTime	ClickLock hold time (ms)	click lock delay,hold before drag lock	Devices / Mouse
+mouse.doubleClickWidth	Double-click area width (px)	double click distance horizontal	Devices / Mouse
+mouse.doubleClickHeight	Double-click area height (px)	double click distance vertical	Devices / Mouse
+mouse.dragWidth	Horizontal distance before dragging starts (px)	drag threshold width,accidental drag	Devices / Mouse
+mouse.dragHeight	Vertical distance before dragging starts (px)	drag threshold height,accidental drag and drop	Devices / Mouse
+accessibility.stickyKeys	Sticky keys	one key at a time shortcuts,modifier keys	Accessibility / Keyboard and mouse keys
+accessibility.stickyShortcut	Sticky keys shortcut (Shift five times)	disable sticky keys popup,shift 5 times	Accessibility / Keyboard and mouse keys
+accessibility.toggleKeys	Toggle keys sounds	caps lock sound,num lock beep,scroll lock tone	Accessibility / Keyboard and mouse keys
+accessibility.toggleShortcut	Toggle keys shortcut (hold Num Lock)	num lock five seconds,toggle keys popup	Accessibility / Keyboard and mouse keys
+accessibility.filterKeys	Filter keys	ignore brief keystrokes,slow keys,bounce keys	Accessibility / Keyboard and mouse keys
+accessibility.filterShortcut	Filter keys shortcut (hold right Shift)	right shift eight seconds,filter keys popup	Accessibility / Keyboard and mouse keys
+accessibility.mouseKeys	Mouse keys	move pointer with keypad,numeric keypad mouse	Accessibility / Keyboard and mouse keys
+accessibility.mouseKeysShortcut	Mouse keys shortcut (left Alt + left Shift + Num Lock)	alt shift num lock,mouse keys popup	Accessibility / Keyboard and mouse keys
+accessibility.hideBackgrounds	Hide background images where possible	overlapped content,desktop wallpaper distraction,remove backgrounds	Accessibility / Visual preferences
+accessibility.audioDescription	Prefer audio descriptions in videos	described video,narrated scenes	Accessibility / Visual preferences
+display.clearType	Use ClearType when smoothing fonts	subpixel rendering,grayscale text antialiasing	Display / Text
+display.subpixelRgb	RGB subpixel order for ClearType (off for BGR)	bgr monitor,font smoothing orientation,color fringing	Display / Text
+system.screenSaverDelay	Screen saver wait time (seconds, 0 not set)	screen saver,screensaver timeout,idle time	System / Screen saver
+accessibility.stickySound	Sticky keys sound for modifier keys	modifier key sound,sticky keys audible feedback	Accessibility / Keyboard and mouse keys
+accessibility.stickyLock	Lock modifier key when pressed twice	sticky keys lock,tristate modifier	Accessibility / Keyboard and mouse keys
+accessibility.stickyTwoKeysOff	Turn off Sticky keys when two keys are pressed together	sticky keys two keys,cancel sticky keys	Accessibility / Keyboard and mouse keys
+accessibility.stickyShortcutSound	Sound when the Sticky keys shortcut is used	sticky keys siren,shift five times sound	Accessibility / Keyboard and mouse keys
+accessibility.toggleShortcutSound	Sound when the Toggle keys shortcut is used	toggle keys siren,num lock shortcut sound	Accessibility / Keyboard and mouse keys
+accessibility.filterClick	Filter keys click sound	key press click,filter keys audible click	Accessibility / Keyboard and mouse keys
+accessibility.filterShortcutSound	Sound when the Filter keys shortcut is used	filter keys siren,right shift shortcut sound	Accessibility / Keyboard and mouse keys
+accessibility.mouseKeysShortcutSound	Sound when the Mouse keys shortcut is used	mouse keys siren,alt shift num lock sound	Accessibility / Keyboard and mouse keys
+accessibility.mouseKeysModifiers	Hold Ctrl to speed up and Shift to slow down Mouse keys	mouse keys modifiers,precise keypad pointer	Accessibility / Keyboard and mouse keys
+accessibility.mouseKeysNumLock	Use Mouse keys when Num Lock is on	replace numbers,keypad pointer num lock	Accessibility / Keyboard and mouse keys
+accessibility.mouseKeysSpeed	Mouse keys top speed	keypad pointer speed,mouse keys maximum speed	Accessibility / Keyboard and mouse keys
+accessibility.mouseKeysRamp	Mouse keys time to top speed (ms)	mouse keys acceleration time,keypad pointer ramp	Accessibility / Keyboard and mouse keys
+accessibility.touchFeedback	Touch feedback (0 off, 1 on, 2 larger)	touch indicator,contact visualization,presentation touch circle	Accessibility / Touch
+power.screenOffPlugged	Turn off screen when plugged in (seconds, 0 never)	display timeout ac,monitor sleep	System / Power
+power.screenOffBattery	Turn off screen on battery (seconds, 0 never)	display timeout battery,laptop screen timeout	System / Power
+power.sleepPlugged	Sleep when plugged in (seconds, 0 never)	standby timeout ac,pc sleep time	System / Power
+power.sleepBattery	Sleep on battery (seconds, 0 never)	standby timeout battery,laptop sleep time	System / Power
+info.build	Windows build	version,os build	System / Specifications
+info.memory	Physical memory	ram,total ram	System / Specifications
+info.storage	Free space on system drive	disk,storage space	System / Storage
+info.power	Power source	ac power,plugged in	System / Power
+info.battery	Battery level	charge remaining	System / Power
+info.network	Connection type	internet connection	Network & internet / Status
+info.display	Active displays	resolution,refresh rate,hertz	Display / Monitors
+manual.mouse	Advanced mouse settings	mouse properties,double click	Control Panel / Hardware and Sound / Mouse
+manual.keyboard	Keyboard repeat settings	keyboard properties	Control Panel / View by icons / Keyboard
+manual.audio	Classic sound panel	playback devices,recording devices	Control Panel / Hardware and Sound / Sound
+manual.power	Power plans	power options,power plan	Control Panel / Hardware and Sound / Power Options
+about	About this PC	device specifications	System / About this PC
+powersleep	Power & battery	sleep,power mode	System / Power & battery
+energyrecommendations	Energy recommendations	efficiency	System / Power & battery / Energy recommendations
+batterysaver	Energy saver	battery saver	System / Power & battery / Energy saver
+batterysaver-usagedetails	Battery usage	battery history	System / Power & battery / Battery usage
+storagesense	Storage	disk space	System / Storage
+storagepolicies	Storage Sense	automatic cleanup	System / Storage / Storage Sense
+storagerecommendations	Cleanup recommendations	temporary files	System / Storage / Cleanup recommendations
+disksandvolumes	Disks & volumes	partitions,drives	System / Storage / Advanced storage settings / Disks & volumes
+savelocations	Where new content is saved	save locations	System / Storage / Advanced storage settings / Where new content is saved
+notifications	Notifications	alerts,do not disturb	System / Notifications
+multitasking	Multitasking	snap,window layouts	System / Multitasking
+clipboard	Clipboard	clipboard history,paste	System / Clipboard
+project	Projecting to this PC	wireless display,cast	System / Projecting to this PC
+remotedesktop	Remote Desktop	rdp	System / Remote Desktop
+activation	Windows activation	product key,license	System / Windows activation
+troubleshoot	Troubleshooting	troubleshooters	System / Troubleshooting
+recovery	Recovery options	reset this pc	System / Recovery options
+win.display	Display settings	scaling,screen resolution	System / Display
+display-advanced	Advanced display	refresh rate,hz	System / Display / Advanced display
+display-advancedgraphics	Graphics preferences	gpu	System / Display / Graphics preferences
+nightlight	Night light	blue light	System / Display / Night light
+sound	Sound settings	speakers,recording	System / Sound
+sound-devices	All sound devices	sound devices	System / Sound / All sound devices
+apps-volume	Volume mixer	app volume	System / Sound / Volume mixer
+sound-defaultinputproperties	Microphone input	microphone,mic,input sound	System / Sound / Input / Default input device
+sound-defaultoutputproperties	Default audio output	speaker,headset	System / Sound / Output / Default output device
+mousetouchpad	More mouse settings	primary mouse button	Bluetooth & devices / Mouse
+devices-touchpad	Touchpad	trackpad,gestures	Bluetooth & devices / Touchpad
+bluetooth	Bluetooth	wireless devices	Bluetooth & devices / Bluetooth
+connecteddevices	Connected devices	paired devices	Bluetooth & devices / Connected devices
+printers	Printers & scanners	printer,printing	Bluetooth & devices / Printers & scanners
+camera	Cameras	webcam	Bluetooth & devices / Cameras
+pen	Pen & Windows Ink	stylus	Bluetooth & devices / Pen & Windows Ink
+usb	USB devices	universal serial bus	Bluetooth & devices / USB devices
+autoplay	AutoPlay	removable media	Bluetooth & devices / AutoPlay
+devices-touch	Touch	touchscreen	Bluetooth & devices / Touch
+network-status	Network status	internet status	Network & internet
+network-wifi	Wi-Fi	wifi,wireless internet	Network & internet / Wi-Fi
+network-wifisettings	Known networks	saved wifi,forget network	Network & internet / Wi-Fi / Known networks
+network-ethernet	Ethernet	lan,wired connection	Network & internet / Ethernet
+network-vpn	VPN	virtual private network	Network & internet / VPN
+network-proxy	Proxy	proxy server	Network & internet / Proxy
+network-airplanemode	Airplane mode	flight mode	Network & internet / Airplane mode
+network-mobilehotspot	Mobile hotspot	tethering,share internet	Network & internet / Mobile hotspot
+network-advancedsettings	Advanced network settings	network adapters,network reset	Network & internet / Advanced network settings
+network-cellular	Cellular & SIM	mobile data	Network & internet / Cellular & SIM
+win.personalization	Personalization settings	personalize windows	Personalization
+personalization-background	Desktop background	wallpaper,background	Personalization / Desktop background
+personalization-colors	Colors	dark mode,accent color	Personalization / Colors
+lockscreen	Lock screen	screen saver	Personalization / Lock screen
+personalization-start	Start menu	start layout	Personalization / Start menu
+taskbar	Taskbar	system tray	Personalization / Taskbar
+themes	Themes	theme packs	Personalization / Themes
+fonts	Fonts	typefaces	Personalization / Fonts
+appsfeatures	Installed apps	uninstall,apps and features	Apps / Installed apps
+defaultapps	Default apps	default browser,browser,file associations	Apps / Default apps / Browser
+startupapps	Startup apps	launch at login	Apps / Startup apps
+optionalfeatures	Optional features	windows features	System / Optional features
+appsforwebsites	Apps for websites	web links	Apps / Apps for websites
+videoplayback	Video playback	video streaming	Apps / Video playback
+yourinfo	Your info	user picture,profile picture	Accounts / Your info
+signinoptions	Sign-in options	windows hello,pin,password	Accounts / Sign-in options
+emailandaccounts	Email & accounts	mail account	Accounts / Email & accounts
+otherusers	Other users	local accounts	Accounts / Other users
+workplace	Access work or school	organization,domain	Accounts / Access work or school
+sync	Windows backup	sync settings	Accounts / Windows backup
+dateandtime	Date & time	clock,time zone	Time & language / Date & time
+regionlanguage	Language & region	display language,keyboard layout	Time & language / Language & region
+regionformatting	Regional format	locale,country	Time & language / Language & region / Regional format
+typing	Typing	autocorrect	Time & language / Typing
+keyboard-advanced	Advanced keyboard settings	input methods	Time & language / Typing / Advanced keyboard settings
+speech	Speech settings	voices,text to speech	Time & language / Speech settings
+gaming-gamebar	Game Bar	xbox overlay	Gaming / Game Bar
+gaming-gamedvr	Captures	game recording,dvr	Gaming / Captures
+gaming-gamemode	Game Mode	gaming mode	Gaming / Game Mode
+easeofaccess-display	Text size	larger text	Accessibility / Text size
+easeofaccess-visualeffects	Visual effects	animations,transparency	Accessibility / Visual effects
+easeofaccess-mousepointer	Mouse pointer & touch	pointer color,cursor size	Accessibility / Mouse pointer & touch
+easeofaccess-magnifier	Magnifier	zoom	Accessibility / Magnifier
+easeofaccess-colorfilter	Color filters	color blindness	Accessibility / Color filters
+easeofaccess-highcontrast	Contrast themes	high contrast	Accessibility / Contrast themes
+easeofaccess-narrator	Narrator	screen reader	Accessibility / Narrator
+easeofaccess-audio	Audio accessibility	mono audio	Accessibility / Audio accessibility
+easeofaccess-closedcaptioning	Captions	live captions	Accessibility / Captions
+easeofaccess-keyboard	Keyboard accessibility	sticky keys,filter keys	Accessibility / Keyboard accessibility
+easeofaccess-mouse	Mouse keys	numeric keypad	Accessibility / Mouse keys
+win.privacy	General privacy	privacy settings	Privacy & security / General
+windowsdefender	Windows Security	defender,antivirus,firewall	Privacy & security / Windows Security
+deviceencryption	Device encryption	bitlocker	Privacy & security / Device encryption
+findmydevice	Find my device	device location	Privacy & security / Find my device
+privacy-location	Location access	gps	Privacy & security / Location access
+privacy-webcam	Camera access	camera privacy	Privacy & security / Camera access
+privacy-microphone	Microphone access	microphone,mic,microphone permission	Privacy & security / Microphone
+privacy-notifications	Notification access	notification permissions	Privacy & security / Notification access
+privacy-accountinfo	Account info access	user details	Privacy & security / Account info access
+privacy-contacts	Contacts access	address book	Privacy & security / Contacts access
+privacy-calendar	Calendar access	appointments	Privacy & security / Calendar access
+privacy-documents	Documents access	documents folder	Privacy & security / Documents access
+privacy-downloadsfolder	Downloads access	downloads folder	Privacy & security / Downloads access
+privacy-pictures	Pictures access	photos	Privacy & security / Pictures access
+privacy-videos	Videos access	videos folder	Privacy & security / Videos access
+privacy-feedback	Diagnostics & feedback	telemetry	Privacy & security / Diagnostics & feedback
+search-permissions	Search permissions	safe search	Privacy & security / Search permissions
+windowsupdate	Check Windows Update settings	updates,patches	Windows Update
+windowsupdate-history	Update history	installed updates	Windows Update / Update history
+windowsupdate-activehours	Active hours	active time	Windows Update / Advanced options / Active hours
+windowsupdate-options	Advanced update options	update options	Windows Update / Advanced update options
+windowsupdate-optionalupdates	Optional updates	driver updates	Windows Update / Advanced options / Optional updates
+delivery-optimization	Delivery Optimization	download sharing	Windows Update / Advanced options / Delivery Optimization
+workplace-provisioning	Organization provisioning packages	workplace setup	Accounts / Organization provisioning packages
+assignedaccess	Kiosk settings	assigned access	Accounts / Kiosk settings
+signinoptions-dynamiclock	Dynamic lock	lock when away	Accounts / Sign-in options / Dynamic lock
+family-group	Family group	family safety	Accounts / Family group
+maps	Offline maps	maps storage	Apps / Offline maps
+pen-button	Pen shortcut button	pen actions	Bluetooth & devices / Pen shortcut button
+devicestyping-hwkbtextsuggestions	Hardware keyboard suggestions	text suggestions	Time & language / Typing / Hardware keyboard suggestions
+wheel	Surface Dial	dial settings	Bluetooth & devices / Surface Dial
+mobile-devices	Mobile devices	phone link	Bluetooth & devices / Mobile devices
+easeofaccess-eyecontrol	Eye control	eye tracking	Accessibility / Eye control
+easeofaccess-hearingaids	Hearing devices	hearing aids	Accessibility / Hearing devices
+easeofaccess-speechrecognition	Voice access	speech recognition	Accessibility / Voice access
+easeofaccess-cursor	Text cursor	caret	Accessibility / Text cursor
+extras	App extensions	extras	Apps / App extensions
+gaming-fullscreen	Xbox mode	gaming fullscreen	Gaming / Xbox mode
+quietmomentsgame	Silence notifications during games	gaming focus	System / Notifications / Do not disturb / Silence notifications during games
+network-dialup	Dial-up connections	dial up	Network & internet / Dial-up connections
+network-directaccess	DirectAccess	remote network access	Network & internet / DirectAccess
+wifi-provisioning	Wi-Fi provisioning	wireless profiles	Network & internet / Wi-Fi provisioning
+personalization-start-places	Start menu folders	start shortcuts	Personalization / Start / Start menu folders
+personalization-textinput-copilot-hardwarekey	Copilot key preferences	remap copilot	Personalization / Text input / Copilot key preferences
+personalization-lighting	Dynamic lighting	rgb devices	Personalization / Dynamic lighting
+personalization-textinput	Text input themes	keyboard theme	Personalization / Text input themes
+personalization-touchkeyboard	Touch keyboard	virtual keyboard	Personalization / Text input / Touch keyboard
+deviceusage	Device usage	usage preferences	Personalization / Device usage
+privacy-activityhistory	Activity history	timeline	Privacy & security / Activity history
+privacy-appdiagnostics	App diagnostics access	app diagnostics	Privacy & security / App diagnostics access
+privacy-automaticfiledownloads	Automatic file downloads	cloud file downloads	Privacy & security / Automatic file downloads
+privacy-callhistory	Call history access	call logs	Privacy & security / Call history access
+privacy-email	Email access	email permissions	Privacy & security / Email access
+privacy-eyetracker	Eye tracker access	eye tracker permissions	Privacy & security / Eye tracker access
+privacy-broadfilesystemaccess	File system access	file permissions	Privacy & security / File system access
+privacy-graphicscaptureprogrammatic	Screen capture access	screenshots	Privacy & security / Screen capture access
+privacy-graphicscapturewithoutborder	Screenshot borders	borderless capture	Privacy & security / Screenshot borders
+privacy-speechtyping	Inking and typing privacy	personal dictionary	Privacy & security / Inking and typing privacy
+privacy-messaging	Messaging access	sms permissions	Privacy & security / Messaging access
+privacy-motion	Motion sensor access	motion permissions	Privacy & security / Motion sensor access
+privacy-musiclibrary	Music library access	music permissions	Privacy & security / Music library access
+privacy-customdevices	Other device access	custom devices	Privacy & security / Other device access
+privacy-phonecalls	Phone call access	phone permissions	Privacy & security / Phone call access
+privacy-radios	Wireless radio access	radios	Privacy & security / Wireless radio access
+privacy-speech	Online speech recognition	cloud speech	Privacy & security / Online speech recognition
+privacy-tasks	Task access	task permissions	Privacy & security / Task access
+privacy-voiceactivation	Voice activation	voice assistant	Privacy & security / Voice activation
+search	Windows Search	search indexing	Privacy & security / Windows Search
+search-moredetails	Search details	search information	Privacy & security / Search details
+batterysaver-settings	Battery saver preferences	battery threshold	System / Power & battery / Battery saver preferences
+screenrotation	Screen rotation	orientation	System / Display / Screen rotation
+quietmomentspresentation	Silence notifications during projection	presentation focus	System / Notifications / Do not disturb / Silence notifications during projection
+quietmomentsscheduled	Schedule quiet hours	quiet schedule	System / Notifications / Do not disturb / Schedule quiet hours
+quiethours	Do not disturb rules	focus assist	System / Notifications / Do not disturb / Do not disturb rules
+display-advancedgraphics-default	Default graphics settings	gpu defaults	System / Display / Graphics / Default graphics settings
+crossdevice	Share across devices	shared experiences	Apps / Share across devices
+presence	Presence sensing	presence detection	Privacy & security / Presence sensing
+delivery-optimization-activity	Delivery activity monitor	update bandwidth	Windows Update / Advanced options / Delivery Optimization / Delivery activity monitor
+delivery-optimization-advanced	Advanced delivery options	download limits	Windows Update / Advanced options / Delivery Optimization / Advanced delivery options
+developers	Developer settings	developer mode	System / Developer settings
+windowsinsider	Windows Insider Program	preview builds	Windows Update / Windows Insider Program
+regionlanguage-jpnime	Japanese IME	Japanese keyboard	Time & language / Language & region / Japanese IME
+regionlanguage-bpmfime	Bopomofo IME	Bopomofo keyboard	Time & language / Language & region / Bopomofo IME
+regionlanguage-cangjieime	Cangjie IME	Cangjie keyboard	Time & language / Language & region / Cangjie IME
+regionlanguage-chsime-wubi-udp	Wubi user phrases IME	Wubi user phrases keyboard	Time & language / Language & region / Wubi user phrases IME
+regionlanguage-quickime	Quick IME	Quick keyboard	Time & language / Language & region / Quick IME
+regionlanguage-korime	Korean IME	Korean keyboard	Time & language / Language & region / Korean IME
+regionlanguage-chsime-pinyin	Pinyin IME	Pinyin keyboard	Time & language / Language & region / Pinyin IME
+regionlanguage-chsime-pinyin-domainlexicon	Pinyin lexicon IME	Pinyin lexicon keyboard	Time & language / Language & region / Pinyin lexicon IME
+regionlanguage-chsime-pinyin-keyconfig	Pinyin keys IME	Pinyin keys keyboard	Time & language / Language & region / Pinyin keys IME
+regionlanguage-chsime-pinyin-udp	Pinyin user phrases IME	Pinyin user phrases keyboard	Time & language / Language & region / Pinyin user phrases IME
+regionlanguage-chsime-wubi	Wubi IME	Wubi keyboard	Time & language / Language & region / Wubi IME
+theme.appsDark	Dark mode for apps	theme,AppsUseLightTheme	Personalization / Theme
+theme.systemDark	Dark mode for Windows	theme,SystemUsesLightTheme	Personalization / Theme
+theme.transparent	Windows transparency effects	theme,EnableTransparency	Personalization / Theme
+theme.titleAccent	Accent color on title bars and borders	theme,ColorPrevalence	Personalization / Theme
+start.layout	Start menu layout	start,Start_Layout	Personalization / Start
+start.recommendations	Start tips and recommendations	start,Start_IrisRecommendations	Personalization / Start
+start.allPins	Show all pins in Start	start,ShowAllPinsList	Personalization / Start
+gaming.mode	Game Mode	gaming,AutoGameModeEnabled	Gaming / Gaming
+gaming.controller	Open Game Bar with a controller	gaming,UseNexusForGameBarEnabled	Gaming / Gaming
+typing.capitalize	Capitalize the first letter	typing,EnableAutoShiftEngage	Language / Typing
+typing.period	Insert period with double space	typing,EnableDoubleTapSpace	Language / Typing
+typing.autocorrect	Correct misspelled words	typing,EnableAutocorrection	Language / Typing
+typing.dictationKey	Show voice typing key	typing,IsVoiceTypingKeyEnabled	Language / Typing
+typing.multilingual	Multilingual text suggestions	typing,MultilingualEnabled	Language / Typing
+typing.keyBackground	Touch keyboard key backgrounds	typing,IsKeyBackgroundEnabled	Language / Typing
+typing.keySize	Touch keyboard label size	typing,KeyLabelSize	Language / Typing
+autoplay.media	AutoPlay for media and devices	autoplay,DisableAutoplay	Devices / Autoplay
+power.lockDisplayPlugged	Locked screen timeout when plugged in (seconds)	lock screen display timeout,videoconlock,ac locked screen timeout	System / Power
+power.lockDisplayBattery	Locked screen timeout on battery (seconds)	lock screen display timeout,videoconlock,dc locked screen timeout	System / Power
+power.dimAfterPlugged	Dim display when plugged in (seconds, 0 never)	display dim idle timeout,videodim,ac dim display	System / Power
+power.dimAfterBattery	Dim display on battery (seconds, 0 never)	display dim idle timeout,videodim,dc dim display	System / Power
+power.dimBrightnessPlugged	Dimmed display brightness when plugged in (%)	display dim level,monitor dim percentage,ac dimmed display brightness	System / Power
+power.dimBrightnessBattery	Dimmed display brightness on battery (%)	display dim level,monitor dim percentage,dc dimmed display brightness	System / Power
+power.adaptiveDisplayPlugged	Extend display timeout after activity when plugged in	adaptive display timeout,videoadapt,ac extend display timeout after activity	System / Power
+power.adaptiveDisplayBattery	Extend display timeout after activity on battery	adaptive display timeout,videoadapt,dc extend display timeout after activity	System / Power
+power.adaptiveBrightnessPlugged	Adjust brightness using ambient light when plugged in	adaptive brightness sensor,adaptbright,ac adjust brightness using ambient light	System / Power
+power.adaptiveBrightnessBattery	Adjust brightness using ambient light on battery	adaptive brightness sensor,adaptbright,dc adjust brightness using ambient light	System / Power
+power.diskIdlePlugged	Disk idle timeout when plugged in (seconds, 0 never)	disk sleep timer,diskidle,ac disk idle timeout	System / Power
+power.diskIdleBattery	Disk idle timeout on battery (seconds, 0 never)	disk sleep timer,diskidle,dc disk idle timeout	System / Power
+power.hibernateAfterPlugged	Hibernate after sleep when plugged in (seconds, 0 adaptive)	hibernate idle,hibernateidle,ac hibernate after sleep	System / Power
+power.hibernateAfterBattery	Hibernate after sleep on battery (seconds, 0 adaptive)	hibernate idle,hibernateidle,dc hibernate after sleep	System / Power
+power.wakeTimersPlugged	Wake timers when plugged in	wake scheduled tasks,rtcwake,ac wake timers	System / Power
+power.wakeTimersBattery	Wake timers on battery	wake scheduled tasks,rtcwake,dc wake timers	System / Power
+power.pcieSavingsPlugged	PCI Express link power saving when plugged in	pcie link state power management,aspm,ac pci express link power saving	System / Power
+power.pcieSavingsBattery	PCI Express link power saving on battery	pcie link state power management,aspm,dc pci express link power saving	System / Power
+power.cpuMinPlugged	Minimum processor state when plugged in (%)	minimum cpu performance,procthrottlemin,ac minimum processor state	System / Power
+power.cpuMinBattery	Minimum processor state on battery (%)	minimum cpu performance,procthrottlemin,dc minimum processor state	System / Power
+power.cpuMaxPlugged	Maximum processor state when plugged in (%)	maximum cpu performance,procthrottlemax,ac maximum processor state	System / Power
+power.cpuMaxBattery	Maximum processor state on battery (%)	maximum cpu performance,procthrottlemax,dc maximum processor state	System / Power
+power.cpuEnergyPlugged	CPU energy preference when plugged in (0 performance, 100 efficiency)	processor energy performance preference,perfepp,ac cpu energy preference	System / Power
+power.cpuEnergyBattery	CPU energy preference on battery (0 performance, 100 efficiency)	processor energy performance preference,perfepp,dc cpu energy preference	System / Power
+power.cpuBoostPlugged	Processor boost mode when plugged in	cpu turbo boost,perfboostmode,ac processor boost mode	System / Power
+power.cpuBoostBattery	Processor boost mode on battery	cpu turbo boost,perfboostmode,dc processor boost mode	System / Power
+power.lidClosePlugged	Lid close action when plugged in	closing laptop lid,lidaction,ac lid close action	System / Power
+power.lidCloseBattery	Lid close action on battery	closing laptop lid,lidaction,dc lid close action	System / Power
+power.powerButtonPlugged	Power button action when plugged in	physical power button,pbuttonaction,ac power button action	System / Power
+power.powerButtonBattery	Power button action on battery	physical power button,pbuttonaction,dc power button action	System / Power
+power.sleepButtonPlugged	Sleep button action when plugged in	physical sleep button,sbuttonaction,ac sleep button action	System / Power
+power.sleepButtonBattery	Sleep button action on battery	physical sleep button,sbuttonaction,dc sleep button action	System / Power
+power.saverBrightnessPlugged	Energy saver brightness scale when plugged in (%)	energy saver brightness,esbrightness,ac energy saver brightness scale	System / Power
+power.saverBrightnessBattery	Energy saver brightness scale on battery (%)	energy saver brightness,esbrightness,dc energy saver brightness scale	System / Power
+power.saverThresholdBattery	Energy saver threshold on battery (%)	battery saver threshold,esbattthreshold,dc energy saver threshold	System / Power
+explorer.showExtensions	Show file name extensions	file types,known file types,hide extensions	Apps / File Explorer
+explorer.showHidden	Show hidden files and folders	hidden items,hidden drives,hidden files	Apps / File Explorer
+explorer.checkboxes	Use checkboxes to select items	item check boxes,select files,checkbox	Apps / File Explorer
+explorer.thumbnails	Show thumbnail previews	always show icons,thumbnail view,image preview	Apps / File Explorer
+explorer.typeOverlay	Show file icons on thumbnails	file type overlay,app icon,thumbnail icon	Apps / File Explorer
+explorer.infoTips	Show file and folder descriptions on hover	pop-up descriptions,folder tips,file tooltips	Apps / File Explorer
+explorer.statusBar	Show the File Explorer status bar	item count,folder status bar	Apps / File Explorer
+explorer.colorNames	Color compressed and encrypted file names	NTFS colors,compressed files,encrypted files	Apps / File Explorer
+explorer.separateProcess	Launch folder windows in a separate process	folder process,Explorer process	Apps / File Explorer
+explorer.confirmRecycle	Confirm before moving items to the Recycle Bin	delete confirmation,confirm deletion,trash	Apps / File Explorer
+desktop.showIcons	Show desktop icons	hide desktop icons,desktop shortcuts	Personalization / Desktop
+taskbar.autoHide	Automatically hide the taskbar	auto hide taskbar,taskbar behavior	Personalization / Taskbar
+touchpad.keepActive	Leave touchpad on when a mouse is connected	precision touchpad,trackpad,keepActive	Devices / Touchpad
+touchpad.feedback	Haptic feedback	precision touchpad,trackpad,feedback	Devices / Touchpad
+touchpad.tap	Tap to click	precision touchpad,trackpad,tap	Devices / Touchpad
+touchpad.tapDrag	Double tap and drag	precision touchpad,trackpad,tapDrag	Devices / Touchpad
+touchpad.twoTap	Two-finger tap to right-click	precision touchpad,trackpad,twoTap	Devices / Touchpad
+touchpad.rightZone	Lower corner for right-click	precision touchpad,trackpad,rightZone	Devices / Touchpad
+touchpad.acceleration	Follow mouse acceleration	precision touchpad,trackpad,acceleration	Devices / Touchpad
+touchpad.scroll	Two-finger scroll	precision touchpad,trackpad,scroll	Devices / Touchpad
+touchpad.zoom	Pinch to zoom	precision touchpad,trackpad,zoom	Devices / Touchpad
+touchpad.reverse	Reverse scrolling direction	precision touchpad,trackpad,reverse	Devices / Touchpad
+touchpad.sensitivity	Touchpad sensitivity	precision touchpad,trackpad,sensitivity	Devices / Touchpad
+touchpad.speed	Touchpad cursor speed	precision touchpad,trackpad,speed	Devices / Touchpad
+microphone.mute	Mute default microphone	capture,input audio,mic mute	Audio / Input
+proxy.autoDetect	Automatically detect LAN proxy settings	WPAD,auto detect,WinINet	Network & internet / Proxy
+region.firstDay	First day of the week	calendar start day,week starts	Time & language / Language & region / Regional format
+region.firstWeek	First week of the year	week numbering,calendar rules	Time & language / Language & region / Regional format
+region.measurement	Measurement system	metric,us customary units	Time & language / Language & region / Regional format
+region.paper	Regional paper size	A4,US Letter,default paper	Time & language / Language & region / Regional format
+region.numberDigits	Decimal places for numbers	fractional digits,number precision	Time & language / Language & region / Regional format
+region.currencyDigits	Decimal places for currency	money precision,currency fractions	Time & language / Language & region / Regional format
+region.leadingZero	Show a leading zero for decimals	leading decimal zeros,number formatting	Time & language / Language & region / Regional format
+region.negativeFormat	Negative number format	minus sign position,parentheses	Time & language / Language & region / Regional format
+region.digitShape	Digit substitution in supported apps	native numerals,digit shaping	Time & language / Language & region / Regional format
+power.brightnessPlugged	Plan brightness when plugged in (%)	panel,screen brightness,AC	Display / Brightness policy
+power.brightnessBattery	Plan brightness on battery (%)	panel,screen brightness,DC	Display / Brightness policy
+radio.wifi	Wi-Fi radio	WLAN,turn on Wi-Fi,turn off Wi-Fi,wireless adapter	Network & internet / Wi-Fi
+radio.bluetooth	Bluetooth radio	turn on Bluetooth,turn off Bluetooth,wireless devices	Devices / Bluetooth
