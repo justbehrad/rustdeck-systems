@@ -2,6 +2,12 @@
 
 RustDeck runs in its own window. RustyFiles manages the versioned program directory and launches the same Windows application as the portable package. The matching RustDeck theme changes the host palette separately. It requests the host's glass backdrop when applied.
 
+## Check the installed version
+
+Open **Preferences → About** in RustDeck 0.2.0 to check the application version, credits and license information. The new controls and tools ship inside the desktop add-on. The separate [portable package](https://github.com/justbehrad/rustdeck-systems/releases) includes the `rustdeck.com` console for commands such as `resources --json`.
+
+For a read-only check after opening the add-on, choose **Home → All controls** to browse the 52 direct settings. Open **Home → Performance** to see local CPU and memory readings, then leave the page to stop sampling. In **Network & internet → Subnet**, calculate `192.0.2.42/27` or `2001:db8::1/64` offline. If you have two saved profiles, **Profiles → Compare** shows differences without applying either profile.
+
 ## Try the local packages
 
 Use PowerShell 7 from the repository root on Windows 11 x64. Build once using the toolchain in the README. If the GNU toolchain has a custom name, pass it with `-Toolchain`.
@@ -35,6 +41,6 @@ Local adapter readings and bandwidth counters do not require a remote test. Onli
 
 ## Distribution status
 
-The project provides an experimental local catalog. The local manifest uses absolute paths for testing. A public listing uses the tagged CI release asset and its digest, and requires separate review by RustyFiles maintainers. Original project code is MIT licensed. The Windows ZIP includes third-party notices, the MIT license for rf-glass and the Vazirmatn font license.
+The project provides an experimental local catalog. The local manifest uses absolute paths for testing. See [RustyFiles pull request #7724](https://github.com/gelenmedya/rustyfiles/pull/7724) for the public listing review. Check the version and SHA-256 digest in the proposed manifest against the corresponding tagged release. Each archive has its own digest. Original project code is MIT licensed. The Windows ZIP includes third-party notices, the MIT license for rf-glass and the Vazirmatn font license.
 
 The packaging and isolation conventions follow the [RustyFiles add-on guide](https://github.com/gelenmedya/rustyfiles/blob/c1ab2b20ab9bc84a605d16b66c42650d6d60124e/docs/addons.md), [appearance contract](https://github.com/gelenmedya/rustyfiles/blob/c1ab2b20ab9bc84a605d16b66c42650d6d60124e/docs/addons/look.md), [test-copy guide](https://github.com/gelenmedya/rustyfiles/blob/c1ab2b20ab9bc84a605d16b66c42650d6d60124e/docs/contributing/testing.md) and [theme guide](https://github.com/gelenmedya/rustyfiles/blob/c1ab2b20ab9bc84a605d16b66c42650d6d60124e/docs/themes.md).

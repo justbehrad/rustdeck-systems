@@ -263,7 +263,7 @@ mod tests {
                 count("manual"),
                 count("info")
             ),
-            (19, 39, 4, 7)
+            (19, 52, 4, 7)
         );
         assert_eq!(links.len(), 179);
         for id in [

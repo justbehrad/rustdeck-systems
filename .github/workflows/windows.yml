@@ -53,6 +53,8 @@ jobs:
           Expand-Archive -LiteralPath $zip.FullName -DestinationPath $testDir
           $hits = & (Join-Path $testDir 'rustdeck.com') search 'mouse speed' --json | ConvertFrom-Json
           if ($LASTEXITCODE -ne 0 -or $hits[0].id -ne 'mouse.speed') { throw 'Catalog smoke test failed.' }
+          $snapshot = & (Join-Path $testDir 'rustdeck.com') resources --json | ConvertFrom-Json
+          if ($LASTEXITCODE -ne 0 -or $snapshot.memoryTotalBytes -le 0) { throw 'Resource smoke test failed.' }
       - uses: actions/upload-artifact@v4
         with:
           name: rustdeck-windows-x64
@@ -68,6 +70,9 @@ jobs:
     permissions:
       contents: write
     steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
       - uses: actions/download-artifact@v4
         with:
           name: rustdeck-windows-x64
@@ -82,4 +87,7 @@ jobs:
           $version = $Matches[1]
           if (-not (Test-Path -LiteralPath "dist/rustdeck-$version-x64.zip")) { throw 'Tag and Cargo versions differ.' }
           $assets = (Get-ChildItem -LiteralPath dist -File).FullName
-          gh release create $tag --repo $env:GITHUB_REPOSITORY --verify-tag --title "RustDeck Systems $tag" --generate-notes @assets
+          $notes = "docs/releases/$tag.md"
+          $options = @('--generate-notes')
+          if (Test-Path -LiteralPath $notes) { $options = @('--notes-file', $notes) }
+          gh release create $tag --repo $env:GITHUB_REPOSITORY --verify-tag --title "RustDeck Systems $tag" @options @assets

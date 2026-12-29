@@ -574,7 +574,23 @@ impl App {
  row("reset",self.t("Reset preferences","بازنشانی ترجیحات"),self.t("Profiles and Windows settings stay unchanged.","پروفایل‌ها و تنظیمات ویندوز تغییر نمی‌کنند."),vec![btn("reset",self.t("Reset","بازنشانی"))]),
  row("clear",self.t("Delete local data","پاک‌کردن داده‌های محلی"),self.t("Removes profiles, rules, pins, preferences and history.","پروفایل‌ها، قوانین، سنجاق‌ها، ترجیحات و تاریخچه حذف می‌شوند."),vec![json!({"a":"clearData","label":self.t("Delete","حذف"),"confirm":self.t("Permanently delete all RustDeck local data? Windows settings will remain unchanged.","همه داده‌های محلی برنامه حذف شوند؟ تنظیمات ویندوز تغییر نمی‌کنند.")})])]),
  group(self.t("Keyboard shortcuts","میانبرها"),vec![row("keys",self.t("Navigation & review","پیمایش و مرور"),self.t("Ctrl+K  Search   ·   Ctrl+Shift+P  Commands   ·   Ctrl+B  Sidebar\nAlt+← / →  Back / forward   ·   F6  Next region   ·   F5  Refresh\nCtrl+Enter  Review   ·   Ctrl+Z  Preview undo   ·   Shift+F10  Menu","Ctrl+K جستجو   ·   Ctrl+Shift+P فرمان‌ها   ·   Ctrl+B ستون کناری\nAlt+← / → عقب و جلو   ·   F6 بخش بعدی   ·   F5 تازه‌خوانی\nCtrl+Enter مرور   ·   Ctrl+Z بازگشت   ·   Shift+F10 منو"),vec![])]),
- group(self.t("About","درباره"),vec![row("about","RustDeck Systems   0.1.0",self.t("Windows settings for every task","تنظیمات ویندوز برای هر کار"),vec![btn("licenses",self.t("Licenses","مجوزها"))])])]
+ group(self.t("About","درباره"),vec![row("about",concat!("RustDeck Systems   ", env!("CARGO_PKG_VERSION")),"Behrad Ghasemi  ·  ParsaESC",vec![btn("nav:about",self.t("About","درباره")),btn("licenses",self.t("Licenses","مجوزها"))])])]
+    }
+    fn about_page(&self) -> Vec<Value> {
+        let version = concat!("RustDeck Systems ", env!("CARGO_PKG_VERSION"));
+        let repo = "https://github.com/justbehrad/rustdeck-systems";
+        let copy = |text: &str| json!({"label":self.t("Copy","کپی"),"copy":text,"icon":"\u{e8c8}"});
+        vec![
+            group(self.t("Application","برنامه"),vec![
+                row("version",version,self.t("Windows 11 x64  ·  MIT license","ویندوز ۱۱، ۶۴ بیتی  ·  مجوز MIT"),vec![copy(version),btn("licenses",self.t("Licenses","مجوزها"))]),
+                row("credits",self.t("Credits","سازندگان"),"Behrad Ghasemi\nParsaESC",vec![]),
+            ]),
+            group(self.t("Open source","متن‌باز"),vec![
+                row("source",self.t("Project on GitHub","پروژه در گیت‌هاب"),repo,vec![copy(repo)]),
+                row("contribute",self.t("Contributing","مشارکت در توسعه"),self.t("Start with CONTRIBUTING.md. Coding agents can use AGENTS.md to find the code and tests.","برای شروع CONTRIBUTING.md را بخوانید. راهنمای یافتن کد و آزمون‌ها برای عامل‌ها در AGENTS.md است."),vec![copy(&format!("{repo}/blob/main/AGENTS.md"))]),
+            ]),
+            group(self.t("Local data","داده‌های محلی"),vec![row("data-location",self.t("Profiles, history and preferences","پروفایل‌ها، تاریخچه و ترجیحات"),r"%LOCALAPPDATA%\ControlSurface\v1",vec![btn("nav:preferences",self.name("preferences"))])])
+        ]
     }
 }
 
@@ -583,6 +599,24 @@ impl App {
         let mut items = Vec::new();
         self.net_search(q, &mut items);
         let query = catalog::normalize(q.trim_start_matches('>'));
+        for (page, label, terms, symbol) in [
+            (
+                "resources",
+                self.t("Performance", "کارایی"),
+                "performance resources memory cpu ram uptime monitor پردازنده حافظه منابع کارایی پایش",
+                "\u{e9d9}",
+            ),
+            (
+                "about",
+                self.t("About RustDeck", "دربارهٔ برنامه"),
+                "about version credits behrad ghasemi parsaesc contributors github درباره نسخه سازندگان به‌راد بهراد پارسا",
+                "\u{e946}",
+            ),
+        ] {
+            if query.is_empty() || catalog::normalize(terms).contains(&query) {
+                items.push(json!({"label":label,"a":format!("nav:{page}"),"icon":symbol,"group":self.t("Commands","فرمان‌ها")}));
+            }
+        }
         if query.is_empty() || catalog::normalize("all controls direct settings edit here همهٔ کنترل‌ها تنظیمات مستقیم ویرایش در برنامه").contains(&query) {
             items.push(json!({"label":self.t("All controls","همهٔ کنترل‌ها"),"a":"nav:controls","icon":"\u{e9e9}","group":self.t("Commands","فرمان‌ها")}));
         }
@@ -710,6 +744,19 @@ impl App {
         let mut actions = vec![];
         let mut title = self.name(&self.page);
         let mut groups = match self.page.as_str() {
+            "resources" => {
+                title = self.t("Performance", "کارایی");
+                vec![json!({"special":"resources"})]
+            }
+            "about" => {
+                title = self.t("About RustDeck", "دربارهٔ برنامه");
+                self.about_page()
+            }
+            "compare" => {
+                title = self.t("Compare profiles", "مقایسهٔ پروفایل‌ها");
+                actions.push(btn("nav:profiles", self.name("profiles")));
+                self.compare_page()
+            }
             "controls" => {
                 title = self.t("All controls", "همهٔ کنترل‌ها");
                 actions.push(btn("refresh", self.t("Refresh", "تازه‌خوانی")));
@@ -717,6 +764,7 @@ impl App {
             }
             "home" => {
                 if !self.editing_pins {
+                    actions.push(btn("nav:resources", self.t("Performance", "کارایی")));
                     actions.push(json!({"a":"nav:controls","label":self.t("All controls","همهٔ کنترل‌ها"),"primary":true}));
                 }
                 actions.push(btn(
@@ -757,6 +805,9 @@ impl App {
                 g
             }
             "profiles" => {
+                if self.profiles.len() >= 2 {
+                    actions.push(btn("ed:compare", self.t("Compare", "مقایسه")));
+                }
                 actions.push(json!({"a":"import","file":"open","label":self.t("Import","ورود")}));
                 actions.push(btn("ed:capture", self.t("Capture", "برداشت")));
                 actions.push(json!({"a":"ed:new","primary":true,"label":self.t("New profile","پروفایل جدید")}));
@@ -773,9 +824,18 @@ impl App {
                 self.internet_page()
             }
             "history" => self.history_page(),
-            "diagnostics" => self.diagnostics_page(),
-            "preferences" => self.preferences(),
+            "diagnostics" => {
+                actions.push(btn("nav:resources", self.t("Performance", "کارایی")));
+                self.diagnostics_page()
+            }
+            "preferences" => {
+                actions.push(btn("nav:about", self.t("About", "درباره")));
+                self.preferences()
+            }
             _ => {
+                if self.page == "system" {
+                    actions.push(btn("nav:resources", self.t("Performance", "کارایی")));
+                }
                 actions.push(self.pin(&self.page));
                 self.category()
             }

@@ -118,6 +118,7 @@ public partial class View {
   if(submit!=null)submit.IsEnabled=invalid.Count==0&&!applying&&!B(Obj(Obj(data,"diff"),"apply"),"disabled");
  }
  FrameworkElement Row(D item){
+  if(Obj(item,"comparison")!=null)return ComparisonRow(item);
   string id=S(item,"id"),title=S(item,"title"),sub=S(item,"sub"),glyph=S(item,"icon");
   var outer=new Border{Padding=new Thickness(15,compact?5:10,13,compact?5:10),MinHeight=compact?48:64,Focusable=false,CornerRadius=new CornerRadius(7)};
   bool pending=B(item,"pending");
@@ -270,7 +271,7 @@ public partial class View {
   sideText.Clear();int index=0;
   foreach(D nav in A(data,"nav")){
    if(index==4){var label=Txt(T("Windows","ویندوز"),12,"muted",true);label.Margin=new Thickness(21,15,0,5);sideText.Add(label);list.Children.Add(label);}
-   bool active=S(nav,"id")==S(data,"page")||(S(nav,"id")=="profiles"&&S(data,"page")=="editor")
+   bool active=S(nav,"id")==S(data,"page")||(S(nav,"id")=="profiles"&&(S(data,"page")=="editor"||S(data,"page")=="compare"))
     ||(S(nav,"id")=="home"&&S(data,"page")=="controls");
    var b=ButtonFor(nav);
    if(active)AutomationProperties.SetItemStatus(b,T("Selected","انتخاب شده"));

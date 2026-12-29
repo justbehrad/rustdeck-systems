@@ -5,6 +5,7 @@ use crate::{
 };
 use deck_windows::network;
 use serde_json::{Value, json};
+mod subnet;
 #[derive(Default)]
 pub struct Internet {
     pub tab: usize,
@@ -12,6 +13,7 @@ pub struct Internet {
     profile: Value,
     fail: Option<String>,
     selected: String,
+    subnet_input: Option<String>,
 }
 impl Internet {
     pub fn reload(&mut self) {
@@ -32,7 +34,7 @@ impl Internet {
         }
     }
 }
-const TABS: [(&str, &str, &str); 7] = [
+const TABS: [(&str, &str, &str); 8] = [
     (
         "Overview",
         "نمای کلی",
@@ -67,6 +69,11 @@ const TABS: [(&str, &str, &str); 7] = [
         "Calculator",
         "ماشین حساب",
         "download upload transfer time estimate speed file size bandwidth calculator محاسبه زمان دانلود آپلود سرعت حجم فایل",
+    ),
+    (
+        "Subnet",
+        "زیرشبکه",
+        "cidr subnet calculator ip ipv4 ipv6 address range hosts prefix mask broadcast network محاسبه زیر شبکه بازه نشانی ماسک پیشوند آدرس",
     ),
 ];
 
@@ -225,6 +232,10 @@ impl App {
             self.refresh_network_status()
         }
         match arg {
+            "subnet" => {
+                self.net.tab = 7;
+                self.net.subnet_input = Some(val.chars().take(96).collect());
+            }
             "adapter" => {
                 let index = val.parse::<usize>().map_err(|_| "2: Adapter")?;
                 if let Some(id) = self.net.adapters.get(index).and_then(|a| a["id"].as_str()) {
@@ -583,6 +594,7 @@ impl App {
                 cards.push(json!({"special":"tests"}));
             }
             6 => cards.push(json!({"special":"planner"})),
+            7 => cards.push(subnet::panel(self.net.subnet_input.as_deref(), &t)),
             _ => {
                 for (en, fa, ids) in [
                     (

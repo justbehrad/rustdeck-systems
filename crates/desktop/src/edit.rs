@@ -6,6 +6,8 @@ use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
 use std::collections::BTreeMap;
 
+mod compare;
+
 const RULES: &str = "automations";
 #[derive(Default, Debug, Clone, Serialize, Deserialize, PartialEq)]
 struct Rule {
@@ -25,6 +27,7 @@ pub struct Editor {
     editing: Option<(Option<usize>, Rule)>,
     ac: Option<bool>,
     suggestions: Vec<String>,
+    comparison: compare::Comparison,
 }
 
 fn input(a: &str, label: &str, value: impl ToString) -> Value {
@@ -775,6 +778,7 @@ impl App {
         let (cmd, arg) = a.split_once(':').unwrap_or((a, ""));
         let i = arg.parse::<usize>().unwrap_or(usize::MAX);
         match cmd {
+            "compare" => self.compare_action(arg, val)?,
             "new" | "capture" | "saveDraft" | "edit" | "duplicate" => self.start_form(cmd, i)?,
             "delete" => self.remove_profile(i)?,
             "name" => self.edit.name = val.to_owned(),

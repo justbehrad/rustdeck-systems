@@ -57,6 +57,19 @@ system.dock	Snap by dragging to a screen edge	window docking,drag snap	System / 
 system.dragRestore	Restore maximized windows by dragging the title bar	drag from maximize,window restore	System / Multitasking
 system.snapSize	Expand vertically when resizing to a screen edge	snap sizing,vertical maximize	System / Multitasking
 system.dragContent	Show window contents while dragging	drag full windows,window preview	System / Multitasking
+mouse.doubleClickTime	Double-click interval (ms)	double click speed,double tap timing	Devices / Mouse
+mouse.trails	Pointer trail length (0 or 1 off)	mouse trails,cursor visibility	Devices / Mouse
+display.clearTypeContrast	ClearType text contrast	font smoothing contrast,clear type	Display / Text
+system.hoverActivate	Activate windows on hover	focus follows mouse,active window tracking	System / Multitasking
+system.hoverRaise	Bring hover-activated windows to front	raise window,z order,hover focus	System / Multitasking
+system.hoverDelay	Window activation delay on hover (ms)	hover timeout,focus delay	System / Multitasking
+system.flashCount	Taskbar button flash count	foreground request,taskbar notification	System / Multitasking
+effects.windowAnimation	Animate minimizing and restoring windows	minimize,restore animation	Personalization / Visual effects
+effects.iconWrap	Wrap long icon labels	icon title wrap,multiline labels	Personalization / Visual effects
+effects.flatMenus	Flat menus in classic apps	native menus,flat menu style	Personalization / Visual effects
+effects.rightMenus	Right-align pop-up menus	menu alignment,menu drop direction	Personalization / Visual effects
+effects.hotTracking	Highlight items on hover	hot tracking,menu highlight	Personalization / Visual effects
+effects.gradientTitles	Gradient title bars in classic apps	window caption,gradient colors	Personalization / Visual effects
 info.build	Windows build	version,os build	System / Specifications
 info.memory	Physical memory	ram,total ram	System / Specifications
 info.storage	Free space on system drive	disk,storage space	System / Storage

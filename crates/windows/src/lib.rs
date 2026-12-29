@@ -4,6 +4,7 @@ mod events;
 mod glass;
 mod info;
 pub mod network;
+pub mod resources;
 mod spi;
 
 pub use events::{Subscription, subscribe};
@@ -235,7 +236,7 @@ mod tests {
             seen += 1;
             println!("{}: OK", entry.id);
         }
-        assert_eq!(seen, 37);
+        assert_eq!(seen, 50);
         let outputs = provider.outputs().unwrap();
         println!("{} connected outputs", outputs.len());
         for output in outputs {

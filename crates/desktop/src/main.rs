@@ -7,11 +7,13 @@ use serde_json::{Value, json};
 use state::App;
 use std::cell::RefCell;
 thread_local! { static STATE:RefCell<Option<App>>=const{RefCell::new(None)}; }
+thread_local! { static SAMPLES:RefCell<deck_windows::resources::Monitor>=RefCell::default(); }
 
 fn handle(request: Value) -> Result<Value, String> {
     let action = request["a"].as_str().unwrap_or_default();
     let val = request["v"].as_str().unwrap_or_default();
     match action {
+        "resources" => return SAMPLES.with_borrow_mut(|s| s.sample(request["reset"] == true)),
         "counters" => {
             let (rx, tx) = deck_windows::network::counters(val)?;
             return Ok(json!({"rx":rx,"tx":tx}));

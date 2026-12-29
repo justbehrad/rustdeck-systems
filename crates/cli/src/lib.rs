@@ -27,6 +27,8 @@ struct Options {
 
 #[derive(Subcommand, Debug)]
 enum Command {
+    /// Sample CPU utilization, physical memory and system uptime locally.
+    Resources,
     /// List directly editable settings and input types without reading this computer.
     Controls,
     /// Search local English and Persian settings. Never reads hardware.
@@ -391,6 +393,12 @@ fn dispatch(
     }: Options,
 ) -> Result<i32> {
     match cmd {
+        Command::Resources => {
+            let mut monitor = deck_windows::resources::Monitor::default();
+            monitor.sample(true)?;
+            std::thread::sleep(std::time::Duration::from_millis(400));
+            show(as_json, monitor.sample(false)?)?;
+        }
         Command::Controls => show(as_json, Value::Array(control_catalog(fa)))?,
         Command::Search { query } => {
             let hits = catalog::search(&query);

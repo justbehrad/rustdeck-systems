@@ -1,6 +1,7 @@
 //! SystemParametersInfoW actions have different conventions even for scalars.
 //! See https://learn.microsoft.com/windows/win32/api/winuser/nf-winuser-systemparametersinfow
 use serde_json::{Value, json};
+use windows::Win32::UI::Input::KeyboardAndMouse::GetDoubleClickTime;
 use windows::Win32::UI::WindowsAndMessaging::*;
 
 enum Encoding {
@@ -10,10 +11,12 @@ enum Encoding {
     Bool,
     UiBool,
     Lines,
+    Animation,
 }
 
 struct Action {
-    get: SYSTEM_PARAMETERS_INFO_ACTION,
+    // Double-click time has its own getter, without an SPI_GET counterpart.
+    get: Option<SYSTEM_PARAMETERS_INFO_ACTION>,
     set: SYSTEM_PARAMETERS_INFO_ACTION,
     encoding: Encoding,
 }
@@ -64,15 +67,46 @@ fn action(id: &str) -> Result<Action, String> {
         "system.dragRestore" => (SPI_GETDRAGFROMMAXIMIZE, SPI_SETDRAGFROMMAXIMIZE, Bool),
         "system.snapSize" => (SPI_GETSNAPSIZING, SPI_SETSNAPSIZING, Bool),
         "system.dragContent" => (SPI_GETDRAGFULLWINDOWS, SPI_SETDRAGFULLWINDOWS, UiBool),
+        "mouse.doubleClickTime" => {
+            return Ok(Action {
+                get: None,
+                set: SPI_SETDOUBLECLICKTIME,
+                encoding: Ui,
+            });
+        }
+        "mouse.trails" => (SPI_GETMOUSETRAILS, SPI_SETMOUSETRAILS, Ui),
+        "display.clearTypeContrast" => (
+            SPI_GETFONTSMOOTHINGCONTRAST,
+            SPI_SETFONTSMOOTHINGCONTRAST,
+            Pv,
+        ),
+        "system.hoverActivate" => (
+            SPI_GETACTIVEWINDOWTRACKING,
+            SPI_SETACTIVEWINDOWTRACKING,
+            Bool,
+        ),
+        "system.hoverRaise" => (SPI_GETACTIVEWNDTRKZORDER, SPI_SETACTIVEWNDTRKZORDER, Bool),
+        "system.hoverDelay" => (SPI_GETACTIVEWNDTRKTIMEOUT, SPI_SETACTIVEWNDTRKTIMEOUT, Pv),
+        "system.flashCount" => (SPI_GETFOREGROUNDFLASHCOUNT, SPI_SETFOREGROUNDFLASHCOUNT, Pv),
+        "effects.windowAnimation" => (SPI_GETANIMATION, SPI_SETANIMATION, Animation),
+        "effects.iconWrap" => (SPI_GETICONTITLEWRAP, SPI_SETICONTITLEWRAP, UiBool),
+        "effects.flatMenus" => (SPI_GETFLATMENU, SPI_SETFLATMENU, Bool),
+        "effects.rightMenus" => (SPI_GETMENUDROPALIGNMENT, SPI_SETMENUDROPALIGNMENT, UiBool),
+        "effects.hotTracking" => (SPI_GETHOTTRACKING, SPI_SETHOTTRACKING, Bool),
+        "effects.gradientTitles" => (SPI_GETGRADIENTCAPTIONS, SPI_SETGRADIENTCAPTIONS, Bool),
         _ => return Err("3: Unknown SPI action".into()),
     };
-    Ok(Action { get, set, encoding })
+    Ok(Action {
+        get: Some(get),
+        set,
+        encoding,
+    })
 }
 
 impl Action {
     fn decode(&self, bits: u32) -> Value {
         match self.encoding {
-            Encoding::Bool | Encoding::UiBool => json!(bits != 0),
+            Encoding::Bool | Encoding::UiBool | Encoding::Animation => json!(bits != 0),
             Encoding::Lines if bits == u32::MAX => json!({"mode":"page"}),
             Encoding::Lines => json!({"mode":"lines","count":bits}),
             _ => json!(bits),
@@ -87,7 +121,9 @@ impl Action {
                 .ok_or_else(|| "2: Expected unsigned DWORD".into())
         }
         Ok(match self.encoding {
-            Encoding::Bool => (0, u32::from(value.as_bool().ok_or("2: Expected boolean")?)),
+            Encoding::Bool | Encoding::Animation => {
+                (0, u32::from(value.as_bool().ok_or("2: Expected boolean")?))
+            }
             Encoding::UiBool => (u32::from(value.as_bool().ok_or("2: Expected boolean")?), 0),
             Encoding::Pv => (0, word(value)?),
             Encoding::Ui => (word(value)?, 0),
@@ -97,14 +133,40 @@ impl Action {
     }
 }
 
+// Unlike the scalar GETs and SETs, both ANIMATION actions require the structure's
+// size in two places. Keep the pointer local for the duration of this call.
+fn animation(
+    op: SYSTEM_PARAMETERS_INFO_ACTION,
+    enabled: bool,
+    flags: SYSTEM_PARAMETERS_INFO_UPDATE_FLAGS,
+) -> windows::core::Result<bool> {
+    let mut info = ANIMATIONINFO {
+        cbSize: size_of::<ANIMATIONINFO>() as u32,
+        iMinAnimate: i32::from(enabled),
+    };
+    // SAFETY: op is SPI_GETANIMATION or SPI_SETANIMATION and info is an initialized
+    // stack value owned here. User32 uses it synchronously and retains no pointer.
+    unsafe { SystemParametersInfoW(op, info.cbSize, Some((&raw mut info).cast()), flags) }?;
+    Ok(info.iMinAnimate != 0)
+}
+
 pub(super) fn read(id: &str) -> Result<Value, String> {
     let action = action(id)?;
+    let Some(get) = action.get else {
+        // SAFETY: the documented getter has no parameters or resource lifetimes.
+        return Ok(json!(unsafe { GetDoubleClickTime() }));
+    };
+    if matches!(action.encoding, Encoding::Animation) {
+        return animation(get, false, SYSTEM_PARAMETERS_INFO_UPDATE_FLAGS(0))
+            .map(Value::Bool)
+            .map_err(|e| super::error("SPI_GETANIMATION", e));
+    }
     let mut bits = 0_u32;
     // SAFETY: every listed GET returns one four-byte INT, UINT or BOOL.
     // The aligned destination is live until this synchronous call returns.
     unsafe {
         SystemParametersInfoW(
-            action.get,
+            get,
             0,
             Some((&raw mut bits).cast()),
             SYSTEM_PARAMETERS_INFO_UPDATE_FLAGS(0),
@@ -117,6 +179,11 @@ pub(super) fn read(id: &str) -> Result<Value, String> {
 pub(super) fn write(id: &str, value: &Value) -> Result<(), String> {
     let action = action(id)?;
     let (ui, pv) = action.params(value)?;
+    if matches!(action.encoding, Encoding::Animation) {
+        return animation(action.set, pv != 0, SPIF_UPDATEINIFILE | SPIF_SENDCHANGE)
+            .map(|_| ())
+            .map_err(|e| super::write_error("SPI_SETANIMATION", e));
+    }
     // SAFETY: these specific SET actions take an integer value in pvParam
     // (not a pointer to a value) or ignore it. No address escapes the call.
     unsafe {
@@ -142,7 +209,11 @@ mod tests {
         {
             let id = entry.id;
             let act = action(id).unwrap();
-            assert!(actions.insert(act.get.0), "shared getter for {id}");
+            if let Some(get) = act.get {
+                assert!(actions.insert(get.0), "shared getter for {id}");
+            } else {
+                assert_eq!(id, "mouse.doubleClickTime");
+            }
             assert!(actions.insert(act.set.0), "shared setter for {id}");
             let (lo, hi) = if id == "mouse.lines" {
                 (0, u32::MAX)
@@ -157,7 +228,21 @@ mod tests {
                 assert_eq!(ui & pv, 0, "{id}");
             }
         }
-        assert_eq!(actions.len(), 74);
+        assert_eq!(actions.len(), 99);
+    }
+
+    #[test]
+    fn non_scalar_actions_use_their_special_call_paths() {
+        let interval = action("mouse.doubleClickTime").unwrap();
+        assert!(interval.get.is_none());
+        assert_eq!(interval.set, SPI_SETDOUBLECLICKTIME);
+        assert!(matches!(interval.encoding, Encoding::Ui));
+
+        // A scalar BOOL would pass the value round-trip but give User32 an invalid pointer.
+        let animation = action("effects.windowAnimation").unwrap();
+        assert_eq!(animation.get, Some(SPI_GETANIMATION));
+        assert_eq!(animation.set, SPI_SETANIMATION);
+        assert!(matches!(animation.encoding, Encoding::Animation));
     }
 
     #[test]
@@ -202,6 +287,19 @@ mod tests {
             ("system.dragRestore", json!(true), 0, 1),
             ("system.snapSize", json!(true), 0, 1),
             ("system.dragContent", json!(true), 1, 0),
+            ("mouse.doubleClickTime", json!(450), 450, 0),
+            ("mouse.trails", json!(4), 4, 0),
+            ("display.clearTypeContrast", json!(1400), 0, 1400),
+            ("system.hoverActivate", json!(true), 0, 1),
+            ("system.hoverRaise", json!(true), 0, 1),
+            ("system.hoverDelay", json!(500), 0, 500),
+            ("system.flashCount", json!(3), 0, 3),
+            ("effects.windowAnimation", json!(true), 0, 1),
+            ("effects.iconWrap", json!(true), 1, 0),
+            ("effects.flatMenus", json!(true), 0, 1),
+            ("effects.rightMenus", json!(true), 1, 0),
+            ("effects.hotTracking", json!(true), 0, 1),
+            ("effects.gradientTitles", json!(true), 0, 1),
         ] {
             let action = action(id).unwrap();
             assert_eq!(action.params(&value).unwrap(), (ui, pv), "{id}");

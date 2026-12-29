@@ -124,6 +124,11 @@ pub trait SettingsProvider {
 pub fn numeric_bounds(id: &str) -> Option<(u32, u32)> {
     Some(match id {
         "mouse.speed" => (1, 20),
+        "mouse.doubleClickTime" => (100, 5000),
+        "mouse.trails" => (0, 7),
+        "display.clearTypeContrast" => (1000, 2200),
+        "system.hoverDelay" => (0, 5000),
+        "system.flashCount" => (1, 10),
         "mouse.chars" => (0, u32::MAX),
         "keyboard.delay" => (0, 3),
         "keyboard.rate" => (0, 31),
@@ -182,7 +187,15 @@ pub fn validate(id: &str, value: &Value) -> Result<(), String> {
         | "system.dock"
         | "system.dragRestore"
         | "system.snapSize"
-        | "system.dragContent" => value.is_boolean(),
+        | "system.dragContent"
+        | "system.hoverActivate"
+        | "system.hoverRaise"
+        | "effects.windowAnimation"
+        | "effects.iconWrap"
+        | "effects.flatMenus"
+        | "effects.rightMenus"
+        | "effects.hotTracking"
+        | "effects.gradientTitles" => value.is_boolean(),
         _ => {
             let (lo, hi) = numeric_bounds(id).ok_or("2: Unknown setting.")?;
             value
@@ -330,6 +343,11 @@ mod tests {
             ("effects.menuDelay", 0, 5000),
             ("accessibility.caretWidth", 1, 20),
             ("mouse.speed", 1, 20),
+            ("mouse.doubleClickTime", 100, 5000),
+            ("mouse.trails", 0, 7),
+            ("display.clearTypeContrast", 1000, 2200),
+            ("system.hoverDelay", 0, 5000),
+            ("system.flashCount", 1, 10),
             ("keyboard.delay", 0, 3),
             ("keyboard.rate", 0, 31),
             ("audio.volume", 0, 100),
@@ -370,6 +388,14 @@ mod tests {
             "system.dragRestore",
             "system.snapSize",
             "system.dragContent",
+            "system.hoverActivate",
+            "system.hoverRaise",
+            "effects.windowAnimation",
+            "effects.iconWrap",
+            "effects.flatMenus",
+            "effects.rightMenus",
+            "effects.hotTracking",
+            "effects.gradientTitles",
             "keyboard.cues",
             "mouse.locate",
             "mouse.hideTyping",

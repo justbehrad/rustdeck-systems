@@ -507,6 +507,7 @@ impl App {
                 self.refresh();
                 self.power_change(self.battery)?
             }
+            "nav" if matches!(arg, "resources" | "about") => self.go(arg),
             "nav" if arg == "controls" => {
                 self.go("controls");
                 self.control_filter = 0;

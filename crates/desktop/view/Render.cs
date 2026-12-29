@@ -45,7 +45,7 @@ public partial class View {
   foreach(D spec in A(data,"actions"))header.Children.Add(ButtonFor(spec));
   var head=GridOf(-1,0);var title=Txt(S(data,"title"),20,"ink",true);
   var heading=new DockPanel{VerticalAlignment=VerticalAlignment.Center,Margin=new Thickness(0,0,10,0)};
-  if(page=="home")Docked(heading,Brand(),Dock.Left);
+  if(page=="home"||page=="about")Docked(heading,Brand(),Dock.Left);
   heading.Children.Add(title);
   heading.Measure(new Size(double.PositiveInfinity,double.PositiveInfinity));
   header.Measure(new Size(double.PositiveInfinity,double.PositiveInfinity));
@@ -64,7 +64,12 @@ public partial class View {
   var groups=A(data,"groups").Cast<D>().ToList();
   if(!groups.Any(x=>S(x,"special")=="tests"))StopInternetChecks();
   if(!groups.Any(x=>S(x,"special")=="chart"))StopMeter();
-  foreach(D g in groups){if(g.ContainsKey("special"))Special(main,g);else Group(main,g);}
+  if(page!="resources")StopResources();
+  foreach(D g in groups){
+   if(S(g,"special")=="resources")main.Children.Add(ResourcePanel());
+   else if(g.ContainsKey("special"))Special(main,g);
+   else Group(main,g);
+  }
   mainScroll=Scroll(main);content.Children.Add(mainScroll);regions.Add(main);
   inspector=null;
   if(B(data,"review")){inspector=Review(Obj(data,"diff"));Put(workspace,inspector,1);regions.Add(inspector);if(!oldReview)Fade(inspector);}

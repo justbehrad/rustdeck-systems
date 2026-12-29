@@ -312,6 +312,7 @@ public partial class View {
     container.Children.Add(tabs);break;
    case "tests":container.Children.Add(InternetChecks());break;
    case "planner":container.Children.Add(Planner());break;
+   case "subnet":container.Children.Add(SubnetPanel(g));break;
    case "chart":container.Children.Add(Traffic(g));break;
    case "connection":container.Children.Add(Connection(g));break;
   }

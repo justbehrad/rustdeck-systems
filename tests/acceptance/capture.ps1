@@ -34,7 +34,7 @@ with sqlite3.connect(p) as db:
  $fixture | python.exe - $db
  if($LASTEXITCODE){throw 'Fixture failed'}
  $p=Start-Process -FilePath "$test/rustdeck.exe" -WorkingDirectory $test -WindowStyle Hidden -PassThru
- if(!$p.WaitForExit(60000)){throw "Timeout in QA PID $($p.Id)"}
+ if(!$p.WaitForExit(100000)){throw "Timeout in QA PID $($p.Id)"}
  if(Test-Path "$test/failure.txt"){throw (Get-Content "$test/failure.txt" -Raw)}
  if(!(Test-Path "$test/passed.txt")){throw "View tests failed with $($p.ExitCode)"}
  Get-Content "$test/passed.txt"

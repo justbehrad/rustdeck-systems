@@ -166,7 +166,9 @@ public partial class View {
    if(applying){e.Cancel=true;return;}
    if(started&&(I(data,"count")>0||invalid.Count>0||waiting)){e.Cancel=true;ExitDialog();}
   };
-  Closed+=delegate{quitting=true;StopMeter();StopInternetChecks();if(watch!=null)watch.Dispose();StopMaterial();work.CompleteAdding();if(worker!=null)worker.Join(3500);};
+  StateChanged+=delegate{SyncResources();};
+  IsVisibleChanged+=delegate{SyncResources();};
+  Closed+=delegate{quitting=true;StopResources();StopMeter();StopInternetChecks();if(watch!=null)watch.Dispose();StopMaterial();work.CompleteAdding();if(worker!=null)worker.Join(3500);};
  }
  IntPtr WinEvent(IntPtr h,int id,IntPtr w,IntPtr l,ref bool handled){
   if(started&&!quitting){

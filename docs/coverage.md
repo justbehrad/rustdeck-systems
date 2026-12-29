@@ -8,18 +8,20 @@ The matrix records the catalog test on this build. The search test checked Engli
 |---|---:|---|
 | Required Windows URI suffixes indexed | 110/110 | Product specification §8 |
 | Distinct documented URI suffixes indexed | 179/220 | Includes 69 additional conditional or less common Windows pages |
-| Discoverable by title in both languages | 248/248 | Includes 19 navigation destinations |
-| Direct controls | 39/229 | All entries except navigation |
+| Discoverable by title in both languages | 261/261 | Includes 19 navigation destinations |
+| Direct controls | 52/242 | All entries except navigation |
 | Read-only information | 7/7 | Seven information groups. Displays can include multiple monitors |
-| Live reads of direct controls | 39/39 | Windows adapter tests, including Core Audio on two outputs |
-| Live rollback tests | 0/39 | Needs a separate authorized test account or VM. See QA for simulated changes |
+| Live reads of direct controls | 52/52 | Windows adapter tests, including Core Audio on two outputs |
+| Live rollback tests | 0/52 | Needs a separate authorized test account or VM. See QA for simulated changes |
 
 ## Direct controls
 
-The Windows provider uses 37 current-user [SystemParametersInfoW actions](https://learn.microsoft.com/en-us/windows/win32/api/winuser/nf-winuser-systemparametersinfow) plus two Core Audio settings per selected endpoint. The adapter tests checked every live read and the setter argument slots without issuing Windows writes. Reproduce the read-only pass on an interactive Windows desktop with `cargo test --locked -p deck-windows live_reads -- --ignored --nocapture`.
+The Windows provider uses [SystemParametersInfoW](https://learn.microsoft.com/en-us/windows/win32/api/winuser/nf-winuser-systemparametersinfow) for 50 current-user settings and Core Audio for two settings per selected endpoint. The double-click interval uses [GetDoubleClickTime](https://learn.microsoft.com/en-us/windows/win32/api/winuser/nf-winuser-getdoubleclicktime) for reads. The adapter tests checked every live read and the scalar setter argument slots without issuing Windows writes. Window animation uses an `ANIMATIONINFO` structure. Reproduce the read-only pass on an interactive Windows desktop with `cargo test --locked -p deck-windows live_reads -- --ignored --nocapture`.
 
 - UI effects, sound captions, keyboard preference and font smoothing affect compatible controls. Some apps implement their own appearance. Hover settings affect controls that honor the Windows defaults.
 - Menu and tooltip fading depend on their corresponding animation switches. Window docking, restoring by dragging and vertical expansion require Snap windows.
+- Pointer trail lengths of 0 and 1 both disable trails. RustDeck preserves the raw value. Hover activation delay and raising a window take effect when hover activation is enabled. Flash count applies to rejected foreground requests.
+- Text contrast affects ClearType rendering. Changing contrast leaves the font smoothing mode untouched. Classic menu styles and gradient title bars depend on support from the application and theme.
 - Numeric controls use conservative editable intervals defined in `domain::numeric_bounds`. A preexisting custom value outside the interval prevents editing so RustDeck cannot overwrite a value it could not restore.
 
 ## Documentation comparison
@@ -98,6 +100,19 @@ The method and date apply to every row below. Run `cargo test --locked -p catalo
 | Restore maximized windows by dragging the title bar | `system/multitasking` | `system.dragRestore` | direct | — | — | Indexed |
 | Expand vertically when resizing to a screen edge | `system/multitasking` | `system.snapSize` | direct | — | — | Indexed |
 | Show window contents while dragging | `system/multitasking` | `system.dragContent` | direct | — | — | Indexed |
+| Double-click interval (ms) | `devices/mouse` | `mouse.doubleClickTime` | direct | — | — | Indexed |
+| Pointer trail length (0 or 1 off) | `devices/mouse` | `mouse.trails` | direct | — | — | Indexed |
+| ClearType text contrast | `display/text` | `display.clearTypeContrast` | direct | — | ClearType rendering | Indexed |
+| Activate windows on hover | `system/multitasking` | `system.hoverActivate` | direct | — | — | Indexed |
+| Bring hover-activated windows to front | `system/multitasking` | `system.hoverRaise` | direct | — | Hover activation | Indexed |
+| Window activation delay on hover (ms) | `system/multitasking` | `system.hoverDelay` | direct | — | Hover activation | Indexed |
+| Taskbar button flash count | `system/multitasking` | `system.flashCount` | direct | — | — | Indexed |
+| Animate minimizing and restoring windows | `personalization/effects` | `effects.windowAnimation` | direct | — | — | Indexed |
+| Wrap long icon labels | `personalization/effects` | `effects.iconWrap` | direct | — | — | Indexed |
+| Flat menus in classic apps | `personalization/effects` | `effects.flatMenus` | direct | — | Compatible menus | Indexed |
+| Right-align pop-up menus | `personalization/effects` | `effects.rightMenus` | direct | — | — | Indexed |
+| Highlight items on hover | `personalization/effects` | `effects.hotTracking` | direct | — | — | Indexed |
+| Gradient title bars in classic apps | `personalization/effects` | `effects.gradientTitles` | direct | — | Compatible title bars | Indexed |
 | Windows build | `system` | `info.build` | info | — | — | Indexed |
 | Physical memory | `system` | `info.memory` | info | — | — | Indexed |
 | Free space on system drive | `system` | `info.storage` | info | — | — | Indexed |

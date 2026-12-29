@@ -21,8 +21,26 @@ public partial class View {
   tests.Enqueue(()=>Send("pref:lang","1"));
   tests.Enqueue(()=>Send("pref:theme","2"));
   tests.Enqueue(()=>Capture("home"));
+  tests.Enqueue(()=>Send("nav:about"));
+  tests.Enqueue(()=>{
+   var json=new System.Web.Script.Serialization.JavaScriptSerializer().Serialize(data);
+   if(!anchors.ContainsKey("credits")||!json.Contains("Behrad Ghasemi")||!json.Contains("ParsaESC"))throw new Exception("About credits missing");
+   Capture("about");
+  });
+  tests.Enqueue(()=>Send("nav:resources"));
+  for(int j=0;j<10;j++)tests.Enqueue(()=>{});
+  tests.Enqueue(()=>{
+   if(cpuTrail.Count<1||ramTrail.Count<2||resourceTimer==null)throw new Exception("Missing resource samples");
+   Capture("performance");PauseResources();
+   if(resourceTimer.IsEnabled)throw new Exception("Pause failed");
+   var samples=new List<double>();
+   for(int j=0;j<90;j++)AppendResource(samples,j);
+   if(samples.Count!=60||samples[0]!=30)throw new Exception("Resource history limit");
+   PauseResources();
+  });
   tests.Enqueue(()=>Send("nav:controls"));
   tests.Enqueue(()=>{
+   if(resourceTimer!=null||cpuTrail.Count!=0||ramTrail.Count!=0)throw new Exception("Resource timer leaked");
    if(S(data,"page")!="controls" || !anchors.ContainsKey("mouse.speed") || !anchors.ContainsKey("system.beep") || !anchors.ContainsKey("accessibility.caretWidth"))throw new Exception("Direct control missing");
    Capture("all-controls");
   });
@@ -48,6 +66,9 @@ public partial class View {
   tests.Enqueue(()=>Capture("health"));
   tests.Enqueue(()=>Send("net:6"));
   tests.Enqueue(()=>Capture("calculator"));
+  tests.Enqueue(()=>Send("net:7"));
+  tests.Enqueue(()=>Send("net:subnet","192.0.2.42/24"));
+  tests.Enqueue(()=>{if(!anchors.ContainsKey("subnet-result"))throw new Exception("Subnet results missing");Capture("subnet");});
   tests.Enqueue(()=>Send("net:4"));
   tests.Enqueue(()=>Send("nav:home"));
   tests.Enqueue(()=>Send("template:0"));
@@ -66,6 +87,19 @@ public partial class View {
   tests.Enqueue(()=>Send("ed:add:mouse.speed"));
   tests.Enqueue(()=>Send("ed:save"));
   tests.Enqueue(()=>{if(!anchors.ContainsKey("profile0"))throw new Exception("Profile save failed");});
+  tests.Enqueue(()=>Send("ed:new"));
+  tests.Enqueue(()=>Send("ed:name","QA 2"));
+  tests.Enqueue(()=>Send("ed:add:keyboard.rate"));
+  tests.Enqueue(()=>Send("ed:save"));
+  tests.Enqueue(()=>Send("ed:compare"));
+  tests.Enqueue(()=>{
+   if(S(data,"page")!="compare"||!anchors.ContainsKey("compare-item-0"))throw new Exception("Comparison missing");
+   Capture("compare");
+  });
+  tests.Enqueue(()=>Send("ed:compare:swap"));
+  tests.Enqueue(()=>Send("ed:compare:differences","true"));
+  tests.Enqueue(()=>Send("nav:profiles"));
+  tests.Enqueue(()=>Send("delete:1"));
   foreach(string id in new[]{"history","automations","system","display","audio","network","personalization","apps","accounts","language","gaming","accessibility","privacy","updates","diagnostics","preferences","home"}){
    string route=id;tests.Enqueue(()=>Send("nav:"+route));tests.Enqueue(()=>{if(S(data,"page")!=route)throw new Exception("Navigation failed "+route);});
   }
@@ -79,6 +113,11 @@ public partial class View {
   tests.Enqueue(()=>Send("nav:network"));
   for(int j=0;j<6;j++)tests.Enqueue(()=>{});tests.Enqueue(()=>Send("net:3"));
   tests.Enqueue(()=>Capture("internet-fa"));
+  tests.Enqueue(()=>Send("net:7"));
+  tests.Enqueue(()=>Send("net:subnet","2001:db8::1/64"));
+  tests.Enqueue(()=>{if(!anchors.ContainsKey("subnet-result"))throw new Exception("IPv6 results missing");Capture("subnet-fa");});
+  tests.Enqueue(()=>Send("nav:about"));
+  tests.Enqueue(()=>Capture("about-fa"));
   tests.Enqueue(()=>Send("nav:home"));
   tests.Enqueue(()=>OpenSearch("ماوس"));
   tests.Enqueue(()=>{if(results.Count==0)throw new Exception("No Persian search hits");Capture("search-fa");});
