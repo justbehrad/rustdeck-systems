@@ -340,10 +340,11 @@ mod tests {
             println!("Skipped. Set RUSTDECK_DISPOSABLE_ACCOUNT=yes on a disposable account.");
             return;
         }
+        // Optional identifier prefixes, separated by commas.
         let only = std::env::var("RUSTDECK_ONLY").unwrap_or_default();
         let mut provider = WindowsProvider::new().unwrap();
         let (mut changed, mut skipped, mut failed) = (0, Vec::new(), Vec::new());
-        for spec in accounts().filter(|spec| spec.id.starts_with(&only)) {
+        for spec in accounts().filter(|spec| only.split(',').any(|p| spec.id.starts_with(p))) {
             let id = spec.id;
             let before = match provider.read(id, "user") {
                 Ok(before) => before,
