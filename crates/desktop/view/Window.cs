@@ -168,7 +168,7 @@ public partial class View {
   };
   StateChanged+=delegate{SyncResources();};
   IsVisibleChanged+=delegate{SyncResources();};
-  Closed+=delegate{quitting=true;StopResources();StopMeter();StopInternetChecks();if(watch!=null)watch.Dispose();StopMaterial();work.CompleteAdding();if(worker!=null)worker.Join(3500);};
+  Closed+=delegate{quitting=true;StopResources();StopMeter();StopInternetChecks();StopUpdates();if(watch!=null)watch.Dispose();StopMaterial();work.CompleteAdding();if(worker!=null)worker.Join(3500);};
  }
  IntPtr WinEvent(IntPtr h,int id,IntPtr w,IntPtr l,ref bool handled){
   if(started&&!quitting){
@@ -214,6 +214,7 @@ public partial class View {
     string oldPage=S(data,"page");bool oldReview=B(data,"review");
     data=result;
     if(!waiting||action=="apply"||action=="start")Render(oldPage,oldReview);
+    ScheduleUpdates();
    }));
   });
  }

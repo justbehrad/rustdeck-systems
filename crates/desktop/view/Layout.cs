@@ -96,6 +96,7 @@ public partial class View {
   if(action=="sidebar"){ToggleSidebar();return;}
   if(action=="search"){OpenSearch("");return;}
   if(action=="licenses"){Licenses();return;}
+  if(action.StartsWith("update:")){UpdateAction(action);return;}
   if(action=="close"){Dismiss();return;}
   if(action=="exit"){forceExit=true;Close();return;}
   if(spec.ContainsKey("copy")){try{Clipboard.SetText(S(spec,"copy"));}catch(Exception e){Alert(e.Message);}return;}

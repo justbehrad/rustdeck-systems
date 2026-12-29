@@ -557,6 +557,33 @@ impl App {
  group(self.t("Keyboard shortcuts","میانبرها"),vec![row("keys",self.t("Navigation & review","پیمایش و مرور"),self.t("Ctrl+K  Search   ·   Ctrl+Shift+P  Commands   ·   Ctrl+B  Sidebar\nAlt+← / →  Back / forward   ·   F6  Next region   ·   F5  Refresh\nCtrl+Enter  Review   ·   Ctrl+Z  Preview undo   ·   Shift+F10  Menu","Ctrl+K جستجو   ·   Ctrl+Shift+P فرمان‌ها   ·   Ctrl+B ستون کناری\nAlt+← / → عقب و جلو   ·   F6 بخش بعدی   ·   F5 تازه‌خوانی\nCtrl+Enter مرور   ·   Ctrl+Z بازگشت   ·   Shift+F10 منو"),vec![])]),
  group(self.t("About","درباره"),vec![row("about",concat!("RustDeck Systems   ", env!("CARGO_PKG_VERSION")),"Behrad Ghasemi  ·  ParsaESC  ·  Danyal",vec![btn("nav:about",self.t("About","درباره")),btn("licenses",self.t("Licenses","مجوزها"))])])]
     }
+    fn update_row(&self) -> Value {
+        let title = self.t("Updates", "به‌روزرسانی");
+        if ui::look::path().is_some() {
+            return row(
+                "updates",
+                title,
+                self.t(
+                    "RustyFiles installs new versions of this add-on.",
+                    "نسخه‌های جدید این افزونه را RustyFiles نصب می‌کند.",
+                ),
+                vec![],
+            );
+        }
+        let label = self.t("Check automatically", "بررسی خودکار");
+        row(
+            "updates",
+            title,
+            self.t(
+                "Automatic checks ask GitHub at start and once a day while RustDeck is open. GitHub can see your public IP. You choose when to install.",
+                "بررسی خودکار هنگام شروع و روزی یک بار تا زمانی که برنامه باز است از گیت‌هاب انجام می‌شود. گیت‌هاب نشانی IP عمومی شما را می‌بیند. زمان نصب با شماست.",
+            ),
+            vec![
+                btn("update:check", self.t("Check now", "بررسی")),
+                toggle("pref:updates", &label, self.prefs["updates"] == true),
+            ],
+        )
+    }
     fn about_page(&self) -> Vec<Value> {
         let version = concat!("RustDeck Systems ", env!("CARGO_PKG_VERSION"));
         let repo = "https://github.com/justbehrad/rustdeck-systems";
@@ -564,6 +591,7 @@ impl App {
         vec![
             group(self.t("Application","برنامه"),vec![
                 row("version",version,self.t("Windows 11 x64  ·  MIT license","ویندوز ۱۱، ۶۴ بیتی  ·  مجوز MIT"),vec![copy(version),btn("licenses",self.t("Licenses","مجوزها"))]),
+                self.update_row(),
                 row("credits",self.t("Credits","سازندگان"),"Behrad Ghasemi\nParsaESC\nDanyal",vec![]),
             ]),
             group(self.t("Open source","متن‌باز"),vec![
@@ -590,7 +618,7 @@ impl App {
             (
                 "about",
                 self.t("About RustDeck", "دربارهٔ برنامه"),
-                "about version credits behrad ghasemi parsaesc danyal contributors github درباره نسخه سازندگان به‌راد بهراد پارسا دانیال",
+                "about version update upgrade credits behrad ghasemi parsaesc danyal contributors github به‌روزرسانی آپدیت درباره نسخه سازندگان به‌راد بهراد پارسا دانیال",
                 "\u{e946}",
             ),
         ] {
