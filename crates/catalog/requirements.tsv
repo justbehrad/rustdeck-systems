@@ -27,3 +27,6 @@ insider	Requires Windows Insider enrollment	نیاز به عضویت در برن
 addon	Requires a compatible app	نیاز به برنامهٔ سازگار دارد
 copilot	Requires a compatible keyboard	نیاز به صفحه‌کلید سازگار دارد
 legacy	May be unavailable on newer builds	ممکن است در بیلدهای جدید در دسترس نباشد
+haptic	Requires a haptic touchpad	نیاز به تاچ‌پد دارای بازخورد لرزشی دارد
+bounce	Only while bounce keys is in use	فقط وقتی نادیده گرفتن فشردن دوباره در ویندوز روشن است
+saver	Requires a screen saver wait time	زمان انتظار محافظ صفحه باید تعیین شده باشد

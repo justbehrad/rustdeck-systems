@@ -21,4 +21,9 @@ pub(super) const SETTINGS: &[Spec] = &[
         ],
     ),
     number("touchpad.speed", 1, 20),
+    number("touchpad.feedbackStrength", 0, 100),
+    number("touchpad.clickForce", 0, 100),
+    // Zero keeps the size the manufacturer chose.
+    number("touchpad.zoneWidth", 0, 100),
+    number("touchpad.zoneHeight", 0, 100),
 ];

@@ -389,3 +389,35 @@ power.brightnessPlugged	Plan brightness when plugged in (%)	panel,screen brightn
 power.brightnessBattery	Plan brightness on battery (%)	panel,screen brightness,DC	Display / Brightness policy
 radio.wifi	Wi-Fi radio	WLAN,turn on Wi-Fi,turn off Wi-Fi,wireless adapter	Network & internet / Wi-Fi
 radio.bluetooth	Bluetooth radio	turn on Bluetooth,turn off Bluetooth,wireless devices	Devices / Bluetooth
+accessibility.caretBlink	Text cursor blink time (ms, 0 never)	cursor blink rate,caret blinking,blinking cursor,stop cursor blinking	Accessibility / Visual preferences
+accessibility.slowKeysTime	Time to hold a key before it counts (ms)	slow keys,acceptance delay,accidental key presses	Accessibility / Key timing
+accessibility.repeatKeysDelay	Filter keys delay before a held key repeats (ms)	repeat keys delay,auto repeat delay	Accessibility / Key timing
+accessibility.repeatKeysRate	Filter keys time between repeats (ms)	repeat keys rate,auto repeat rate	Accessibility / Key timing
+accessibility.bounceKeysTime	Ignore a repeated press of the same key within (ms)	bounce keys,double typing,duplicate letters,chattering keyboard	Accessibility / Key timing
+accessibility.timeout	Turn off accessibility keys when idle	accessibility timeout,automatic reset of sticky keys	Accessibility / Key timing
+accessibility.timeoutMinutes	Idle time before accessibility keys turn off (minutes)	accessibility idle minutes,automatic reset time	Accessibility / Key timing
+accessibility.timeoutSound	Sound when accessibility keys turn off by themselves	timeout siren,automatic reset sound	Accessibility / Key timing
+accessibility.visualAlert	Visual alerts for sounds	sound sentry,flash screen for sounds,audio notifications flash	Accessibility / Sound
+accessibility.visualAlertStyle	What flashes for visual alerts	flash title bar,flash active window,flash entire display	Accessibility / Sound
+accessibility.contrast	High contrast theme	high contrast mode,contrast themes,black and white mode	Accessibility / Contrast themes
+accessibility.contrastShortcut	Contrast theme shortcut (left Alt + left Shift + Print Screen)	high contrast hotkey,alt shift print screen	Accessibility / Contrast themes
+accessibility.contrastConfirm	Ask before the shortcut changes the contrast theme	high contrast confirmation,high contrast popup	Accessibility / Contrast themes
+accessibility.contrastSound	Sound when the contrast theme shortcut is used	high contrast siren	Accessibility / Contrast themes
+accessibility.gestureFeedback	Visual feedback for touch gestures	gesture visualization,tap ripple,press and hold circle	Accessibility / Touch
+keyboard.perWindowInput	Separate input language for each app window	different input method for each app window,per app keyboard language	Language / Typing
+keyboard.languageBar	Use the desktop language bar	legacy language bar,floating language bar	Language / Typing
+pen.visualEffects	Show visual effects when using a pen	pen tap ripple,pen visualization,stylus feedback	Devices / Pen
+pen.cursor	Show a cursor when using a pen	pen cursor,stylus pointer,hide pen dot	Devices / Pen
+system.focusProtection	Keep apps from taking focus after you type or click (ms)	focus stealing,foreground lock timeout,windows popping up while typing	System / Multitasking
+system.borderWidth	Width of window borders for resizing	thicker window border,sizing border,resize grab area	System / Multitasking
+system.hungAppTime	Time before an app counts as not responding (ms)	hung app timeout,not responding delay,frozen app	System / Unresponsive apps
+system.closeAppTime	Wait for apps to close at shutdown (ms)	wait to kill app timeout,slow shutdown,force close apps	System / Unresponsive apps
+system.screenSaver	Turn on the screen saver	enable screensaver,activate screen saver	System / Screen saver
+system.screenSaverLock	Ask for sign-in when the screen saver ends	on resume display logon screen,screen saver password,lock after screen saver	System / Screen saver
+system.ignoreSimulatedInput	Ignore simulated input for the screen saver timer	mouse jiggler,sendinput resets,keep awake tools	System / Screen saver
+effects.iconSpacingX	Horizontal desktop icon spacing (px)	icon distance,space between icons,icon grid width	Personalization / Desktop
+effects.iconSpacingY	Vertical desktop icon spacing (px)	icon row distance,icon grid height	Personalization / Desktop
+touchpad.feedbackStrength	Haptic feedback strength (%)	touchpad vibration strength,haptic intensity	Devices / Touchpad
+touchpad.clickForce	Touchpad click sensitivity (%)	click force,press harder to click	Devices / Touchpad
+touchpad.zoneWidth	Width of the right-click corner (%, 0 device default)	right click zone width	Devices / Touchpad
+touchpad.zoneHeight	Height of the right-click corner (%, 0 device default)	right click zone height	Devices / Touchpad

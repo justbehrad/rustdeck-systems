@@ -6,8 +6,8 @@
 
 | Catalog measure | Count | Meaning |
 |---|---:|---|
-| Entries with English and Persian labels | 390/390 | Includes 19 internal destinations |
-| Direct controls | 181/371 | Share of entries excluding internal navigation |
+| Entries with English and Persian labels | 422/422 | Includes 19 internal destinations |
+| Direct controls | 213/403 | Share of entries excluding internal navigation |
 | Information groups | 7 | Read-only system information |
 | Manual paths | 4 | Instructions for Windows dialogs |
 | Links to Windows Settings | 179 | Includes 69 additional routes |
@@ -452,5 +452,37 @@ The table describes checked-in routes. The suffix follows `ms-settings:` for Win
 | Plan brightness on battery (%) | `display/brightness` | `power.brightnessBattery` | direct | — | Requires a battery |
 | Wi-Fi radio | `network/wifi` | `radio.wifi` | direct | — | Requires a Wi-Fi adapter |
 | Bluetooth radio | `devices/bluetooth` | `radio.bluetooth` | direct | — | Requires a Bluetooth adapter |
+| Text cursor blink time (ms, 0 never) | `accessibility/visual` | `accessibility.caretBlink` | direct | — | — |
+| Time to hold a key before it counts (ms) | `accessibility/timing` | `accessibility.slowKeysTime` | direct | — | — |
+| Filter keys delay before a held key repeats (ms) | `accessibility/timing` | `accessibility.repeatKeysDelay` | direct | — | — |
+| Filter keys time between repeats (ms) | `accessibility/timing` | `accessibility.repeatKeysRate` | direct | — | — |
+| Ignore a repeated press of the same key within (ms) | `accessibility/timing` | `accessibility.bounceKeysTime` | direct | — | Only while bounce keys is in use |
+| Turn off accessibility keys when idle | `accessibility/timing` | `accessibility.timeout` | direct | — | — |
+| Idle time before accessibility keys turn off (minutes) | `accessibility/timing` | `accessibility.timeoutMinutes` | direct | — | — |
+| Sound when accessibility keys turn off by themselves | `accessibility/timing` | `accessibility.timeoutSound` | direct | — | — |
+| Visual alerts for sounds | `accessibility/sound` | `accessibility.visualAlert` | direct | — | — |
+| What flashes for visual alerts | `accessibility/sound` | `accessibility.visualAlertStyle` | direct | — | — |
+| High contrast theme | `accessibility/contrast` | `accessibility.contrast` | direct | — | — |
+| Contrast theme shortcut (left Alt + left Shift + Print Screen) | `accessibility/contrast` | `accessibility.contrastShortcut` | direct | — | — |
+| Ask before the shortcut changes the contrast theme | `accessibility/contrast` | `accessibility.contrastConfirm` | direct | — | — |
+| Sound when the contrast theme shortcut is used | `accessibility/contrast` | `accessibility.contrastSound` | direct | — | — |
+| Visual feedback for touch gestures | `accessibility/touch` | `accessibility.gestureFeedback` | direct | — | Requires a touchscreen |
+| Separate input language for each app window | `language/typing` | `keyboard.perWindowInput` | direct | — | — |
+| Use the desktop language bar | `language/typing` | `keyboard.languageBar` | direct | — | — |
+| Show visual effects when using a pen | `devices/pen` | `pen.visualEffects` | direct | — | Requires a compatible pen |
+| Show a cursor when using a pen | `devices/pen` | `pen.cursor` | direct | — | Requires a compatible pen |
+| Keep apps from taking focus after you type or click (ms) | `system/multitasking` | `system.focusProtection` | direct | — | — |
+| Width of window borders for resizing | `system/multitasking` | `system.borderWidth` | direct | — | — |
+| Time before an app counts as not responding (ms) | `system/unresponsive` | `system.hungAppTime` | direct | — | — |
+| Wait for apps to close at shutdown (ms) | `system/unresponsive` | `system.closeAppTime` | direct | — | — |
+| Turn on the screen saver | `system/screensaver` | `system.screenSaver` | direct | — | Requires a screen saver wait time |
+| Ask for sign-in when the screen saver ends | `system/screensaver` | `system.screenSaverLock` | direct | — | — |
+| Ignore simulated input for the screen saver timer | `system/screensaver` | `system.ignoreSimulatedInput` | direct | — | — |
+| Horizontal desktop icon spacing (px) | `personalization/desktop` | `effects.iconSpacingX` | direct | — | — |
+| Vertical desktop icon spacing (px) | `personalization/desktop` | `effects.iconSpacingY` | direct | — | — |
+| Haptic feedback strength (%) | `devices/touchpad` | `touchpad.feedbackStrength` | direct | — | Requires a haptic touchpad · Requires Windows build 26027 |
+| Touchpad click sensitivity (%) | `devices/touchpad` | `touchpad.clickForce` | direct | — | Requires a haptic touchpad · Requires Windows build 26027 |
+| Width of the right-click corner (%, 0 device default) | `devices/touchpad` | `touchpad.zoneWidth` | direct | — | Requires a touchpad · Requires Windows build 26027 |
+| Height of the right-click corner (%, 0 device default) | `devices/touchpad` | `touchpad.zoneHeight` | direct | — | Requires a touchpad · Requires Windows build 26027 |
 
 <!-- catalog:matrix:end -->

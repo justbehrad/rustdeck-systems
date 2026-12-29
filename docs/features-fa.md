@@ -2,7 +2,7 @@
 
 # فهرست قابلیت‌های RustDeck Systems نسخهٔ ۰٫۳٫۰
 
-برای جست‌وجو در برنامه Ctrl+K را بزنید و نام فارسی یا انگلیسی را بنویسید. در صفحهٔ خانه، «همهٔ کنترل‌ها» فهرست ۱۸۱ تنظیم مستقیم را بر اساس گروه نشان می‌دهد. دسترسی هر گزینه به دستگاه، نسخهٔ ویندوز و سیاست‌های حساب بستگی دارد. تغییرها ابتدا به پیش‌نویس می‌روند. پیش از «اعمال» مقادیر را مرور کنید. اگر دستگاه یا مقدار عوض شده باشد ممکن است بازگردانی امکان‌پذیر نباشد.
+برای جست‌وجو در برنامه Ctrl+K را بزنید و نام فارسی یا انگلیسی را بنویسید. در صفحهٔ خانه، «همهٔ کنترل‌ها» فهرست ۲۱۳ تنظیم مستقیم را بر اساس گروه نشان می‌دهد. دسترسی هر گزینه به دستگاه، نسخهٔ ویندوز و سیاست‌های حساب بستگی دارد. تغییرها ابتدا به پیش‌نویس می‌روند. پیش از «اعمال» مقادیر را مرور کنید. اگر دستگاه یا مقدار عوض شده باشد ممکن است بازگردانی امکان‌پذیر نباشد.
 
 <!-- catalog:intro:end -->
 
@@ -42,9 +42,9 @@
 
 <!-- catalog:rows:begin -->
 
-هر کدام از ۳۹۰ ردیف زیر یک مدخل جست‌وجو است. بخش «پیوندها» صفحهٔ مربوط را در تنظیمات ویندوز باز می‌کند. مسیرهای دستی محل انجام کار را نشان می‌دهند. [گزارش آزمون‌ها](qa.md) و [جدول شرایط و مسیرها](coverage.md) جزئیات بیشتری دارند.
+هر کدام از ۴۲۲ ردیف زیر یک مدخل جست‌وجو است. بخش «پیوندها» صفحهٔ مربوط را در تنظیمات ویندوز باز می‌کند. مسیرهای دستی محل انجام کار را نشان می‌دهند. [گزارش آزمون‌ها](qa.md) و [جدول شرایط و مسیرها](coverage.md) جزئیات بیشتری دارند.
 
-## ۱۸۱ کنترل مستقیم
+## ۲۱۳ کنترل مستقیم
 
 | گروه | نام فارسی | نام انگلیسی | شناسه |
 |---|---|---|---|
@@ -77,6 +77,21 @@
 | دسترس‌پذیری | بیشترین سرعت کلیدهای ماوس | Mouse keys top speed | `accessibility.mouseKeysSpeed` |
 | دسترس‌پذیری | زمان رسیدن کلیدهای ماوس به بیشترین سرعت (میلی‌ثانیه) | Mouse keys time to top speed (ms) | `accessibility.mouseKeysRamp` |
 | دسترس‌پذیری | نمایش محل لمس (۰ خاموش، ۱ روشن، ۲ بزرگ‌تر) | Touch feedback (0 off, 1 on, 2 larger) | `accessibility.touchFeedback` |
+| دسترس‌پذیری | فاصلهٔ چشمک‌زدن نشانگر متن (میلی‌ثانیه، ۰ یعنی بدون چشمک) | Text cursor blink time (ms, 0 never) | `accessibility.caretBlink` |
+| دسترس‌پذیری | مدت نگه داشتن کلید تا پذیرفته شدن (میلی‌ثانیه) | Time to hold a key before it counts (ms) | `accessibility.slowKeysTime` |
+| دسترس‌پذیری | تأخیر فیلتر کلیدها پیش از تکرار کلید (میلی‌ثانیه) | Filter keys delay before a held key repeats (ms) | `accessibility.repeatKeysDelay` |
+| دسترس‌پذیری | فاصلهٔ تکرارها در فیلتر کلیدها (میلی‌ثانیه) | Filter keys time between repeats (ms) | `accessibility.repeatKeysRate` |
+| دسترس‌پذیری | نادیده گرفتن فشردن دوبارهٔ همان کلید در این مدت (میلی‌ثانیه) | Ignore a repeated press of the same key within (ms) | `accessibility.bounceKeysTime` |
+| دسترس‌پذیری | خاموش شدن کلیدهای دسترس‌پذیری هنگام بیکاری | Turn off accessibility keys when idle | `accessibility.timeout` |
+| دسترس‌پذیری | مدت بیکاری تا خاموش شدن کلیدهای دسترس‌پذیری (دقیقه) | Idle time before accessibility keys turn off (minutes) | `accessibility.timeoutMinutes` |
+| دسترس‌پذیری | صدا هنگام خاموش شدن خودکار کلیدهای دسترس‌پذیری | Sound when accessibility keys turn off by themselves | `accessibility.timeoutSound` |
+| دسترس‌پذیری | هشدار دیداری برای صداها | Visual alerts for sounds | `accessibility.visualAlert` |
+| دسترس‌پذیری | محل چشمک زدن در هشدار دیداری | What flashes for visual alerts | `accessibility.visualAlertStyle` |
+| دسترس‌پذیری | پوستهٔ کنتراست بالا | High contrast theme | `accessibility.contrast` |
+| دسترس‌پذیری | میانبر پوستهٔ کنتراست (Alt چپ + Shift چپ + Print Screen) | Contrast theme shortcut (left Alt + left Shift + Print Screen) | `accessibility.contrastShortcut` |
+| دسترس‌پذیری | پرسیدن پیش از تغییر پوستهٔ کنتراست با میانبر | Ask before the shortcut changes the contrast theme | `accessibility.contrastConfirm` |
+| دسترس‌پذیری | صدای میانبر پوستهٔ کنتراست | Sound when the contrast theme shortcut is used | `accessibility.contrastSound` |
+| دسترس‌پذیری | نمایش بازخورد ژست‌های لمسی | Visual feedback for touch gestures | `accessibility.gestureFeedback` |
 | برنامه‌ها | نمایش پسوند نام فایل‌ها | Show file name extensions | `explorer.showExtensions` |
 | برنامه‌ها | نمایش فایل‌ها و پوشه‌های پنهان | Show hidden files and folders | `explorer.showHidden` |
 | برنامه‌ها | انتخاب فایل‌ها با کادر انتخاب | Use checkboxes to select items | `explorer.checkboxes` |
@@ -129,6 +144,12 @@
 | دستگاه‌ها | حساسیت پد لمسی | Touchpad sensitivity | `touchpad.sensitivity` |
 | دستگاه‌ها | سرعت نشانگر پد لمسی | Touchpad cursor speed | `touchpad.speed` |
 | دستگاه‌ها | رادیوی بلوتوث | Bluetooth radio | `radio.bluetooth` |
+| دستگاه‌ها | نمایش جلوهٔ دیداری هنگام استفاده از قلم | Show visual effects when using a pen | `pen.visualEffects` |
+| دستگاه‌ها | نمایش نشانگر هنگام استفاده از قلم | Show a cursor when using a pen | `pen.cursor` |
+| دستگاه‌ها | شدت بازخورد لرزشی پد لمسی (درصد) | Haptic feedback strength (%) | `touchpad.feedbackStrength` |
+| دستگاه‌ها | حساسیت کلیک پد لمسی (درصد) | Touchpad click sensitivity (%) | `touchpad.clickForce` |
+| دستگاه‌ها | عرض گوشهٔ راست‌کلیک (درصد، ۰ یعنی پیش‌فرض دستگاه) | Width of the right-click corner (%, 0 device default) | `touchpad.zoneWidth` |
+| دستگاه‌ها | ارتفاع گوشهٔ راست‌کلیک (درصد، ۰ یعنی پیش‌فرض دستگاه) | Height of the right-click corner (%, 0 device default) | `touchpad.zoneHeight` |
 | نمایشگر | هموارسازی لبه‌های حروف | Smooth font edges | `display.smoothing` |
 | نمایشگر | کنتراست متن ClearType | ClearType text contrast | `display.clearTypeContrast` |
 | نمایشگر | استفاده از ClearType در هموارسازی حروف | Use ClearType when smoothing fonts | `display.clearType` |
@@ -153,6 +174,8 @@
 | زمان و زبان | نمایش صفر پیش از ممیز | Show a leading zero for decimals | `region.leadingZero` |
 | زمان و زبان | قالب نمایش عدد منفی | Negative number format | `region.negativeFormat` |
 | زمان و زبان | جایگزینی شکل ارقام در برنامه‌های سازگار | Digit substitution in supported apps | `region.digitShape` |
+| زمان و زبان | زبان ورودی جداگانه برای پنجرهٔ هر برنامه | Separate input language for each app window | `keyboard.perWindowInput` |
+| زمان و زبان | استفاده از نوار زبان دسکتاپ | Use the desktop language bar | `keyboard.languageBar` |
 | شبکه و اینترنت | شناسایی خودکار پروکسی شبکهٔ محلی | Automatically detect LAN proxy settings | `proxy.autoDetect` |
 | شبکه و اینترنت | رادیوی وای‌فای | Wi-Fi radio | `radio.wifi` |
 | شخصی‌سازی | پویانمایی فهرست‌های کشویی | Animate drop-down lists | `effects.comboAnimation` |
@@ -179,6 +202,8 @@
 | شخصی‌سازی | نمایش همهٔ سنجاق‌ها در شروع | Show all pins in Start | `start.allPins` |
 | شخصی‌سازی | نمایش آیکون‌های دسکتاپ | Show desktop icons | `desktop.showIcons` |
 | شخصی‌سازی | پنهان کردن خودکار نوار وظیفه | Automatically hide the taskbar | `taskbar.autoHide` |
+| شخصی‌سازی | فاصلهٔ افقی آیکون‌های دسکتاپ (پیکسل) | Horizontal desktop icon spacing (px) | `effects.iconSpacingX` |
+| شخصی‌سازی | فاصلهٔ عمودی آیکون‌های دسکتاپ (پیکسل) | Vertical desktop icon spacing (px) | `effects.iconSpacingY` |
 | سیستم | بوق هشدار سیستم | System warning beep | `system.beep` |
 | سیستم | چیدمان خودکار پنجره‌ها | Snap windows | `system.arrange` |
 | سیستم | چسباندن پنجره با کشیدن به لبهٔ نمایشگر | Snap by dragging to a screen edge | `system.dock` |
@@ -229,6 +254,13 @@
 | سیستم | مقیاس روشنایی حالت صرفه‌جویی هنگام اتصال به برق (درصد) | Energy saver brightness scale when plugged in (%) | `power.saverBrightnessPlugged` |
 | سیستم | مقیاس روشنایی حالت صرفه‌جویی با باتری (درصد) | Energy saver brightness scale on battery (%) | `power.saverBrightnessBattery` |
 | سیستم | آستانهٔ فعال شدن صرفه‌جویی انرژی با باتری (درصد) | Energy saver threshold on battery (%) | `power.saverThresholdBattery` |
+| سیستم | جلوگیری از گرفتن تمرکز توسط برنامه‌ها پس از تایپ یا کلیک (میلی‌ثانیه) | Keep apps from taking focus after you type or click (ms) | `system.focusProtection` |
+| سیستم | ضخامت لبهٔ پنجره برای تغییر اندازه | Width of window borders for resizing | `system.borderWidth` |
+| سیستم | زمان تا «پاسخ نمی‌دهد» شدن برنامه (میلی‌ثانیه) | Time before an app counts as not responding (ms) | `system.hungAppTime` |
+| سیستم | زمان انتظار برای بسته شدن برنامه‌ها هنگام خاموش شدن (میلی‌ثانیه) | Wait for apps to close at shutdown (ms) | `system.closeAppTime` |
+| سیستم | روشن بودن محافظ صفحه | Turn on the screen saver | `system.screenSaver` |
+| سیستم | درخواست ورود پس از پایان محافظ صفحه | Ask for sign-in when the screen saver ends | `system.screenSaverLock` |
+| سیستم | نادیده گرفتن ورودی شبیه‌سازی‌شده در زمان‌سنج محافظ صفحه | Ignore simulated input for the screen saver timer | `system.ignoreSimulatedInput` |
 
 ## ۷ گروه اطلاعات خواندنی
 
