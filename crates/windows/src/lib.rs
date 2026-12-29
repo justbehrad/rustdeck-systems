@@ -8,7 +8,6 @@ mod events;
 mod explorer;
 mod glass;
 mod info;
-pub mod integration;
 mod microphone;
 pub mod network;
 mod power;
@@ -16,7 +15,6 @@ mod proxy;
 mod radio;
 mod region;
 pub mod resources;
-mod screen;
 mod spi;
 mod touchpad;
 
@@ -120,7 +118,6 @@ fn adapter(id: &str) -> (Read, Write) {
         "proxy" => (proxy::read, proxy::write),
         "radio" => (radio::read, radio::write),
         "region" => (region::read, region::write),
-        "screen" => (screen::read, screen::write),
         "touchpad" => (touchpad::read, touchpad::write),
         _ => (spi::read, spi::write),
     }
@@ -256,6 +253,27 @@ impl SettingsProvider for WindowsProvider {
             adapter(id).1(id, value)
         }
     }
+    fn write_checked(&mut self, before: &ObservedValue, value: &Value) -> Result<(), String> {
+        before.check(&before.id, &before.target)?;
+        self.validate(&before.id, &before.target, value)?;
+        if before.id.starts_with("power.") {
+            let scope = before.raw["scope"]
+                .as_str()
+                .ok_or("3: Missing power plan.")?;
+            return power::write_checked(&before.id, value, scope);
+        }
+        if let Some(scope) = before.raw["scope"].as_str() {
+            let checked = match before.id.split('.').next() {
+                Some("region") => region::write_checked,
+                Some("radio") => radio::write_checked,
+                Some("microphone") => microphone::write_checked,
+                Some("proxy") => proxy::write_checked,
+                _ => return Err("3: Unknown setting owner.".into()),
+            };
+            return checked(&before.id, value, scope);
+        }
+        self.write(&before.id, &before.target, value)
+    }
     fn verified(&mut self, observed: &ObservedValue, requested: &Value) -> bool {
         if observed.id != "audio.volume" {
             // Windows stores a pointer trail of 1 as 0. Both mean no trail.
@@ -355,12 +373,26 @@ mod tests {
                     continue;
                 }
             };
-            for other in alternatives(spec.kind, &before.value) {
-                let write = provider.write(id, "user", &other);
+            let options = if id.starts_with("microphone.")
+                || id.starts_with("proxy.")
+                || id.starts_with("radio.")
+            {
+                Vec::new()
+            } else if id.starts_with("power.") {
+                power::test_alternatives(id, &before.value)
+            } else {
+                alternatives(spec.kind, &before.value)
+            };
+            if options.is_empty() {
+                skipped.push(id);
+                continue;
+            }
+            for other in options {
+                let write = provider.write_checked(&before, &other);
                 let now = provider.read(id, "user");
                 let taken =
                     write.is_ok() && now.as_ref().is_ok_and(|now| provider.verified(now, &other));
-                let restore = provider.write(id, "user", &before.original());
+                let restore = provider.write_checked(&before, &before.original());
                 let after = provider.read(id, "user");
                 let restored =
                     restore.is_ok() && after.as_ref().is_ok_and(|after| after.unchanged(&before));

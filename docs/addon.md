@@ -2,9 +2,13 @@
 
 RustDeck runs in its own window. RustyFiles manages the versioned program directory and launches the same Windows application as the portable package. The matching RustDeck theme changes the host palette separately. It requests the host's glass backdrop when applied.
 
+## Add-on ownership
+
+The add-on omits the installer, uninstaller and console. It never uses the standalone GitHub updater. Optional network tests contact Microsoft or Cloudflare only when selected. The application reads supported current-user preferences. Applying changes can write account values, power and regional preferences, microphone mute, LAN discovery or radio state. Turning on proxy discovery can cause Windows to discover a network proxy. Removal leaves the chosen Windows settings, exports and local data under `%LOCALAPPDATA%\ControlSurface\v1`. Review History before removal.
+
 ## Check the installed version
 
-Open **Preferences → About** in RustDeck 0.2.0 to check the application version, credits and license information. The new controls and tools ship inside the desktop add-on. The separate [portable package](https://github.com/justbehrad/rustdeck-systems/releases) includes the `rustdeck.com` console for commands such as `resources --json`.
+Open **Preferences → About** in RustDeck 0.3.0 to check the application version, credits and license information. The new controls and tools ship inside the desktop add-on. The separate [portable package](https://github.com/justbehrad/rustdeck-systems/releases) includes the `rustdeck.com` console for commands such as `resources --json`.
 
 For a read-only check after opening the add-on, choose **Home → All controls** to browse the direct settings. Open **Home → Performance** to see local CPU and memory readings, then leave the page to stop sampling. In **Network & internet → Subnet**, calculate `192.0.2.42/27` or `2001:db8::1/64` offline. If you have two saved profiles, **Profiles → Compare** shows differences without applying either profile.
 

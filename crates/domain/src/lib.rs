@@ -125,6 +125,10 @@ impl Run {
 pub trait SettingsProvider {
     fn read(&mut self, id: &str, target: &str) -> Result<ObservedValue, String>;
     fn write(&mut self, id: &str, target: &str, value: &Value) -> Result<(), String>;
+    /// A scoped adapter must bind the write to the owner shown at review time.
+    fn write_checked(&mut self, before: &ObservedValue, value: &Value) -> Result<(), String> {
+        self.write(&before.id, &before.target, value)
+    }
     fn validate(&mut self, id: &str, _target: &str, value: &Value) -> Result<(), String> {
         validate_write(id, value)
     }
@@ -201,6 +205,9 @@ pub fn needs_confirmation(change: &DraftChange) -> bool {
 /// Why this change needs an acknowledgement of its own, unless it is about loudness.
 pub fn caution(change: &DraftChange) -> Option<Caution> {
     let (reason, when) = settings::find(&change.before.id)?.caution?;
+    if matches!(reason, Caution::Proxy | Caution::Connection) {
+        return (change.value != change.before.value).then_some(reason);
+    }
     (change.value == when && change.before.value != when).then_some(reason)
 }
 

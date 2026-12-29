@@ -45,6 +45,10 @@ pub enum Caution {
     Connection,
     /// The computer or the account is less protected.
     Protection,
+    /// Unmuting the default input can expose sound to apps with microphone access.
+    Microphone,
+    /// LAN auto-discovery affects which proxy Windows uses.
+    Proxy,
 }
 
 #[derive(Debug, Clone, Copy)]

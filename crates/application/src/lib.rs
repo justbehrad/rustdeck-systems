@@ -307,6 +307,12 @@ impl Engine {
             if needs_confirmation(change) && !confirmed {
                 return Err(match domain::caution(change) {
                     None => "4: Confirm the volume increase or unmute separately.",
+                    Some(domain::Caution::Microphone) => {
+                        "4: Confirm enabling the default microphone separately."
+                    }
+                    Some(domain::Caution::Proxy) => {
+                        "4: Confirm changing LAN proxy discovery separately."
+                    }
                     Some(domain::Caution::Input) => {
                         "4: Confirm the change to typing or pointing separately."
                     }
@@ -378,10 +384,13 @@ impl Engine {
                 item.status = "failed".into();
                 item.error = Some(e);
             } else {
-                let write = p.write(&b.id, &b.target, &item.requested);
+                let write = p.write_checked(b, &item.requested);
                 let readback = read(p, &b.id, &b.target);
                 match (write, readback) {
-                    (Ok(()), Ok(now)) if p.verified(&now, &item.requested) => {
+                    (Ok(()), Ok(now))
+                        if b.raw.get("scope") == now.raw.get("scope")
+                            && p.verified(&now, &item.requested) =>
+                    {
                         if b.id == "audio.volume" {
                             levels.insert(b.target.clone(), now.clone());
                         }

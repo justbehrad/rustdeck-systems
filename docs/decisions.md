@@ -10,10 +10,10 @@ The window sends structured commands to an MTA worker. Sequence numbers suppress
 
 ## Changes and recovery
 
-Rust domain types constrain settings, targets, drafts and profiles. The Windows adapter uses SystemParametersInfo and Core Audio for writes and reads back the result. GUI and CLI use the application engine, which checks current values and device identity, serializes writes and records individual outcomes. A multi-setting run can partially succeed. Undo reviews eligible items against live values. An interrupted write is never silently replayed.
+Rust domain types constrain settings, targets, drafts and profiles. The Windows adapter uses SystemParametersInfo, Core Audio, power, shell, regional, WinINet, radio and fixed current-user preference interfaces for writes and reads back the result. GUI and CLI use the application engine, which checks current values and device identity, serializes writes and records individual outcomes. A multi-setting run can partially succeed. Undo reviews eligible items against live values. An interrupted write is never silently replayed.
 
 Windows SQLite backs per-user state. The independent ControlSurface storage name lets profiles survive a display-name change. Keep the entire data directory together when backing up. The catalog is built from checked-in rows and parallel Persian and English resources. Only known routes are handed to Windows.
 
 ## Distribution
 
-The portable package includes a console launcher. The RustyFiles ZIP has the same GUI, DLL and runtime assets with rustdeck.exe at its root. The theme is a separate host palette. GitHub Actions uses the locked source tree for each tag and only its release job can upload assets. No updater, resident service or startup task is installed.
+The portable package includes a console launcher. The RustyFiles ZIP has the same GUI, DLL and runtime assets with rustdeck.exe at its root. The theme is a separate host palette. GitHub Actions uses the locked source tree for each tag and only its release job can upload assets. The opt-in GitHub update check runs inside the standalone app. RustyFiles owns add-on updates. No resident service or startup task is installed.

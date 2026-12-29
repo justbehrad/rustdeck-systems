@@ -21,6 +21,7 @@ pub struct App {
     pub pins: Vec<String>,
     pub editing_pins: bool,
     pub control_filter: usize,
+    pub control_status: usize,
     pub look: Value,
     pub page: String,
     pub back: Vec<String>,
@@ -69,6 +70,7 @@ impl App {
             pins: saved,
             editing_pins: false,
             control_filter: 0,
+            control_status: 0,
             profiles: vec![],
             runs: vec![],
             obs: BTreeMap::new(),
@@ -77,12 +79,7 @@ impl App {
             target: String::new(),
             fa: false,
             look: Value::Null,
-            page: if std::env::args().any(|a| a == "--settings") {
-                "preferences"
-            } else {
-                "home"
-            }
-            .into(),
+            page: "home".into(),
             back: vec![],
             forward: vec![],
             focus: String::new(),
@@ -110,6 +107,7 @@ impl App {
             )
             .ok(),
         };
+        s.page = opening_page(&s.prefs, std::env::args().any(|a| a == "--settings")).into();
         s.appearance();
         s.refresh();
         s.power_change(s.battery)?;
@@ -172,6 +170,10 @@ impl App {
         self.editing_pins = false;
     }
     pub(crate) fn refresh_audio(&mut self) {
+        self.obs.insert(
+            "microphone.mute".into(),
+            self.provider.read("microphone.mute", "user"),
+        );
         let result = self.provider.outputs();
         let why = result.as_ref().err().cloned();
         self.outputs = result.unwrap_or_default();
@@ -200,6 +202,16 @@ impl App {
             .iter()
             .filter(|e| e.kind == "direct" && e.category != "audio")
         {
+            if entry.id.starts_with("radio.")
+                && !matches!(
+                    self.page.as_str(),
+                    "controls" | "devices" | "network" | "profiles" | "editor" | "diagnostics"
+                )
+                && !self.pins.iter().any(|id| id == entry.id)
+            {
+                self.obs.remove(entry.id);
+                continue;
+            }
             self.obs
                 .insert(entry.id.into(), self.provider.read(entry.id, "user"));
         }
@@ -524,13 +536,19 @@ impl App {
             "nav" if arg == "controls" => {
                 self.go("controls");
                 self.control_filter = 0;
+                self.control_status = 0;
                 self.refresh();
             }
             "controlFilter" => self.control_filter = idx,
+            "controlStatus" if idx < 4 => self.control_status = idx,
             "nav" => {
                 if let Some(e) = catalog::find(arg) {
                     if e.category == "network" {
-                        self.net.tab = if e.kind == "link" { 4 } else { 0 };
+                        self.net.tab = if matches!(e.kind, "link" | "direct") {
+                            4
+                        } else {
+                            0
+                        };
                     }
                     self.go(e.category);
                     self.focus = arg.into();
@@ -608,6 +626,34 @@ impl App {
                     self.undo_plan(&id)?
                 }
             }
+            "defaults" => match arg {
+                "review" => {
+                    let profile = self.defaults().cloned().ok_or_else(|| {
+                        self.t(
+                            "Select a saved profile first.",
+                            "ابتدا پروفایل ذخیره‌شده را انتخاب کنید.",
+                        )
+                    })?;
+                    self.profile(profile)?;
+                }
+                "select" => {
+                    let name = if idx == 0 {
+                        None
+                    } else {
+                        Some(
+                            self.profiles
+                                .iter()
+                                .filter(|p| !p.settings.is_empty())
+                                .nth(idx - 1)
+                                .ok_or("2: Missing profile")?
+                                .name
+                                .clone(),
+                        )
+                    };
+                    self.set_defaults(name.as_deref())?;
+                }
+                _ => return Err("2: Unknown defaults command.".into()),
+            },
             "reviewProfile" => {
                 if let Some(p) = self.profiles.get(n).cloned() {
                     self.profile(p)?
@@ -661,6 +707,7 @@ impl App {
             "hist" => self.history_action(a, val)?,
             "pref" => {
                 self.prefs[arg] = match arg {
+                    "opening" => json!(OPENING_PAGES.get(idx).ok_or("2: Invalid start page")?),
                     "lang" => json!(["auto", "en", "fa"].get(idx)),
                     "theme" => json!(["auto", "light", "dark", "system"].get(idx)),
                     "material" => json!(["auto", "solid", "mica", "acrylic", "glass"].get(idx)),
@@ -670,7 +717,8 @@ impl App {
                         )?;
                         json!(idx)
                     }
-                    _ => json!(val == "true"),
+                    "updates" | "accent" | "motion" | "compact" => json!(val == "true"),
+                    _ => return Err("2: Unknown preference.".into()),
                 };
                 self.engine.put("preferences", &self.prefs)?;
                 self.appearance();
@@ -736,6 +784,11 @@ impl App {
             return e.into();
         }
         let reason = match e.chars().next() {
+            Some('3') if e.contains("No saved Windows preference") => {
+                "ابتدا یک بار این گزینه را در ویندوز تنظیم کنید."
+            }
+            Some('3') if e.contains("touchpad") => "پد لمسی سازگار یا قابلیت لازم پیدا نشد.",
+            Some('3') if e.contains("microphone") => "میکروفون پیش‌فرض فعال پیدا نشد.",
             Some('3') if e.contains("custom value") => {
                 "ویندوز مقداری سفارشی گزارش می‌کند که از اینجا قابل بازگردانی نیست."
             }
@@ -746,5 +799,70 @@ impl App {
             _ => "عملیات کامل نشد. عیب‌یابی را بررسی کنید.",
         };
         format!("{reason}\n\u{2066}{e}\u{2069}")
+    }
+}
+
+pub const OPENING_PAGES: &[&str] = &[
+    "home",
+    "controls",
+    "profiles",
+    "network",
+    "resources",
+    "system",
+    "devices",
+    "audio",
+    "display",
+    "personalization",
+    "accessibility",
+    "diagnostics",
+];
+fn opening_page(prefs: &Value, settings: bool) -> &'static str {
+    if settings {
+        return "preferences";
+    }
+    OPENING_PAGES
+        .iter()
+        .copied()
+        .find(|p| prefs["opening"] == *p)
+        .unwrap_or("home")
+}
+impl App {
+    pub fn defaults(&self) -> Option<&Profile> {
+        let name = self.prefs["defaults"].as_str()?;
+        self.profiles
+            .iter()
+            .find(|p| p.name == name && !p.settings.is_empty())
+    }
+    pub fn set_defaults(&mut self, name: Option<&str>) -> Fallible<()> {
+        let mut next = self.prefs.clone();
+        next["defaults"] = json!(name);
+        self.engine.put("preferences", &next)?;
+        self.prefs = next;
+        Ok(())
+    }
+}
+#[cfg(test)]
+mod opening_tests {
+    use super::*;
+    #[test]
+    fn opening_pages_are_local_and_settings_flag_wins() {
+        assert_eq!(
+            opening_page(&json!({"opening":"network"}), false),
+            "network"
+        );
+        assert_eq!(
+            opening_page(&json!({"opening":"network"}), true),
+            "preferences"
+        );
+        for bad in [
+            "apply",
+            "ed:save",
+            "delete:0",
+            "open:gaming",
+            "https://example.com",
+            "",
+        ] {
+            assert_eq!(opening_page(&json!({"opening":bad}), false), "home");
+        }
     }
 }

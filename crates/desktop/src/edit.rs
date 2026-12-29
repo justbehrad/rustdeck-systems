@@ -504,6 +504,9 @@ impl App {
         if changed {
             self.save_rules(&rules)?
         }
+        if self.prefs["defaults"] == name {
+            self.set_defaults(None)?;
+        }
         self.engine.delete_profile(&name)?;
         self.edit.editing = None;
         self.edit.suggestions.retain(|n| n != &name);
@@ -617,6 +620,9 @@ impl App {
         let old = self.edit.old.replace(profile.name.clone());
         self.edit.name = profile.name.clone();
         if let Some(old) = old {
+            if self.prefs["defaults"] == old {
+                self.set_defaults((!profile.settings.is_empty()).then_some(profile.name.as_str()))?;
+            }
             let mut changed = false;
             for r in rules.iter_mut().filter(|r| r.profile == old) {
                 r.profile.clone_from(&profile.name);

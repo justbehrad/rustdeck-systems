@@ -25,11 +25,5 @@ jobs:
         run: |
           Write-Output 'LAB-BEGIN'
           cargo test -p deck-windows --locked -- --ignored --nocapture --test-threads=1 live_write_and_restore
-          Write-Output "LAB-END $LASTEXITCODE"
-          exit 0
-      - name: Script
-        run: |
-          Write-Output 'LAB-BEGIN'
-          if (Test-Path lab.ps1) { ./lab.ps1 *>&1 | Out-String -Width 220 -Stream }
+          if ($LASTEXITCODE -ne 0) { throw 'Settings lab failed.' }
           Write-Output 'LAB-END'
-          exit 0

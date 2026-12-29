@@ -3,51 +3,72 @@
 [![Windows x64](https://github.com/justbehrad/rustdeck-systems/actions/workflows/windows.yml/badge.svg)](https://github.com/justbehrad/rustdeck-systems/actions/workflows/windows.yml)
 [Downloads](https://github.com/justbehrad/rustdeck-systems/releases) · [RustyFiles add-on](docs/addon.md) · [Coverage](docs/coverage.md) · [QA](docs/qa.md) · [Contribute](CONTRIBUTING.md)
 
-Review Windows settings in English or Persian. Compare a draft with live values, apply selected changes and check which ones can still be undone. An experimental, unsigned Windows 11 x64 desktop app with a Rust engine, a native WPF view and a command line.
+**Windows 11 x64 · Rust engine · Native WPF interface · English and Persian**
+
+RustDeck lets you compare proposed settings with live Windows values, apply selected changes together and review what can still be restored. Save a setup as a profile, switch between a desk and a laptop configuration, or check a connection without leaving the app.
+
+Created by **[Behrad Ghasemi (@justbehrad)](https://github.com/justbehrad)**. Project credits include **ParsaESC** and **Danyal**. See [contributors](https://github.com/justbehrad/rustdeck-systems/graphs/contributors) and [next work](NEXT.md).
 
 ![Three changes under review in Devices](docs/screenshots/mouse-review.png)
 
-## Start here
+## Choose a download
 
-1. Download the **portable-x64** ZIP from Releases. Compare its SHA-256 with the published SHA256SUMS.txt. Extract the entire archive and open **rustdeck.exe** as a standard user.
-2. Open **Home → All controls** for the direct settings or press **Ctrl+K** and search for a setting. Try **Pointer speed**. Adjust it, open **Review changes** and compare the values. **Discard** cancels the draft. **Apply** changes Windows.
-3. Save a profile, pin a control or review a previous run under **History**. A later external change can make a restore unsafe. Check the current value before proceeding.
+[Open the latest release](https://github.com/justbehrad/rustdeck-systems/releases/latest). These experimental builds are unsigned. Compare the downloaded file with the SHA-256 in `SHA256SUMS.txt`.
 
-Switch languages in **Preferences**. The layout mirrors for right-to-left input. [Persian quick start](docs/fa-IR.md) · [Full catalog in Persian](docs/features-fa.md) · [Contributor agent guide](AGENTS.md)
+| Package | Use it for | Updates |
+|---|---|---|
+| `*-setup-x64.exe` | Install for your account, with a Start menu entry and optional desktop shortcut | Open Preferences → About. Download and installation require a separate action. |
+| `*-portable-x64.zip` | Extract all files, then run `rustdeck.exe` or `rustdeck.com` | Download the next release and extract it into a fresh folder. |
+| `rustdeck-*-x64.zip` | RustyFiles add-on with its own desktop window | RustyFiles manages add-on versions. |
+| `RustDeck-Theme-*.zip` | Matching appearance for RustyFiles | Separate host theme. |
 
-![Persian light mode](docs/screenshots/home-fa-light.png)
+## Try a change
 
-### New in 0.2.0
+1. Open **Home → All controls** and choose **Available**. Press **Ctrl+K** to find **Pointer speed**. Adjust it and compare the old and new values in **Review**. Choose **Discard** to try the workflow without changing Windows.
+2. Open **Profiles → Capture** to save settings. Pick **My defaults** to put one profile on Home for review. Compare any two saved profiles and filter differences. Power rules can suggest a profile while RustDeck is running. Nothing applies automatically.
+3. **Apply** checks current values again, writes selected changes and reads the results back. A group can partially succeed. **History** offers selective undo when the original target and verified value still match.
+4. Choose the opening page in **Preferences → Startup**. The optional installer shortcut uses **Ctrl+Alt+D**. **Win+I** continues to open Windows Settings.
 
-- **Profiles → Compare** appears once you have two saved profiles. Choose a pair, swap sides or turn on **Differences only**. Comparing leaves your draft and Windows settings unchanged. Portable audio slots from different exports stay separate because their numbers cannot identify the same device.
-- **Home → Performance** shows CPU usage, physical memory and uptime. It samples locally while the page is open and keeps up to 60 recent samples in memory. CPU usage needs two readings.
-- **Network & internet → Subnet** calculates IPv4 and IPv6 ranges offline. Try `192.0.2.42/27` and choose **Calculate** to see the network `192.0.2.32/27` and 30 host addresses. Try `2001:db8::1/64` for IPv6. Copy a single result or the entire calculation.
-- **Preferences → About** shows the version, licenses, project links and credits for **Behrad Ghasemi**, **ParsaESC** and **Danyal**.
+Switch languages under Preferences. [Persian quick start](docs/fa-IR.md) · [Full catalog in Persian](docs/features-fa.md) · [Agent guide](AGENTS.md)
 
-### What you can change
+![Two example profiles, compared without changing Windows](docs/screenshots/compare.png)
 
-| Area | Direct controls | Examples |
+## What you can change in 0.3.0
+
+**181 direct controls** are registered across ten areas. The [390-entry catalog](docs/coverage.md) also contains 179 Windows links, 7 information groups, 4 manual paths and 19 navigation entries. Hardware, policy, OS build and existing user preferences determine which controls are available. The filter shows the count for the current machine.
+
+| Area | Controls | Examples |
 |---|---:|---|
-| Devices | 25 | Pointer speed, precision and trails, button swap, double-click and drag distance, ClickLock, wheel behavior and keyboard repeat |
-| Audio | 2 | Volume and mute for a selected output |
-| Accessibility | 29 | Sticky, Toggle, Filter and Mouse keys with their shortcuts and sounds, touch feedback, caret width, focus borders, animation preference, message duration |
-| Personalization | 15 | Window animation, icon labels, menu alignment, hover highlights and classic title bars |
-| System | 15 | Screen and sleep timeouts, window arrangement, snap resizing, hover activation, taskbar flash count and screen saver wait |
-| Display | 4 | Font smoothing, ClearType, its contrast and subpixel order |
+| System | 50 | Active power plan, sleep, CPU policy, lid and button actions, window snapping |
+| Devices | 39 | Precision touchpad, Bluetooth, pointer and wheel behavior, keyboard repeat, AutoPlay |
+| Accessibility | 29 | Sticky, Toggle, Filter and Mouse Keys, notifications and focus borders |
+| Personalization | 24 | Light and dark modes, transparency, Start, taskbar and animation |
+| Time and language | 16 | Regional formats, typing preferences and touch keyboard |
+| Apps | 10 | File Explorer extensions, hidden items, thumbnails and selection |
+| Display | 6 | ClearType, font smoothing and power plan brightness policy |
+| Audio | 3 | Selected output volume and mute, default microphone mute |
+| Gaming | 2 | Game Mode and Game Bar controller access |
+| Network | 2 | Wi-Fi radio and automatic LAN proxy detection |
 
-Release 0.2.0 has 52 of these controls. The other 38 are in the current source and will ship with the next release. The [route matrix](docs/coverage.md) lists all 299 catalog entries, including read-only details, manual paths and links to Windows Settings. Some destinations depend on hardware or Windows edition. Windows controls default app selection. Individual snap behaviors depend on window arrangement being enabled.
+Radio changes can interrupt connectivity. Only a single unambiguous supported radio is eligible. Microphone controls use endpoint state without recording. Proxy discovery can change network routing. Supported account preferences use fixed existing Windows values. Settings that cannot be read safely stay unavailable. Some shell changes require reopening a window.
 
-![All controls with the category selector](docs/screenshots/all-controls.png)
+### Monitor performance
+
+**Home → Performance** samples CPU and physical memory once per second while visible. Pause the graph or leave the page to clear the 60-sample history. The first CPU reading establishes a baseline. No performance samples are uploaded.
 
 ### Network and appearance
 
-**Network & internet** includes local adapter health, IP and DNS information, a transfer-time calculator and a traffic graph. Start monitoring to compare upload and download, switch units or time ranges, pause, reset or copy samples as CSV. Usage alerts are advisory and count only monitored traffic. Windows handles changes to connections, DNS and proxy settings.
+**Network & internet** includes local adapter health, IP and DNS information, a transfer-time calculator and a traffic graph. Start monitoring to compare upload and download, switch units or time ranges, pause, reset or copy samples as CSV. Usage alerts are advisory and count only monitored traffic. Calculate IPv4 or IPv6 subnets offline. Windows still handles DNS, manual proxy servers and VPN configuration.
 
-![Connection checks and network navigation](docs/screenshots/connection-tests.png)
+![Offline IPv4 subnet calculation](docs/screenshots/subnet.png)
 
 The optional DNS test resolves www.microsoft.com through Windows. The HTTPS test requests Microsoft headers. The download test retrieves a 5 MB sample from speed.cloudflare.com. These services can see requests and source addresses. Data charges may apply.
 
 **Preferences → Window material** includes Solid, Mica, Acrylic and Liquid glass. Automatic uses the host appearance when available and otherwise requests Mica. Liquid glass processes desktop imagery locally on the GPU and can exclude the window from screen recordings. Availability depends on Windows, graphics support and accessibility preferences.
+
+### Update checks and privacy
+
+Checks are off by default. **Check now** contacts GitHub. If enabled, automatic checks run shortly after startup and daily while open. GitHub sees your source address. The installed app validates release metadata, download size and SHA-256 before handing the installer to Windows. These checks cannot protect against a compromised publisher account. No background service or startup task is installed. RustyFiles builds disable this updater.
 
 ### Console
 
@@ -72,21 +93,24 @@ Local data lives under `%LOCALAPPDATA%\ControlSurface\v1`. Back up this director
 
 ## Build from source
 
-Use Windows 11 x64, PowerShell 7, .NET Framework 4.8 with its built-in x64 C# compiler and WPF, rustup and x64 MinGW GNU windres on PATH. Local checks used Rust 1.100.1 and windres 2.36.1. The build script compiles the view DLL, embeds the manifest and icon and copies the fonts.
+Use Windows 11 x64, PowerShell 7, Python 3 for fixtures and catalog checks, NSIS 3 for setup, .NET Framework 4.8 with its built-in x64 C# compiler and WPF, rustup and x64 MinGW GNU windres on PATH. Use the stable GNU toolchain below. The build script compiles the view DLL, embeds the manifest and icon and copies the fonts.
 
 ```powershell
 rustup toolchain install stable-x86_64-pc-windows-gnu --force-non-host --profile minimal --component rustfmt,clippy
 rustup override set stable-x86_64-pc-windows-gnu
+python scripts/catalog-docs.py --check
 cargo fmt --all -- --check
 cargo clippy --workspace --all-targets --locked -- -D warnings
 cargo test --workspace --locked
 cargo build --workspace --release --locked
+./tests/acceptance/UpdaterTests.ps1
+./tests/acceptance/capture.ps1
 ./packaging/package.ps1 -SkipBuild
 ./packaging/test-addon.ps1
 ./target/release/rustdeck.exe
 ```
 
-See [engineering decisions](docs/decisions.md) and [the add-on guide](docs/addon.md) for the architecture, separate RustyFiles theme and isolated store testing. Tagged builds publish the three ZIPs and checksums from GitHub Actions. A release does not confer store approval.
+See [engineering decisions](docs/decisions.md) and [the add-on guide](docs/addon.md) for the architecture, separate RustyFiles theme and isolated store testing. Tagged builds publish the installer, three ZIPs and checksums from GitHub Actions. A release does not confer store approval.
 
 ## License
 

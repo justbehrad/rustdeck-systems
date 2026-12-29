@@ -9,11 +9,14 @@ struct TestProvider {
     vanish: String,
     writes: Vec<String>,
     after_write: Option<(&'static str, &'static str, Value)>,
+    active_plan: Option<&'static str>,
 }
 impl TestProvider {
     fn set(&mut self, id: &str, target: &str, value: Value) {
         let raw = if id == "audio.volume" {
             json!(value.as_f64().unwrap() / 100.)
+        } else if id.starts_with("power.") {
+            json!({"scope": self.active_plan.unwrap_or("balanced"), "value":value})
         } else {
             value.clone()
         };
@@ -310,7 +313,7 @@ fn retention_preserves_recent_and_clear_does_not_change_devices() {
 }
 
 #[test]
-fn a_caution_applies_to_one_switch_position() {
+fn cautions_cover_both_network_transitions_and_only_risky_input_positions() {
     let mut warned = 0;
     for spec in domain::settings::all() {
         let Some((reason, when)) = spec.caution else {
@@ -328,7 +331,12 @@ fn a_caution_applies_to_one_switch_position() {
         };
         assert_eq!(domain::caution(&change(!when, when)), Some(reason));
         assert!(domain::needs_confirmation(&change(!when, when)));
-        assert!(!domain::needs_confirmation(&change(when, !when)));
+        let both = matches!(reason, domain::Caution::Proxy | domain::Caution::Connection);
+        assert_eq!(domain::needs_confirmation(&change(when, !when)), both);
+        assert_eq!(
+            domain::caution(&change(when, !when)),
+            both.then_some(reason)
+        );
         assert!(!domain::needs_confirmation(&change(when, when)));
         warned += 1;
     }
@@ -392,4 +400,16 @@ fn undo_restores_a_scoped_value_and_respects_a_new_owner() {
         .unwrap();
     assert_eq!(undo.status, "verified");
     assert_eq!(plans.seconds, [("balanced", 900), ("saver", 60)].into());
+}
+
+#[test]
+fn same_requested_number_from_a_different_plan_is_not_proof_of_a_write() {
+    let (mut e, mut p, _dir) = setup();
+    p.set("power.sleepPlugged", "user", json!(600));
+    let change = p.draft("power.sleepPlugged", "user", json!(1200));
+    // The test double publishes a matching value under another owner after write.
+    p.active_plan = Some("other-plan");
+    let run = apply(&mut e, &mut p, &[change]);
+    assert_eq!(run.items[0].status, "uncertain");
+    assert!(e.undo_plan(&mut p, &run.id).unwrap().0.is_empty());
 }
