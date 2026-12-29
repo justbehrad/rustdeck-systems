@@ -70,6 +70,44 @@ effects.flatMenus	Flat menus in classic apps	native menus,flat menu style	Person
 effects.rightMenus	Right-align pop-up menus	menu alignment,menu drop direction	Personalization / Visual effects
 effects.hotTracking	Highlight items on hover	hot tracking,menu highlight	Personalization / Visual effects
 effects.gradientTitles	Gradient title bars in classic apps	window caption,gradient colors	Personalization / Visual effects
+mouse.precision	Enhance pointer precision	mouse acceleration,pointer acceleration,raw aim,gaming mouse	Devices / Mouse
+mouse.swapButtons	Swap left and right mouse buttons	left handed mouse,primary button,switch buttons	Devices / Mouse
+mouse.hoverScroll	Scroll inactive windows on hover	wheel routing,scroll inactive windows when hovering over them	Devices / Mouse
+mouse.clickLockTime	ClickLock hold time (ms)	click lock delay,hold before drag lock	Devices / Mouse
+mouse.doubleClickWidth	Double-click area width (px)	double click distance horizontal	Devices / Mouse
+mouse.doubleClickHeight	Double-click area height (px)	double click distance vertical	Devices / Mouse
+mouse.dragWidth	Horizontal distance before dragging starts (px)	drag threshold width,accidental drag	Devices / Mouse
+mouse.dragHeight	Vertical distance before dragging starts (px)	drag threshold height,accidental drag and drop	Devices / Mouse
+accessibility.stickyKeys	Sticky keys	one key at a time shortcuts,modifier keys	Accessibility / Keyboard and mouse keys
+accessibility.stickyShortcut	Sticky keys shortcut (Shift five times)	disable sticky keys popup,shift 5 times	Accessibility / Keyboard and mouse keys
+accessibility.toggleKeys	Toggle keys sounds	caps lock sound,num lock beep,scroll lock tone	Accessibility / Keyboard and mouse keys
+accessibility.toggleShortcut	Toggle keys shortcut (hold Num Lock)	num lock five seconds,toggle keys popup	Accessibility / Keyboard and mouse keys
+accessibility.filterKeys	Filter keys	ignore brief keystrokes,slow keys,bounce keys	Accessibility / Keyboard and mouse keys
+accessibility.filterShortcut	Filter keys shortcut (hold right Shift)	right shift eight seconds,filter keys popup	Accessibility / Keyboard and mouse keys
+accessibility.mouseKeys	Mouse keys	move pointer with keypad,numeric keypad mouse	Accessibility / Keyboard and mouse keys
+accessibility.mouseKeysShortcut	Mouse keys shortcut (left Alt + left Shift + Num Lock)	alt shift num lock,mouse keys popup	Accessibility / Keyboard and mouse keys
+accessibility.hideBackgrounds	Hide background images where possible	overlapped content,desktop wallpaper distraction,remove backgrounds	Accessibility / Visual preferences
+accessibility.audioDescription	Prefer audio descriptions in videos	described video,narrated scenes	Accessibility / Visual preferences
+display.clearType	Use ClearType when smoothing fonts	subpixel rendering,grayscale text antialiasing	Display / Text
+display.subpixelRgb	RGB subpixel order for ClearType (off for BGR)	bgr monitor,font smoothing orientation,color fringing	Display / Text
+system.screenSaverDelay	Screen saver wait time (seconds, 0 not set)	screen saver,screensaver timeout,idle time	System / Screen saver
+accessibility.stickySound	Sticky keys sound for modifier keys	modifier key sound,sticky keys audible feedback	Accessibility / Keyboard and mouse keys
+accessibility.stickyLock	Lock modifier key when pressed twice	sticky keys lock,tristate modifier	Accessibility / Keyboard and mouse keys
+accessibility.stickyTwoKeysOff	Turn off Sticky keys when two keys are pressed together	sticky keys two keys,cancel sticky keys	Accessibility / Keyboard and mouse keys
+accessibility.stickyShortcutSound	Sound when the Sticky keys shortcut is used	sticky keys siren,shift five times sound	Accessibility / Keyboard and mouse keys
+accessibility.toggleShortcutSound	Sound when the Toggle keys shortcut is used	toggle keys siren,num lock shortcut sound	Accessibility / Keyboard and mouse keys
+accessibility.filterClick	Filter keys click sound	key press click,filter keys audible click	Accessibility / Keyboard and mouse keys
+accessibility.filterShortcutSound	Sound when the Filter keys shortcut is used	filter keys siren,right shift shortcut sound	Accessibility / Keyboard and mouse keys
+accessibility.mouseKeysShortcutSound	Sound when the Mouse keys shortcut is used	mouse keys siren,alt shift num lock sound	Accessibility / Keyboard and mouse keys
+accessibility.mouseKeysModifiers	Hold Ctrl to speed up and Shift to slow down Mouse keys	mouse keys modifiers,precise keypad pointer	Accessibility / Keyboard and mouse keys
+accessibility.mouseKeysNumLock	Use Mouse keys when Num Lock is on	replace numbers,keypad pointer num lock	Accessibility / Keyboard and mouse keys
+accessibility.mouseKeysSpeed	Mouse keys top speed	keypad pointer speed,mouse keys maximum speed	Accessibility / Keyboard and mouse keys
+accessibility.mouseKeysRamp	Mouse keys time to top speed (ms)	mouse keys acceleration time,keypad pointer ramp	Accessibility / Keyboard and mouse keys
+accessibility.touchFeedback	Touch feedback (0 off, 1 on, 2 larger)	touch indicator,contact visualization,presentation touch circle	Accessibility / Touch
+power.screenOffPlugged	Turn off screen when plugged in (seconds, 0 never)	display timeout ac,monitor sleep	System / Power
+power.screenOffBattery	Turn off screen on battery (seconds, 0 never)	display timeout battery,laptop screen timeout	System / Power
+power.sleepPlugged	Sleep when plugged in (seconds, 0 never)	standby timeout ac,pc sleep time	System / Power
+power.sleepBattery	Sleep on battery (seconds, 0 never)	standby timeout battery,laptop sleep time	System / Power
 info.build	Windows build	version,os build	System / Specifications
 info.memory	Physical memory	ram,total ram	System / Specifications
 info.storage	Free space on system drive	disk,storage space	System / Storage
@@ -129,7 +167,7 @@ network-mobilehotspot	Mobile hotspot	tethering,share internet	Network & internet
 network-advancedsettings	Advanced network settings	network adapters,network reset	Network & internet / Advanced network settings
 network-cellular	Cellular & SIM	mobile data	Network & internet / Cellular & SIM
 win.personalization	Personalization settings	personalize windows	Personalization
-personalization-background	Desktop background	wallpaper	Personalization / Desktop background
+personalization-background	Desktop background	wallpaper,background	Personalization / Desktop background
 personalization-colors	Colors	dark mode,accent color	Personalization / Colors
 lockscreen	Lock screen	screen saver	Personalization / Lock screen
 personalization-start	Start menu	start layout	Personalization / Start menu

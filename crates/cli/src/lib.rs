@@ -180,14 +180,27 @@ fn resolve(settings: &mut [Setting], outputs: &[Output], mappings: &[String]) ->
     Ok(mapped)
 }
 
-fn drafts(provider: &mut dyn SettingsProvider, settings: Vec<Setting>) -> Result<Vec<DraftChange>> {
+/// Returns changes and, for a profile, the settings this computer cannot read.
+fn drafts(
+    provider: &mut dyn SettingsProvider,
+    settings: Vec<Setting>,
+) -> Result<(Vec<DraftChange>, Vec<String>)> {
     if settings.is_empty() {
         return Err("2: Empty profiles cannot be applied.".into());
     }
+    let single = settings.len() == 1;
     let mut changes = Vec::new();
+    let mut skipped = Vec::new();
     for Setting { id, target, value } in settings {
         domain::validate(&id, &value)?;
-        let before = provider.read(&id, &target)?;
+        let before = match provider.read(&id, &target) {
+            Ok(before) => before,
+            Err(e) if !single && !id.starts_with("audio.") => {
+                skipped.push(format!("{id}: {e}"));
+                continue;
+            }
+            Err(e) => return Err(e),
+        };
         before.check(&id, &target)?;
         let change = DraftChange { before, value };
         if !change.is_noop() {
@@ -195,7 +208,7 @@ fn drafts(provider: &mut dyn SettingsProvider, settings: Vec<Setting>) -> Result
         }
     }
     changes.sort_by(|a, b| domain::order(a).cmp(&domain::order(b)));
-    Ok(changes)
+    Ok((changes, skipped))
 }
 
 struct Review<'a> {
@@ -220,7 +233,8 @@ impl Review<'_> {
             let device=outputs.iter().find(|o|o.id==c.before.target).map(|o|&o.name);
             json!({"id":c.before.id,"target":c.before.target,"device":device,"current":c.before.value,
                 "requested":domain::display_value(&c.before.id,&c.value),
-                "audioWarning":domain::needs_confirmation(c)})
+                "audioWarning":domain::needs_confirmation(c)&&!domain::affects_input(c),
+                "inputWarning":domain::affects_input(c)})
         }).collect();
         json!({"profile":self.profile,"undoOf":self.undo,"changes":rows,
             "skipped":self.skipped,"historyLimit":retention,"confirmOutput":self.mapping,
@@ -294,8 +308,15 @@ fn execute(
     if retention == 0 {
         warnings.push("History is off. This command cannot be undone after exit.")
     }
-    if review.changes.iter().any(domain::needs_confirmation) {
+    if review
+        .changes
+        .iter()
+        .any(|c| domain::needs_confirmation(c) && !domain::affects_input(c))
+    {
         warnings.push("Volume will increase or an output will be unmuted.")
+    }
+    if review.changes.iter().any(domain::affects_input) {
+        warnings.push("Typing or mouse buttons will respond differently. Filter keys ignores short key presses.")
     }
     if !warnings.is_empty() {
         confirm(&warnings.join("\n"), &preview)?
@@ -505,7 +526,7 @@ fn dispatch(
                 Vec::new()
             };
             let target = target(&id, output.as_deref(), &devices)?;
-            let plan = drafts(&mut p, vec![Setting { id, target, value }])?;
+            let (plan, _) = drafts(&mut p, vec![Setting { id, target, value }])?;
             return execute(
                 &mut Engine::open()?,
                 &mut p,
@@ -538,7 +559,9 @@ fn dispatch(
                 Vec::new()
             };
             let mapped = resolve(&mut profile.settings, &devices, &mappings)?;
-            let mut review = Review::new(drafts(&mut p, profile.settings)?);
+            let (changes, skipped) = drafts(&mut p, profile.settings)?;
+            let mut review = Review::new(changes);
+            review.skipped = skipped;
             review.profile = Some(&profile.name);
             review.mapping = mapped
                 && review
@@ -609,6 +632,43 @@ mod tests {
                     .is_err()
             );
         }
+    }
+    struct OneUnreadable;
+    impl SettingsProvider for OneUnreadable {
+        fn read(&mut self, id: &str, target: &str) -> Result<domain::ObservedValue> {
+            if id == "mouse.precision" || target != "user" {
+                return Err("3: Custom value".into());
+            }
+            Ok(domain::ObservedValue {
+                id: id.into(),
+                target: target.into(),
+                value: json!(5),
+                raw: json!(5),
+                time: 1,
+            })
+        }
+        fn write(&mut self, _: &str, _: &str, _: &Value) -> Result<()> {
+            unreachable!("drafts never write")
+        }
+    }
+    #[test]
+    fn one_unreadable_setting_does_not_block_a_profile() {
+        let setting = |id: &str, target: &str, value| Setting {
+            id: id.into(),
+            target: target.into(),
+            value,
+        };
+        let precision = setting("mouse.precision", "user", json!(true));
+        let speed = setting("mouse.speed", "user", json!(7));
+        let (changes, skipped) =
+            drafts(&mut OneUnreadable, vec![precision.clone(), speed.clone()]).unwrap();
+        assert_eq!(changes.len(), 1);
+        assert_eq!(changes[0].before.id, "mouse.speed");
+        assert_eq!(skipped, ["mouse.precision: 3: Custom value"]);
+        // A direct request and a missing audio device remain errors.
+        assert!(drafts(&mut OneUnreadable, vec![precision]).is_err());
+        let mute = setting("audio.mute", "missing", json!(true));
+        assert!(drafts(&mut OneUnreadable, vec![mute, speed]).is_err());
     }
     #[test]
     fn advertised_controls_use_valid_inputs_in_both_languages() {

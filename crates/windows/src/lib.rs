@@ -4,6 +4,7 @@ mod events;
 mod glass;
 mod info;
 pub mod network;
+mod power;
 pub mod resources;
 mod spi;
 
@@ -142,6 +143,8 @@ impl SettingsProvider for WindowsProvider {
     fn read(&mut self, id: &str, target: &str) -> Result<ObservedValue, String> {
         let (value, raw) = if is_audio(id, target)? {
             audio::read(&audio::endpoint(&self.devices()?, target)?, id)?
+        } else if domain::is_power(id) {
+            power::read(id)?
         } else {
             let value = spi::read(id)?;
             (value.clone(), value)
@@ -169,6 +172,8 @@ impl SettingsProvider for WindowsProvider {
         domain::validate_write(id, value)?;
         if is_audio(id, target)? {
             audio::write(&audio::endpoint(&self.devices()?, target)?, id, value)
+        } else if domain::is_power(id) {
+            power::write(id, value)
         } else {
             spi::write(id, value)
         }
@@ -226,17 +231,27 @@ mod tests {
     #[ignore = "read-only smoke test on an interactive Windows desktop"]
     fn live_reads() {
         let mut provider = WindowsProvider::new().unwrap();
-        let mut seen = 0;
+        let (mut seen, mut unavailable) = (0, 0);
         for entry in catalog::entries()
             .iter()
             .filter(|e| e.kind == "direct" && !e.id.starts_with("audio."))
         {
-            let value = provider.read(entry.id, "user").unwrap();
-            value.check(entry.id, "user").unwrap();
-            seen += 1;
-            println!("{}: OK", entry.id);
+            match provider.read(entry.id, "user") {
+                Ok(value) => {
+                    value.check(entry.id, "user").unwrap();
+                    seen += 1;
+                    println!("{}: OK", entry.id);
+                }
+                // Custom values and missing features are valid on a real desktop.
+                Err(e) => {
+                    assert!(e.starts_with("2:") || e.starts_with("3:"), "{e}");
+                    unavailable += 1;
+                    println!("{}: {e}", entry.id);
+                }
+            }
         }
-        assert_eq!(seen, 50);
+        println!("{seen} readable, {unavailable} unavailable");
+        assert_eq!(seen + unavailable, 88);
         let outputs = provider.outputs().unwrap();
         println!("{} connected outputs", outputs.len());
         for output in outputs {

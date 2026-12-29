@@ -308,3 +308,22 @@ fn retention_preserves_recent_and_clear_does_not_change_devices() {
     assert!(e.history().unwrap().is_empty());
     assert_eq!(p.writes.len(), writes);
 }
+
+#[test]
+fn input_changes_need_confirmation_only_when_switched_on() {
+    for id in ["accessibility.filterKeys", "mouse.swapButtons"] {
+        let change = |from: bool, to: bool| DraftChange {
+            before: ObservedValue {
+                id: id.into(),
+                target: "user".into(),
+                value: json!(from),
+                raw: json!(from),
+                time: 1,
+            },
+            value: json!(to),
+        };
+        assert!(domain::needs_confirmation(&change(false, true)));
+        assert!(!domain::needs_confirmation(&change(true, false)));
+        assert!(!domain::needs_confirmation(&change(true, true)));
+    }
+}

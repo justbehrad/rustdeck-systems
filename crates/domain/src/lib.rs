@@ -45,6 +45,12 @@ impl ObservedValue {
             if !self.raw.is_f64() || !self.raw.as_f64().is_some_and(|v| (0.0..=1.0).contains(&v)) {
                 return Err("3: Missing raw audio reading.".into());
             }
+        } else if is_power(id) {
+            // The raw reading names the power plan, so a plan switch is a conflict.
+            let plan = self.raw["plan"].as_str().unwrap_or_default();
+            if plan.is_empty() || self.raw["seconds"] != self.value {
+                return Err("3: Missing power plan reading.".into());
+            }
         } else if self.raw != self.value {
             return Err("3: Inconsistent setting reading.".into());
         }
@@ -141,8 +147,26 @@ pub fn numeric_bounds(id: &str) -> Option<(u32, u32)> {
         "accessibility.messageDuration" => (5, 300),
         "effects.menuDelay" => (0, 5000),
         "accessibility.caretWidth" => (1, 20),
+        "mouse.clickLockTime" => (200, 2200),
+        "mouse.doubleClickWidth" => (1, 128),
+        "mouse.doubleClickHeight" => (1, 128),
+        "mouse.dragWidth" => (1, 128),
+        "mouse.dragHeight" => (1, 128),
+        "system.screenSaverDelay" => (0, 599_940),
+        "accessibility.mouseKeysSpeed" => (10, 360),
+        "accessibility.mouseKeysRamp" => (1000, 5000),
+        "accessibility.touchFeedback" => (0, 2),
+        "power.screenOffPlugged" => (0, 86_400),
+        "power.screenOffBattery" => (0, 86_400),
+        "power.sleepPlugged" => (0, 86_400),
+        "power.sleepBattery" => (0, 86_400),
         _ => return None,
     })
+}
+
+/// Timeouts that belong to the active power plan rather than to the account.
+pub fn is_power(id: &str) -> bool {
+    id.starts_with("power.")
 }
 
 /// Portable volumes are integral percentages. Floating point scalars are confined to undo.
@@ -195,7 +219,32 @@ pub fn validate(id: &str, value: &Value) -> Result<(), String> {
         | "effects.flatMenus"
         | "effects.rightMenus"
         | "effects.hotTracking"
-        | "effects.gradientTitles" => value.is_boolean(),
+        | "effects.gradientTitles"
+        | "mouse.precision"
+        | "mouse.swapButtons"
+        | "mouse.hoverScroll"
+        | "accessibility.stickyKeys"
+        | "accessibility.stickyShortcut"
+        | "accessibility.toggleKeys"
+        | "accessibility.toggleShortcut"
+        | "accessibility.filterKeys"
+        | "accessibility.filterShortcut"
+        | "accessibility.mouseKeys"
+        | "accessibility.mouseKeysShortcut"
+        | "accessibility.hideBackgrounds"
+        | "accessibility.audioDescription"
+        | "display.clearType"
+        | "display.subpixelRgb"
+        | "accessibility.stickySound"
+        | "accessibility.stickyLock"
+        | "accessibility.stickyTwoKeysOff"
+        | "accessibility.stickyShortcutSound"
+        | "accessibility.toggleShortcutSound"
+        | "accessibility.filterClick"
+        | "accessibility.filterShortcutSound"
+        | "accessibility.mouseKeysShortcutSound"
+        | "accessibility.mouseKeysModifiers"
+        | "accessibility.mouseKeysNumLock" => value.is_boolean(),
         _ => {
             let (lo, hi) = numeric_bounds(id).ok_or("2: Unknown setting.")?;
             value
@@ -235,8 +284,18 @@ pub fn needs_confirmation(change: &DraftChange) -> bool {
             let scalar = if change.value.is_f64() { x } else { x / 100.0 };
             scalar > change.before.raw.as_f64().unwrap_or_default()
         }),
-        _ => false,
+        _ => affects_input(change),
     }
+}
+
+/// Switching these on can make typing or clicking seem broken, RustDeck included.
+/// Filter keys ignores short key presses.
+pub fn affects_input(change: &DraftChange) -> bool {
+    matches!(
+        change.before.id.as_str(),
+        "accessibility.filterKeys" | "mouse.swapButtons"
+    ) && change.value == true
+        && change.before.value != true
 }
 
 /// Sort key ensures mute, then volume, then unmute on every endpoint.
@@ -332,6 +391,25 @@ pub fn merge_drafts(
 mod tests {
     use super::*;
     #[test]
+    fn a_power_plan_switch_is_a_conflict_even_at_the_same_timeout() {
+        let on = |plan: &str| ObservedValue {
+            id: "power.sleepPlugged".into(),
+            target: "user".into(),
+            value: json!(900),
+            raw: json!({"plan":plan,"seconds":900}),
+            time: 1,
+        };
+        assert!(on("a").check("power.sleepPlugged", "user").is_ok());
+        assert!(on("").check("power.sleepPlugged", "user").is_err());
+        assert!(on("a").unchanged(&on("a")));
+        assert!(!on("a").unchanged(&on("b")));
+        let mut stale = on("a");
+        stale.raw["seconds"] = json!(60);
+        assert!(stale.check("power.sleepPlugged", "user").is_err());
+        stale.raw = json!(900);
+        assert!(stale.check("power.sleepPlugged", "user").is_err());
+    }
+    #[test]
     fn exact_domains_and_special_scroll_values() {
         for (id, lo, hi) in [
             ("mouse.hoverTime", 10, 5000),
@@ -342,6 +420,19 @@ mod tests {
             ("accessibility.messageDuration", 5, 300),
             ("effects.menuDelay", 0, 5000),
             ("accessibility.caretWidth", 1, 20),
+            ("mouse.clickLockTime", 200, 2200),
+            ("mouse.doubleClickWidth", 1, 128),
+            ("mouse.doubleClickHeight", 1, 128),
+            ("mouse.dragWidth", 1, 128),
+            ("mouse.dragHeight", 1, 128),
+            ("system.screenSaverDelay", 0, 599_940),
+            ("accessibility.mouseKeysSpeed", 10, 360),
+            ("accessibility.mouseKeysRamp", 1000, 5000),
+            ("accessibility.touchFeedback", 0, 2),
+            ("power.screenOffPlugged", 0, 86_400),
+            ("power.screenOffBattery", 0, 86_400),
+            ("power.sleepPlugged", 0, 86_400),
+            ("power.sleepBattery", 0, 86_400),
             ("mouse.speed", 1, 20),
             ("mouse.doubleClickTime", 100, 5000),
             ("mouse.trails", 0, 7),
@@ -396,6 +487,31 @@ mod tests {
             "effects.rightMenus",
             "effects.hotTracking",
             "effects.gradientTitles",
+            "mouse.precision",
+            "mouse.swapButtons",
+            "mouse.hoverScroll",
+            "accessibility.stickyKeys",
+            "accessibility.stickyShortcut",
+            "accessibility.toggleKeys",
+            "accessibility.toggleShortcut",
+            "accessibility.filterKeys",
+            "accessibility.filterShortcut",
+            "accessibility.mouseKeys",
+            "accessibility.mouseKeysShortcut",
+            "accessibility.hideBackgrounds",
+            "accessibility.audioDescription",
+            "display.clearType",
+            "display.subpixelRgb",
+            "accessibility.stickySound",
+            "accessibility.stickyLock",
+            "accessibility.stickyTwoKeysOff",
+            "accessibility.stickyShortcutSound",
+            "accessibility.toggleShortcutSound",
+            "accessibility.filterClick",
+            "accessibility.filterShortcutSound",
+            "accessibility.mouseKeysShortcutSound",
+            "accessibility.mouseKeysModifiers",
+            "accessibility.mouseKeysNumLock",
             "keyboard.cues",
             "mouse.locate",
             "mouse.hideTyping",

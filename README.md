@@ -10,7 +10,7 @@ Review Windows settings in English or Persian. Compare a draft with live values,
 ## Start here
 
 1. Download the **portable-x64** ZIP from Releases. Compare its SHA-256 with the published SHA256SUMS.txt. Extract the entire archive and open **rustdeck.exe** as a standard user.
-2. Open **Home → All controls** for the 52 direct settings or press **Ctrl+K** and search for a setting. Try **Pointer speed**. Adjust it, open **Review changes** and compare the values. **Discard** cancels the draft. **Apply** changes Windows.
+2. Open **Home → All controls** for the direct settings or press **Ctrl+K** and search for a setting. Try **Pointer speed**. Adjust it, open **Review changes** and compare the values. **Discard** cancels the draft. **Apply** changes Windows.
 3. Save a profile, pin a control or review a previous run under **History**. A later external change can make a restore unsafe. Check the current value before proceeding.
 
 Switch languages in **Preferences**. The layout mirrors for right-to-left input. [Persian quick start](docs/fa-IR.md) · [Full catalog in Persian](docs/features-fa.md) · [Contributor agent guide](AGENTS.md)
@@ -22,20 +22,20 @@ Switch languages in **Preferences**. The layout mirrors for right-to-left input.
 - **Profiles → Compare** appears once you have two saved profiles. Choose a pair, swap sides or turn on **Differences only**. Comparing leaves your draft and Windows settings unchanged. Portable audio slots from different exports stay separate because their numbers cannot identify the same device.
 - **Home → Performance** shows CPU usage, physical memory and uptime. It samples locally while the page is open and keeps up to 60 recent samples in memory. CPU usage needs two readings.
 - **Network & internet → Subnet** calculates IPv4 and IPv6 ranges offline. Try `192.0.2.42/27` and choose **Calculate** to see the network `192.0.2.32/27` and 30 host addresses. Try `2001:db8::1/64` for IPv6. Copy a single result or the entire calculation.
-- **Preferences → About** shows the version, licenses, project links and credits for **Behrad Ghasemi** and **ParsaESC**.
+- **Preferences → About** shows the version, licenses, project links and credits for **Behrad Ghasemi**, **ParsaESC** and **Danyal**.
 
 ### What you can change
 
 | Area | Direct controls | Examples |
 |---|---:|---|
-| Devices | 17 | Pointer speed and trails, double-click interval, ClickLock, wheel behavior and keyboard repeat |
+| Devices | 25 | Pointer speed, precision and trails, button swap, double-click and drag distance, ClickLock, wheel behavior and keyboard repeat |
 | Audio | 2 | Volume and mute for a selected output |
-| Accessibility | 6 | Caret width, focus borders, animation preference, message duration |
+| Accessibility | 29 | Sticky, Toggle, Filter and Mouse keys with their shortcuts and sounds, touch feedback, caret width, focus borders, animation preference, message duration |
 | Personalization | 15 | Window animation, icon labels, menu alignment, hover highlights and classic title bars |
-| System | 10 | Window arrangement, snap resizing, hover activation and taskbar flash count |
-| Display | 2 | Font smoothing and ClearType contrast |
+| System | 15 | Screen and sleep timeouts, window arrangement, snap resizing, hover activation, taskbar flash count and screen saver wait |
+| Display | 4 | Font smoothing, ClearType, its contrast and subpixel order |
 
-The [route matrix](docs/coverage.md) lists all 261 catalog entries, including read-only details, manual paths and links to Windows Settings. Some destinations depend on hardware or Windows edition. Windows controls default app selection. Individual snap behaviors depend on window arrangement being enabled.
+Release 0.2.0 has 52 of these controls. The other 38 are in the current source and will ship with the next release. The [route matrix](docs/coverage.md) lists all 299 catalog entries, including read-only details, manual paths and links to Windows Settings. Some destinations depend on hardware or Windows edition. Windows controls default app selection. Individual snap behaviors depend on window arrangement being enabled.
 
 ![All controls with the category selector](docs/screenshots/all-controls.png)
 

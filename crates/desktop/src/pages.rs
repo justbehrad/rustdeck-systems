@@ -1,5 +1,5 @@
 use crate::state::App;
-use domain::{Profile, display_value, needs_confirmation};
+use domain::{Profile, affects_input, display_value, needs_confirmation};
 use serde_json::{Value, json};
 pub fn btn(a: impl ToString, label: impl ToString) -> Value {
     json!({"a":a.to_string(),"label":label.to_string()})
@@ -574,7 +574,7 @@ impl App {
  row("reset",self.t("Reset preferences","بازنشانی ترجیحات"),self.t("Profiles and Windows settings stay unchanged.","پروفایل‌ها و تنظیمات ویندوز تغییر نمی‌کنند."),vec![btn("reset",self.t("Reset","بازنشانی"))]),
  row("clear",self.t("Delete local data","پاک‌کردن داده‌های محلی"),self.t("Removes profiles, rules, pins, preferences and history.","پروفایل‌ها، قوانین، سنجاق‌ها، ترجیحات و تاریخچه حذف می‌شوند."),vec![json!({"a":"clearData","label":self.t("Delete","حذف"),"confirm":self.t("Permanently delete all RustDeck local data? Windows settings will remain unchanged.","همه داده‌های محلی برنامه حذف شوند؟ تنظیمات ویندوز تغییر نمی‌کنند.")})])]),
  group(self.t("Keyboard shortcuts","میانبرها"),vec![row("keys",self.t("Navigation & review","پیمایش و مرور"),self.t("Ctrl+K  Search   ·   Ctrl+Shift+P  Commands   ·   Ctrl+B  Sidebar\nAlt+← / →  Back / forward   ·   F6  Next region   ·   F5  Refresh\nCtrl+Enter  Review   ·   Ctrl+Z  Preview undo   ·   Shift+F10  Menu","Ctrl+K جستجو   ·   Ctrl+Shift+P فرمان‌ها   ·   Ctrl+B ستون کناری\nAlt+← / → عقب و جلو   ·   F6 بخش بعدی   ·   F5 تازه‌خوانی\nCtrl+Enter مرور   ·   Ctrl+Z بازگشت   ·   Shift+F10 منو"),vec![])]),
- group(self.t("About","درباره"),vec![row("about",concat!("RustDeck Systems   ", env!("CARGO_PKG_VERSION")),"Behrad Ghasemi  ·  ParsaESC",vec![btn("nav:about",self.t("About","درباره")),btn("licenses",self.t("Licenses","مجوزها"))])])]
+ group(self.t("About","درباره"),vec![row("about",concat!("RustDeck Systems   ", env!("CARGO_PKG_VERSION")),"Behrad Ghasemi  ·  ParsaESC  ·  Danyal",vec![btn("nav:about",self.t("About","درباره")),btn("licenses",self.t("Licenses","مجوزها"))])])]
     }
     fn about_page(&self) -> Vec<Value> {
         let version = concat!("RustDeck Systems ", env!("CARGO_PKG_VERSION"));
@@ -583,7 +583,7 @@ impl App {
         vec![
             group(self.t("Application","برنامه"),vec![
                 row("version",version,self.t("Windows 11 x64  ·  MIT license","ویندوز ۱۱، ۶۴ بیتی  ·  مجوز MIT"),vec![copy(version),btn("licenses",self.t("Licenses","مجوزها"))]),
-                row("credits",self.t("Credits","سازندگان"),"Behrad Ghasemi\nParsaESC",vec![]),
+                row("credits",self.t("Credits","سازندگان"),"Behrad Ghasemi\nParsaESC\nDanyal",vec![]),
             ]),
             group(self.t("Open source","متن‌باز"),vec![
                 row("source",self.t("Project on GitHub","پروژه در گیت‌هاب"),repo,vec![copy(repo)]),
@@ -609,7 +609,7 @@ impl App {
             (
                 "about",
                 self.t("About RustDeck", "دربارهٔ برنامه"),
-                "about version credits behrad ghasemi parsaesc contributors github درباره نسخه سازندگان به‌راد بهراد پارسا",
+                "about version credits behrad ghasemi parsaesc danyal contributors github درباره نسخه سازندگان به‌راد بهراد پارسا دانیال",
                 "\u{e946}",
             ),
         ] {
@@ -731,12 +731,24 @@ impl App {
         apply["primary"] = json!(true);
         apply["disabled"] = json!(selected.is_empty());
         if risk {
-            let text = self.t(
-                "This will raise volume or unmute an output. Continue?",
-                "صدا بلندتر یا از حالت سکوت خارج می‌شود. ادامه می‌دهید؟",
-            );
-            warnings.push(text.clone());
-            apply["confirm"] = json!(text)
+            let mut texts = Vec::new();
+            if selected
+                .iter()
+                .any(|c| needs_confirmation(c) && !affects_input(c))
+            {
+                texts.push(self.t(
+                    "This will raise volume or unmute an output. Continue?",
+                    "صدا بلندتر یا از حالت سکوت خارج می‌شود. ادامه می‌دهید؟",
+                ))
+            }
+            if selected.iter().any(affects_input) {
+                texts.push(self.t(
+                    "This changes how typing or mouse buttons respond, also in RustDeck. Filter keys ignores short key presses. Continue?",
+                    "پاسخ صفحه‌کلید یا دکمه‌های ماوس، در این برنامه هم، تغییر می‌کند. فیلتر کلیدها فشردن‌های کوتاه را نادیده می‌گیرد. ادامه می‌دهید؟",
+                ))
+            }
+            warnings.extend(texts.iter().cloned());
+            apply["confirm"] = json!(texts.join("\n"))
         }
         json!({"items":diffs,"apply":apply,"warnings":warnings,"name":self.source.clone().unwrap_or_else(||if self.undo.is_some(){self.t("Selective undo","بازگشت انتخابی")}else{self.t("Manual changes","تغییرات دستی")})})
     }

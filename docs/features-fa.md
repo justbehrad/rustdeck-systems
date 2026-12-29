@@ -1,6 +1,6 @@
 # فهرست کامل قابلیت‌های RustDeck Systems نسخهٔ ۰٫۲٫۰
 
-برای جست‌وجو در برنامه Ctrl+K را بزنید و نام فارسی یا انگلیسی را بنویسید. بخش «همهٔ کنترل‌ها» در خانه، ۵۲ تنظیم قابل ویرایش را یکجا نشان می‌دهد. برنامه مقدار فعلی را می‌خواند و پیش‌نویس را برای مرور نشان می‌دهد. «اعمال» تنظیم ویندوز را تغییر می‌دهد. اگر مقدار یا دستگاه عوض شده باشد ممکن است بازگردانی ممکن نباشد.
+برای جست‌وجو در برنامه Ctrl+K را بزنید و نام فارسی یا انگلیسی را بنویسید. بخش «همهٔ کنترل‌ها» در خانه، ۹۰ تنظیم قابل ویرایش را یکجا نشان می‌دهد. برنامه مقدار فعلی را می‌خواند و پیش‌نویس را برای مرور نشان می‌دهد. «اعمال» تنظیم ویندوز را تغییر می‌دهد. اگر مقدار یا دستگاه عوض شده باشد ممکن است بازگردانی ممکن نباشد.
 
 ## امکانات برنامه
 
@@ -10,7 +10,7 @@
 - **تاریخچه** — مرور نتیجهٔ هر تغییر و پیشنهاد بازگردانی مواردی که هنوز با نتیجهٔ ثبت‌شده سازگارند.
 - **خودکارسازی** — هنگام اتصال یا قطع برق، در زمان باز بودن برنامه، یک پروفایل برای مرور پیشنهاد می‌شود. اجرای تغییر به تأیید شما نیاز دارد.
 - **ظاهر** — فارسی راست‌به‌چپ و انگلیسی، تم روشن و تیره، هماهنگی با میزبان و گزینه‌های Solid، Mica، Acrylic و Liquid Glass. شیشهٔ مایع به پشتیبانی سخت‌افزار وابسته است و ممکن است پنجره در ضبط صفحه دیده نشود.
-- **دربارهٔ برنامه** — نسخه، مجوزها، راهنمای مشارکت و نام‌های Behrad Ghasemi و ParsaESC.
+- **دربارهٔ برنامه** — نسخه، مجوزها، راهنمای مشارکت و نام‌های Behrad Ghasemi، ParsaESC و Danyal.
 - **خط فرمان** — در بستهٔ قابل‌حمل دستور `rustdeck.com --help` را اجرا کنید. فهرست کنترل‌ها، خواندن مقدارها، جست‌وجو، پروفایل، تاریخچه، پیش‌نمایش، بازگردانی و خروجی JSON در دسترس هستند.
 
 ## هشت زبانهٔ شبکه و اینترنت
@@ -28,9 +28,9 @@
 
 ## فهرست جست‌وجو
 
-جمعاً ۲۶۱ مورد در فهرست وجود دارد. هر ردیف زیر یک مدخل جست‌وجو است. صفحات داخلی مانند مقایسه و ابزارهای شبکه جداگانه در بخش بالا توضیح داده شده‌اند. نسخه، سیاست‌های ویندوز و سخت‌افزار می‌توانند دسترسی را محدود کنند. [گزارش آزمون‌ها](qa.md) و [جدول شرایط و مسیرها](coverage.md) جزئیات بیشتری دارند.
+جمعاً ۲۹۹ مورد در فهرست وجود دارد. نسخهٔ منتشرشدهٔ ۰٫۲٫۰ شامل ۵۲ کنترل مستقیم است و ۳۸ کنترل دیگر در کد فعلی قرار دارند و با انتشار بعدی عرضه می‌شوند. هر ردیف زیر یک مدخل جست‌وجو است. صفحات داخلی مانند مقایسه و ابزارهای شبکه جداگانه در بخش بالا توضیح داده شده‌اند. نسخه، سیاست‌های ویندوز و سخت‌افزار می‌توانند دسترسی را محدود کنند. [گزارش آزمون‌ها](qa.md) و [جدول شرایط و مسیرها](coverage.md) جزئیات بیشتری دارند.
 
-## ۵۲ کنترل مستقیم
+## ۹۰ کنترل مستقیم
 
 | گروه | نام فارسی | نام انگلیسی | شناسه |
 |---|---|---|---|
@@ -40,6 +40,29 @@
 | دسترس‌پذیری | ضخامت بالا و پایین کادر تمرکز (پیکسل) | Focus border height (px) | `accessibility.focusHeight` |
 | دسترس‌پذیری | مدت نمایش اعلان (ثانیه) | Notification duration (seconds) | `accessibility.messageDuration` |
 | دسترس‌پذیری | ضخامت نشانگر متن (پیکسل) | Text cursor thickness (px) | `accessibility.caretWidth` |
+| دسترس‌پذیری | کلیدهای چسبان | Sticky keys | `accessibility.stickyKeys` |
+| دسترس‌پذیری | میانبر کلیدهای چسبان (پنج بار Shift) | Sticky keys shortcut (Shift five times) | `accessibility.stickyShortcut` |
+| دسترس‌پذیری | صدای کلیدهای قفل | Toggle keys sounds | `accessibility.toggleKeys` |
+| دسترس‌پذیری | میانبر صدای کلیدهای قفل (نگه داشتن Num Lock) | Toggle keys shortcut (hold Num Lock) | `accessibility.toggleShortcut` |
+| دسترس‌پذیری | فیلتر کلیدها | Filter keys | `accessibility.filterKeys` |
+| دسترس‌پذیری | میانبر فیلتر کلیدها (نگه داشتن Shift راست) | Filter keys shortcut (hold right Shift) | `accessibility.filterShortcut` |
+| دسترس‌پذیری | کلیدهای ماوس | Mouse keys | `accessibility.mouseKeys` |
+| دسترس‌پذیری | میانبر کلیدهای ماوس (Alt چپ + Shift چپ + Num Lock) | Mouse keys shortcut (left Alt + left Shift + Num Lock) | `accessibility.mouseKeysShortcut` |
+| دسترس‌پذیری | پنهان کردن تصویرهای پس‌زمینه در صورت امکان | Hide background images where possible | `accessibility.hideBackgrounds` |
+| دسترس‌پذیری | ترجیح توضیح صوتی در ویدئوها | Prefer audio descriptions in videos | `accessibility.audioDescription` |
+| دسترس‌پذیری | صدای کلیدهای چسبان هنگام فشردن کلیدهای تغییردهنده | Sticky keys sound for modifier keys | `accessibility.stickySound` |
+| دسترس‌پذیری | قفل شدن کلید تغییردهنده با دو بار فشردن | Lock modifier key when pressed twice | `accessibility.stickyLock` |
+| دسترس‌پذیری | خاموش شدن کلیدهای چسبان با فشردن هم‌زمان دو کلید | Turn off Sticky keys when two keys are pressed together | `accessibility.stickyTwoKeysOff` |
+| دسترس‌پذیری | صدای میانبر کلیدهای چسبان | Sound when the Sticky keys shortcut is used | `accessibility.stickyShortcutSound` |
+| دسترس‌پذیری | صدای میانبر کلیدهای قفل | Sound when the Toggle keys shortcut is used | `accessibility.toggleShortcutSound` |
+| دسترس‌پذیری | صدای کلیک فیلتر کلیدها | Filter keys click sound | `accessibility.filterClick` |
+| دسترس‌پذیری | صدای میانبر فیلتر کلیدها | Sound when the Filter keys shortcut is used | `accessibility.filterShortcutSound` |
+| دسترس‌پذیری | صدای میانبر کلیدهای ماوس | Sound when the Mouse keys shortcut is used | `accessibility.mouseKeysShortcutSound` |
+| دسترس‌پذیری | افزایش سرعت کلیدهای ماوس با Ctrl و کاهش آن با Shift | Hold Ctrl to speed up and Shift to slow down Mouse keys | `accessibility.mouseKeysModifiers` |
+| دسترس‌پذیری | استفاده از کلیدهای ماوس هنگام روشن بودن Num Lock | Use Mouse keys when Num Lock is on | `accessibility.mouseKeysNumLock` |
+| دسترس‌پذیری | بیشترین سرعت کلیدهای ماوس | Mouse keys top speed | `accessibility.mouseKeysSpeed` |
+| دسترس‌پذیری | زمان رسیدن کلیدهای ماوس به بیشترین سرعت (میلی‌ثانیه) | Mouse keys time to top speed (ms) | `accessibility.mouseKeysRamp` |
+| دسترس‌پذیری | نمایش محل لمس (۰ خاموش، ۱ روشن، ۲ بزرگ‌تر) | Touch feedback (0 off, 1 on, 2 larger) | `accessibility.touchFeedback` |
 | صدا | بلندی صدای خروجی | Output volume | `audio.volume` |
 | صدا | بی‌صدا کردن خروجی | Mute output | `audio.mute` |
 | دستگاه‌ها | سرعت نشانگر | Pointer speed | `mouse.speed` |
@@ -59,8 +82,18 @@
 | دستگاه‌ها | اولویت پیمایش با صفحه‌کلید در برنامه‌های سازگار | Prefer keyboard navigation in supported apps | `keyboard.preference` |
 | دستگاه‌ها | فاصلهٔ دو کلیک (میلی‌ثانیه) | Double-click interval (ms) | `mouse.doubleClickTime` |
 | دستگاه‌ها | طول رد نشانگر (۰ یا ۱ خاموش) | Pointer trail length (0 or 1 off) | `mouse.trails` |
+| دستگاه‌ها | افزایش دقت نشانگر | Enhance pointer precision | `mouse.precision` |
+| دستگاه‌ها | جابه‌جایی دکمهٔ چپ و راست ماوس | Swap left and right mouse buttons | `mouse.swapButtons` |
+| دستگاه‌ها | پیمایش پنجره‌های غیرفعال زیر نشانگر | Scroll inactive windows on hover | `mouse.hoverScroll` |
+| دستگاه‌ها | زمان نگه داشتن برای قفل کلیک (میلی‌ثانیه) | ClickLock hold time (ms) | `mouse.clickLockTime` |
+| دستگاه‌ها | عرض محدودهٔ دو کلیک (پیکسل) | Double-click area width (px) | `mouse.doubleClickWidth` |
+| دستگاه‌ها | ارتفاع محدودهٔ دو کلیک (پیکسل) | Double-click area height (px) | `mouse.doubleClickHeight` |
+| دستگاه‌ها | فاصلهٔ افقی پیش از شروع کشیدن (پیکسل) | Horizontal distance before dragging starts (px) | `mouse.dragWidth` |
+| دستگاه‌ها | فاصلهٔ عمودی پیش از شروع کشیدن (پیکسل) | Vertical distance before dragging starts (px) | `mouse.dragHeight` |
 | نمایشگر | هموارسازی لبه‌های حروف | Smooth font edges | `display.smoothing` |
 | نمایشگر | کنتراست متن ClearType | ClearType text contrast | `display.clearTypeContrast` |
+| نمایشگر | استفاده از ClearType در هموارسازی حروف | Use ClearType when smoothing fonts | `display.clearType` |
+| نمایشگر | ترتیب زیرپیکسل RGB برای ClearType (خاموش یعنی BGR) | RGB subpixel order for ClearType (off for BGR) | `display.subpixelRgb` |
 | شخصی‌سازی | پویانمایی فهرست‌های کشویی | Animate drop-down lists | `effects.comboAnimation` |
 | شخصی‌سازی | پیمایش نرم در فهرست‌ها | Smooth scrolling in list boxes | `effects.smoothLists` |
 | شخصی‌سازی | پویانمایی منوها | Animate menus | `effects.menuAnimation` |
@@ -86,6 +119,11 @@
 | سیستم | آوردن پنجرهٔ فعال‌شده با مکث به جلو | Bring hover-activated windows to front | `system.hoverRaise` |
 | سیستم | تأخیر فعال شدن پنجره با مکث (میلی‌ثانیه) | Window activation delay on hover (ms) | `system.hoverDelay` |
 | سیستم | تعداد چشمک‌های دکمهٔ نوار وظیفه | Taskbar button flash count | `system.flashCount` |
+| سیستم | زمان انتظار محافظ صفحه (ثانیه، ۰ یعنی تعیین نشده) | Screen saver wait time (seconds, 0 not set) | `system.screenSaverDelay` |
+| سیستم | خاموش شدن نمایشگر هنگام اتصال به برق (ثانیه، ۰ یعنی هرگز) | Turn off screen when plugged in (seconds, 0 never) | `power.screenOffPlugged` |
+| سیستم | خاموش شدن نمایشگر با باتری (ثانیه، ۰ یعنی هرگز) | Turn off screen on battery (seconds, 0 never) | `power.screenOffBattery` |
+| سیستم | خواب رایانه هنگام اتصال به برق (ثانیه، ۰ یعنی هرگز) | Sleep when plugged in (seconds, 0 never) | `power.sleepPlugged` |
+| سیستم | خواب رایانه با باتری (ثانیه، ۰ یعنی هرگز) | Sleep on battery (seconds, 0 never) | `power.sleepBattery` |
 
 ## ۷ گروه اطلاعات خواندنی
 

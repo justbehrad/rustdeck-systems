@@ -263,7 +263,7 @@ mod tests {
                 count("manual"),
                 count("info")
             ),
-            (19, 52, 4, 7)
+            (19, 90, 4, 7)
         );
         assert_eq!(links.len(), 179);
         for id in [
@@ -307,6 +307,20 @@ mod tests {
         );
         for q in ["مرورگر پیش فرض", "مرورگر پيش‌فرض", "default browser"] {
             assert_eq!(search(q)[0].entry.id, "defaultapps");
+        }
+        for (q, id) in [
+            ("mouse acceleration", "mouse.precision"),
+            ("شتاب ماوس", "mouse.precision"),
+            ("scroll inactive windows", "mouse.hoverScroll"),
+            ("background", "personalization-background"),
+            ("پس زمینه", "personalization-background"),
+            ("screen saver", "system.screenSaverDelay"),
+            ("محافظ صفحه", "system.screenSaverDelay"),
+            ("shift 5 times", "accessibility.stickyShortcut"),
+            ("پیام استیکی کیز", "accessibility.stickyShortcut"),
+            ("اسکرین سیور", "system.screenSaverDelay"),
+        ] {
+            assert_eq!(search(q)[0].entry.id, id, "{q}");
         }
         for q in ["volume 32", "صدا ۳۲", "صدا ٣٢"] {
             let result = &search(q)[0];

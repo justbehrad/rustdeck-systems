@@ -34,6 +34,21 @@ cargo build --workspace --release --locked --offline
 
 `i2p-gnu` is a local toolchain alias. For a fresh install use the GNU toolchain and packaging defaults in the [README](../README.md).
 
+## After version 0.2.0
+
+The 38 additions were cross-compiled for x86_64-pc-windows-gnu with Rust 1.100.1 on Linux and exercised under Wine 9.0 with a disposable prefix. No Windows computer was used. Formatting passed. Clippy passed for the workspace apart from `missing_const_for_thread_local` in `glass.rs`, which the unchanged source also reports in this setup. The desktop crate was only type-checked, with stand-ins for `csc.exe` and `windres`, so the WPF view, layouts and screenshots still need a Windows run.
+
+Under Wine, 11 additions changed, read back and returned to their original value: pointer precision, button swap, ClickLock time, both double-click and both drag distances, background images, ClearType, subpixel order and screen saver wait. A CLI run also applied pointer precision, recorded it and undid it. Wine does not implement Sticky, Toggle, Filter and Mouse keys, wheel routing or touch feedback, and ignores the audio description switch. Its power functions are stubs. Those additions are covered by unit tests of their flags and arguments only.
+
+Before a release, run `live_reads` and then `live_write_and_restore` on a disposable Windows account. The second test writes every setting except audio and power timeouts and restores each one. It does nothing unless `RUSTDECK_DISPOSABLE_ACCOUNT` is `yes`.
+
+```powershell
+$env:RUSTDECK_DISPOSABLE_ACCOUNT = 'yes'
+cargo test -p deck-windows --locked -- --ignored --nocapture live_
+```
+
+Check in particular wheel routing and ClickLock time, whose setter arguments the Microsoft reference describes differently, drag and double-click distances above 100% scaling, a fresh profile without a screen saver, persistence of the keyboard features after signing out, and power timeouts with a plan switch before undo.
+
 ## Screenshots and repeated checks
 
 Run `./tests/acceptance/capture.ps1` from the project root after a release build. Python is used for a disposable database fixture. The harness launches the real Rust executable with an instrumented build of the same view sources and records the client area using RenderTargetBitmap. It deliberately omits native chrome. The history conflict is a seeded test run. The acceptance hook is absent from both shipped binaries.

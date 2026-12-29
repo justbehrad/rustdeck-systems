@@ -6,7 +6,7 @@ RustDeck runs in its own window. RustyFiles manages the versioned program direct
 
 Open **Preferences → About** in RustDeck 0.2.0 to check the application version, credits and license information. The new controls and tools ship inside the desktop add-on. The separate [portable package](https://github.com/justbehrad/rustdeck-systems/releases) includes the `rustdeck.com` console for commands such as `resources --json`.
 
-For a read-only check after opening the add-on, choose **Home → All controls** to browse the 52 direct settings. Open **Home → Performance** to see local CPU and memory readings, then leave the page to stop sampling. In **Network & internet → Subnet**, calculate `192.0.2.42/27` or `2001:db8::1/64` offline. If you have two saved profiles, **Profiles → Compare** shows differences without applying either profile.
+For a read-only check after opening the add-on, choose **Home → All controls** to browse the direct settings. Open **Home → Performance** to see local CPU and memory readings, then leave the page to stop sampling. In **Network & internet → Subnet**, calculate `192.0.2.42/27` or `2001:db8::1/64` offline. If you have two saved profiles, **Profiles → Compare** shows differences without applying either profile.
 
 ## Try the local packages
 

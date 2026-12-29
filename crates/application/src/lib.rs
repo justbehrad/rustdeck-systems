@@ -254,7 +254,8 @@ impl Engine {
         Ok((changes, skipped))
     }
 
-    /// `confirmed` is a separate acknowledgement of audible increases/unmute.
+    /// `confirmed` is a separate acknowledgement of audible increases, unmuting
+    /// and switches that change how typing or clicking responds.
     /// A dry run does not enter this method. No write occurs before group preflight
     /// and a durable journal entry (or explicit memory-only session policy).
     #[allow(clippy::too_many_arguments)]
@@ -304,7 +305,12 @@ impl Engine {
                 return Err("2: Duplicate setting and target.".into());
             }
             if needs_confirmation(change) && !confirmed {
-                return Err("4: Confirm the volume increase or unmute separately.".into());
+                return Err(if domain::affects_input(change) {
+                    "4: Confirm the change to typing or mouse buttons separately."
+                } else {
+                    "4: Confirm the volume increase or unmute separately."
+                }
+                .into());
             }
         }
         changes.sort_by(|a, b| order(a).cmp(&order(b)));
