@@ -1,54 +1,34 @@
-# Lab only. Installs a WMI stand-in for a built-in panel in a namespace of its own: the class names, types and method
-# of the display driver (as printed by the lab) for the monitor of this machine. Then runs the opt-in checks.
-$ErrorActionPreference='Continue'
-$dir=Join-Path $env:RUNNER_TEMP 'panel'; New-Item -ItemType Directory -Force $dir | Out-Null
-$fx='C:\Windows\Microsoft.NET\Framework64\v4.0.30319'
-@'
-using System; using System.Collections; using System.ComponentModel; using System.IO; using System.Management.Instrumentation; using System.Threading;
-[assembly: WmiConfiguration(@"root\RustDeckLab", HostingModel = ManagementHostingModel.Decoupled)]
-namespace Lab {
- [RunInstaller(true)] public class Setup : DefaultManagementInstaller { }
- public static class Store { public static string Name; public static string Log; public static byte Value = 40; public static byte[] List; }
- [ManagementEntity(Name = "WmiMonitorBrightness")]
- public class Reading {
-  [ManagementKey] public string InstanceName { get { return Store.Name; } }
-  [ManagementProbe] public bool Active { get { return true; } }
-  [ManagementProbe] public byte CurrentBrightness { get { return Store.Value; } }
-  [ManagementProbe] public uint Levels { get { return (uint)Store.List.Length; } }
-  [ManagementProbe] public byte[] Level { get { return Store.List; } }
-  [ManagementEnumerator] public static IEnumerable All() { yield return new Reading(); }
-  [ManagementBind] public static Reading Bind([ManagementName("InstanceName")] string name) { return new Reading(); }
+$clr=Join-Path $env:WINDIR 'Microsoft.NET/Framework64/v4.0.30319'
+$tmp=(Get-Item $env:RUNNER_TEMP).FullName
+$code=@'
+using System;using System.Collections.Generic;using System.Diagnostics;using System.Linq;using System.Net;using System.Net.Sockets;using System.Runtime.InteropServices;using System.Text;using System.Threading;using System.Threading.Tasks;
+static class Lab{
+ [DllImport("ws2_32.dll",CharSet=CharSet.Unicode)]static extern int GetAddrInfoExW(string name,IntPtr service,int space,IntPtr provider,IntPtr hints,out IntPtr result,IntPtr timeout,IntPtr overlapped,IntPtr routine,IntPtr handle);
+ [DllImport("dnsapi.dll",CharSet=CharSet.Unicode)]static extern int DnsQuery_W(string name,ushort type,uint options,IntPtr extra,out IntPtr records,IntPtr reserved);
+ [DllImport("dnsapi.dll")]static extern void DnsFree(IntPtr p,int type);
+ static void Main(){
+  bool any=Socket.OSSupportsIPv4;
+  var udp=new UdpClient(new IPEndPoint(IPAddress.Loopback,53));
+  new Thread(delegate(){for(;;){var from=new IPEndPoint(IPAddress.Any,0);byte[] q;try{q=udp.Receive(ref from);}catch{return;}
+   int at=12;var name="";while(q[at]!=0){name+=Encoding.ASCII.GetString(q,at+1,q[at])+".";at+=q[at]+1;}int type=q[at+2];
+   if(name.StartsWith("silent"))continue;
+   var a=new List<byte>(q.Take(at+5));a[2]=0x81;a[3]=0x80;a[8]=a[9]=a[10]=a[11]=0;
+   if(name.StartsWith("missing"))a[3]=0x83;else if(name.StartsWith("fail"))a[3]=0x82;else if(name.StartsWith("refused"))a[3]=0x85;
+   udp.Send(a.ToArray(),a.Count,from);}}){IsBackground=true}.Start();
+  var tasks=new List<Task>();
+  foreach(var kind in new[]{"missing","fail","refused","empty","silent"}){
+   foreach(int space in new[]{0,12}){string k=kind;int s=space;tasks.Add(Task.Factory.StartNew(delegate{var w=Stopwatch.StartNew();IntPtr r;int c=GetAddrInfoExW(k+"-ex"+s+".probe.test",IntPtr.Zero,s,IntPtr.Zero,IntPtr.Zero,out r,IntPtr.Zero,IntPtr.Zero,IntPtr.Zero,IntPtr.Zero);
+    long ms=w.ElapsedMilliseconds;IntPtr rec;int cached=DnsQuery_W(k+"-ex"+s+".probe.test",1,0x10,IntPtr.Zero,out rec,IntPtr.Zero);if(rec!=IntPtr.Zero)DnsFree(rec,1);
+    Console.WriteLine(k+" GetAddrInfoExW space "+s+" -> "+c+" after "+ms+" ms, then cache only -> "+cached);},TaskCreationOptions.LongRunning));}
+   string kk=kind;
+   tasks.Add(Task.Factory.StartNew(delegate{var w=Stopwatch.StartNew();try{Dns.GetHostAddresses(kk+"-net.probe.test");}catch(SocketException e){Console.WriteLine(kk+" GetHostAddresses -> "+e.ErrorCode+" after "+w.ElapsedMilliseconds);}},TaskCreationOptions.LongRunning));
+   tasks.Add(Task.Factory.StartNew(delegate{var w=Stopwatch.StartNew();IntPtr rec;int c=DnsQuery_W(kk+"-dq.probe.test",1,0,IntPtr.Zero,out rec,IntPtr.Zero);if(rec!=IntPtr.Zero)DnsFree(rec,1);Console.WriteLine(kk+" DnsQuery_W -> "+c+" after "+w.ElapsedMilliseconds);},TaskCreationOptions.LongRunning));
+  }
+  Task.WaitAll(tasks.ToArray());
  }
- [ManagementEntity(Name = "WmiMonitorBrightnessMethods")]
- public class Methods {
-  [ManagementKey] public string InstanceName { get { return Store.Name; } }
-  [ManagementProbe] public bool Active { get { return true; } }
-  [ManagementEnumerator] public static IEnumerable All() { yield return new Methods(); }
-  [ManagementBind] public static Methods Bind([ManagementName("InstanceName")] string name) { return new Methods(); }
-  [ManagementTask] public void WmiSetBrightness(uint Timeout, byte Brightness) {
-   File.AppendAllText(Store.Log, "WmiSetBrightness(Timeout " + Timeout + ", Brightness " + Brightness + ")\r\n"); Store.Value = Brightness; }
- }
- public static class Program { public static void Main(string[] a) {
-  Store.Name = a[0]; Store.Log = a[1]; int step = int.Parse(a[2]); Store.List = new byte[100 / step + 1];
-  for (int i = 0; i < Store.List.Length; i++) Store.List[i] = (byte)(i * step);
-  InstrumentationManager.RegisterAssembly(typeof(Program).Assembly); Console.WriteLine("ready"); Thread.Sleep(600000); } }
 }
-'@ | Set-Content "$dir\panel.cs" -Encoding utf8
-& "$fx\csc.exe" /nologo /platform:x64 "/out:$dir\panel.exe" /r:System.Management.dll /r:System.Management.Instrumentation.dll /r:System.Configuration.Install.dll "$dir\panel.cs"
-"csc $LASTEXITCODE"
-New-CimInstance -Namespace root -ClassName __Namespace -Property @{Name='RustDeckLab'} -ErrorAction SilentlyContinue | Out-Null
-& "$fx\InstallUtil.exe" /LogFile= /ShowCallStack "$dir\panel.exe" 2>&1 | Select-Object -Last 12
-$name=(Get-PnpDevice -Class Monitor -PresentOnly | Select-Object -First 1).InstanceId+'_0'
-$env:RUSTDECK_PANEL='root\RustDeckLab'
-foreach($step in 1,10){
- "--- stand-in with steps of $step for $name"
- $p=Start-Process "$dir\panel.exe" -ArgumentList "`"$name`"","`"$dir\calls$step.txt`"",$step -PassThru -RedirectStandardOutput "$dir\out.txt" -RedirectStandardError "$dir\err.txt" -WindowStyle Hidden
- Start-Sleep 4; Get-Content "$dir\out.txt","$dir\err.txt"
- Get-CimInstance -Namespace root/RustDeckLab -ClassName WmiMonitorBrightness | Select-Object InstanceName,Active,CurrentBrightness,Levels | Format-List | Out-String -Stream | Where-Object { $_ }
- cargo test -p deck-windows --locked -- --ignored --nocapture --test-threads=1 live_panel 2>&1 | Select-String -NotMatch 'Compiling|Finished|Running|Doc-tests|^\s*$' | ForEach-Object { $_.Line }
- Get-Content "$dir\calls$step.txt"
- Stop-Process -Id $p.Id -Force; Start-Sleep 1
-}
-'--- the real module'
-cargo test -p deck-windows --locked -- --ignored --nocapture --test-threads=1 live_screen live_display_text 2>&1 | Select-String -NotMatch 'Compiling|Finished|Running|Doc-tests|^\s*$' | ForEach-Object { $_.Line }
-& "$fx\InstallUtil.exe" /u /LogFile= "$dir\panel.exe" 2>&1 | Select-Object -Last 3
+'@
+Set-Content -Path "$tmp\Dns.cs" -Value $code -Encoding utf8
+& "$clr/csc.exe" /nologo /target:exe /platform:x64 /codepage:65001 "/out:$tmp\Dns.exe" "$tmp\Dns.cs"
+Add-DnsClientNrptRule -Namespace ".probe.test" -NameServers "127.0.0.1"
+try { & "$tmp\Dns.exe" | Sort-Object } finally { Get-DnsClientNrptRule | Where-Object { $_.Namespace -eq '.probe.test' } | Remove-DnsClientNrptRule -Force; Clear-DnsClientCache }
