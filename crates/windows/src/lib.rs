@@ -8,6 +8,7 @@ mod events;
 mod explorer;
 mod glass;
 mod info;
+pub mod integration;
 mod microphone;
 pub mod network;
 mod power;

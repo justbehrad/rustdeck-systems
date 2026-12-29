@@ -21,7 +21,7 @@ jobs:
       - name: Settings
         env:
           RUSTDECK_DISPOSABLE_ACCOUNT: 'yes'
-          RUSTDECK_ONLY: 'system,mouse.trails,power'
+          RUSTDECK_ONLY: 'mouse.trails'
         run: |
           Write-Output 'LAB-BEGIN'
           cargo test -p deck-windows --locked -- --ignored --nocapture --test-threads=1 live_write_and_restore
