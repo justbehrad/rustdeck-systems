@@ -14,7 +14,6 @@ mod power;
 mod proxy;
 mod radio;
 mod region;
-mod registry;
 pub mod resources;
 mod spi;
 mod touchpad;

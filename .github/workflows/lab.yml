@@ -16,16 +16,16 @@ jobs:
         with:
           persist-credentials: false
       - name: Tools
-        if: ${{ true || '' == 'app' }}
+        if: ${{ false || '' == 'app' }}
         run: |
           rustup toolchain install stable-x86_64-pc-windows-gnu --force-non-host --profile minimal
           rustup override set stable-x86_64-pc-windows-gnu
           foreach ($p in 'C:\mingw64\bin','C:\msys64\mingw64\bin') { if (Test-Path "$p\windres.exe") { $p | Out-File -FilePath $env:GITHUB_PATH -Append; break } }
       - name: Settings
-        if: ${{ true }}
+        if: ${{ false }}
         env:
           RUSTDECK_DISPOSABLE_ACCOUNT: 'yes'
-          RUSTDECK_ONLY: 'accessibility.con,accessibility.ges,system.,effects.icon'
+          RUSTDECK_ONLY: '-'
         run: |
           Write-Output 'LAB-BEGIN'
           if (Test-Path lab-before.ps1) { ./lab-before.ps1 *>&1 | Out-String -Width 220 -Stream }
