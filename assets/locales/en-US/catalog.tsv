@@ -455,3 +455,19 @@ region.currencyDecimalSymbol	Currency decimal symbol	monetary decimal separator,
 region.currencyGroupSymbol	Currency digit grouping symbol	monetary thousands separator,money comma	Time & language / Language & region / Regional format
 region.currencyGrouping	Digit grouping for currency	money grouping,lakh rupees	Time & language / Language & region / Regional format
 region.negativeSign	Negative sign symbol	minus character,hyphen minus	Time & language / Language & region / Regional format
+power.modePlugged	Power mode when plugged in	best performance mode,performance slider,ac power mode	System / Power
+power.modeBattery	Power mode on battery	best power efficiency mode,battery performance slider,dc power mode	System / Power
+power.plan	Active power plan	power scheme,high performance plan,power saver plan,balanced plan	System / Power
+power.hybridSleepPlugged	Allow hybrid sleep when plugged in	hybridsleep,sleep with hibernation file,ac hybrid sleep	System / Power
+power.hybridSleepBattery	Allow hybrid sleep on battery	hybridsleep,sleep with hibernation file,dc hybrid sleep	System / Power
+power.unattendedSleepPlugged	Sleep again after an automatic wake when plugged in (seconds)	system unattended sleep timeout,unattendsleep,ac unattended sleep	System / Power
+power.unattendedSleepBattery	Sleep again after an automatic wake on battery (seconds)	system unattended sleep timeout,unattendsleep,dc unattended sleep	System / Power
+power.awayModePlugged	Let media apps use away mode when plugged in	awaymode,record while asleep,ac away mode	System / Power
+power.awayModeBattery	Let media apps use away mode on battery	awaymode,record while asleep,dc away mode	System / Power
+power.lowLevelBattery	Low battery level (%)	batlevellow,low battery warning percentage	System / Power
+power.lowActionBattery	Low battery action	batactionlow,what to do when battery is low	System / Power
+power.lowNoticeBattery	Notify when the battery is low	batflagslow,low battery warning,low battery alert	System / Power
+power.criticalLevelBattery	Critical battery level (%)	batlevelcrit,battery shutdown percentage	System / Power
+power.criticalActionBattery	Critical battery action	batactioncrit,what to do when battery is almost empty	System / Power
+power.coolingPlugged	System cooling policy when plugged in	syscoolpol,fan before throttling,ac cooling policy	System / Energy use
+power.coolingBattery	System cooling policy on battery	syscoolpol,fan before throttling,dc cooling policy	System / Energy use

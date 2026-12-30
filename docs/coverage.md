@@ -6,8 +6,8 @@
 
 | Catalog measure | Count | Meaning |
 |---|---:|---|
-| Entries with English and Persian labels | 456/456 | Includes 19 internal destinations |
-| Direct controls | 247/437 | Share of entries excluding internal navigation |
+| Entries with English and Persian labels | 472/472 | Includes 19 internal destinations |
+| Direct controls | 263/453 | Share of entries excluding internal navigation |
 | Information groups | 7 | Read-only system information |
 | Manual paths | 4 | Instructions for Windows dialogs |
 | Links to Windows Settings | 179 | Includes 69 additional routes |
@@ -518,5 +518,21 @@ The table describes checked-in routes. The suffix follows `ms-settings:` for Win
 | Currency digit grouping symbol | `language/regionformatting` | `region.currencyGroupSymbol` | direct | — | — |
 | Digit grouping for currency | `language/regionformatting` | `region.currencyGrouping` | direct | — | — |
 | Negative sign symbol | `language/regionformatting` | `region.negativeSign` | direct | — | — |
+| Power mode when plugged in | `system/power` | `power.modePlugged` | direct | — | — |
+| Power mode on battery | `system/power` | `power.modeBattery` | direct | — | Requires a battery |
+| Active power plan | `system/power` | `power.plan` | direct | — | — |
+| Allow hybrid sleep when plugged in | `system/power` | `power.hybridSleepPlugged` | direct | — | — |
+| Allow hybrid sleep on battery | `system/power` | `power.hybridSleepBattery` | direct | — | Requires a battery |
+| Sleep again after an automatic wake when plugged in (seconds) | `system/power` | `power.unattendedSleepPlugged` | direct | — | — |
+| Sleep again after an automatic wake on battery (seconds) | `system/power` | `power.unattendedSleepBattery` | direct | — | Requires a battery |
+| Let media apps use away mode when plugged in | `system/power` | `power.awayModePlugged` | direct | — | — |
+| Let media apps use away mode on battery | `system/power` | `power.awayModeBattery` | direct | — | Requires a battery |
+| Low battery level (%) | `system/power` | `power.lowLevelBattery` | direct | — | Requires a battery |
+| Low battery action | `system/power` | `power.lowActionBattery` | direct | — | Requires a battery |
+| Notify when the battery is low | `system/power` | `power.lowNoticeBattery` | direct | — | Requires a battery |
+| Critical battery level (%) | `system/power` | `power.criticalLevelBattery` | direct | — | Requires a battery |
+| Critical battery action | `system/power` | `power.criticalActionBattery` | direct | — | Requires a battery |
+| System cooling policy when plugged in | `system/energy` | `power.coolingPlugged` | direct | — | — |
+| System cooling policy on battery | `system/energy` | `power.coolingBattery` | direct | — | Requires a battery |
 
 <!-- catalog:matrix:end -->

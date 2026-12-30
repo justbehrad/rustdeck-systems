@@ -455,3 +455,19 @@ region.currencyDecimalSymbol	direct	language	language/regionformatting
 region.currencyGroupSymbol	direct	language	language/regionformatting			
 region.currencyGrouping	direct	language	language/regionformatting			
 region.negativeSign	direct	language	language/regionformatting			
+power.modePlugged	direct	system	system/power			
+power.modeBattery	direct	system	system/power		battery	
+power.plan	direct	system	system/power			
+power.hybridSleepPlugged	direct	system	system/power			
+power.hybridSleepBattery	direct	system	system/power		battery	
+power.unattendedSleepPlugged	direct	system	system/power			
+power.unattendedSleepBattery	direct	system	system/power		battery	
+power.awayModePlugged	direct	system	system/power			
+power.awayModeBattery	direct	system	system/power		battery	
+power.lowLevelBattery	direct	system	system/power		battery	
+power.lowActionBattery	direct	system	system/power		battery	
+power.lowNoticeBattery	direct	system	system/power		battery	
+power.criticalLevelBattery	direct	system	system/power		battery	
+power.criticalActionBattery	direct	system	system/power		battery	
+power.coolingPlugged	direct	system	system/energy			
+power.coolingBattery	direct	system	system/energy		battery	
