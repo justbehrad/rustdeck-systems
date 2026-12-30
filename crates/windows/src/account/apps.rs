@@ -70,4 +70,18 @@ pub(super) const ENTRIES: &[Entry] = &[
         stored: Stored::Inverted,
         area: "",
     },
+    Entry {
+        id: "devices.usbErrors",
+        key: r"Software\Microsoft\Shell\USB",
+        name: "NotifyOnUsbErrors",
+        stored: Stored::On,
+        area: r"",
+    },
+    Entry {
+        id: "devices.weakCharger",
+        key: r"Software\Microsoft\Shell\USB",
+        name: "NotifyOnWeakCharger",
+        stored: Stored::On,
+        area: r"",
+    },
 ];
