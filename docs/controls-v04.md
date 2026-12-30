@@ -104,6 +104,27 @@ The runner was switched to eight formats: English (US and UK), German, French, P
 
 Swapping both symbols of a pair takes three steps, because each single change would make them equal for a moment: move one to a space first. The order of day, month and year stays in Windows, because it cannot be put back exactly from the text of the pattern alone.
 
+## Power mode, plan and battery protection
+
+Plan values belong to the active power plan: a draft or an undo for one plan is refused while another plan is active. The mode and the choice of the plan itself have an owner of their own. Microsoft's pages explain what these settings do and the Windows SDK names them, but no page lists the numbers of the options. Those were read from Windows itself, which describes every option of a setting.
+
+| Task | Control | Microsoft page | Notes | Checked |
+|---|---|---|---|---|
+| Choose speed or battery life | `power.modePlugged`, `power.modeBattery` | [PowerSetUserConfiguredACPowerMode](https://learn.microsoft.com/windows/win32/api/powrprof/nf-powrprof-powersetuserconfiguredacpowermode) and its DC twin | The slider of Windows Settings. Windows can override it for a while. Older Windows 11 builds lack the function and get a clear message. | Runner, read by a second program |
+| Switch the power plan | `power.plan` | [PowerSetActiveScheme](https://learn.microsoft.com/windows/win32/api/powersetting/nf-powersetting-powersetactivescheme) | Only standard plans that are installed. A custom plan is shown as such and never replaced. | Runner, `powercfg` |
+| Decide when the battery is low and what happens | `power.lowLevelBattery`, `power.lowActionBattery`, `power.lowNoticeBattery` | [discharge policies](https://learn.microsoft.com/windows/win32/power/discharge-policy-constants), [SYSTEM_POWER_LEVEL](https://learn.microsoft.com/windows/win32/api/winnt/ns-winnt-system_power_level) | Never below the critical level. | Runner, `powercfg` |
+| Save work before the battery is empty | `power.criticalLevelBattery`, `power.criticalActionBattery` | the same | Never above the low level. "Do nothing" is not offered, because the power would simply cut out. While running on battery, a level that would act at once is refused. | Runner, `powercfg` |
+| Go back to sleep after an automatic wake | `power.unattendedSleepPlugged`, `…Battery` | [system wake-up events](https://learn.microsoft.com/windows/win32/power/system-wake-up-events) | In seconds, up to a day. | Runner, `powercfg` |
+| Keep work through a power cut during sleep | `power.hybridSleepPlugged`, `…Battery` | [system power states](https://learn.microsoft.com/windows/win32/power/system-power-states) | Computers with traditional sleep only. | Runner, `powercfg` |
+| Let recording apps run while the PC seems asleep | `power.awayModePlugged`, `…Battery` | [PowerSetRequest](https://learn.microsoft.com/windows/win32/api/winbase/nf-winbase-powersetrequest) | Computers with traditional sleep only. | Runner, `powercfg` |
+| Fan first or slower processor first | `power.coolingPlugged`, `…Battery` | [USER_POWER_POLICY](https://learn.microsoft.com/windows/win32/api/powrprof/ns-powrprof-user_power_policy) | Many laptops control their fan themselves. | Runner, `powercfg` |
+
+In one draft the two battery levels move apart before they move closer, and a new plan comes last, after the changes reviewed for the present plan. Undoing such a mixed run takes two steps: first the plan, then the rest.
+
+On the Windows Server runner every power change needs an administrator, also with Microsoft's own `powercfg`. Microsoft documents write access for signed-in users, and v0.3.0 was checked that way on Windows 11 Home. A person should confirm the new ones there once.
+
+Left out: requiring a sign-in after sleep, which Windows reserves for administrators. Reserve battery level, USB selective suspend, wireless power saving, video playback, switchable graphics, the Energy Saver policy, the maximum processor frequency and core parking, because no Microsoft page explains their options.
+
 ## Real brightness of the main display
 
 `screen.brightness` sets the brightness of the display itself. The existing `power.brightness…` controls stay what they are: a value a power plan applies.
