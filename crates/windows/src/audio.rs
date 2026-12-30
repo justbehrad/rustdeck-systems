@@ -1,6 +1,6 @@
 //! An endpoint is always addressed by the ID captured at review time.
 //! Neither friendly names nor the current default are write targets.
-use super::{Input, Output, error, write_error};
+use super::{Output, error, write_error};
 use serde_json::{Value, json};
 use windows::{
     Win32::{
@@ -57,13 +57,10 @@ fn name(device: &IMMDevice) -> Result<String, String> {
 }
 
 pub(super) fn active(en: &IMMDeviceEnumerator) -> Result<Vec<IMMDevice>, String> {
-    connected(en, eRender)
-}
-fn connected(en: &IMMDeviceEnumerator, flow: EDataFlow) -> Result<Vec<IMMDevice>, String> {
     // SAFETY: collection owns the enumerated references until Item clones them.
     unsafe {
         let devices = en
-            .EnumAudioEndpoints(flow, DEVICE_STATE_ACTIVE)
+            .EnumAudioEndpoints(eRender, DEVICE_STATE_ACTIVE)
             .map_err(|e| error("EnumAudioEndpoints", e))?;
         let count = devices.GetCount().map_err(|e| error("GetCount", e))?;
         (0..count)
@@ -76,38 +73,13 @@ fn connected(en: &IMMDeviceEnumerator, flow: EDataFlow) -> Result<Vec<IMMDevice>
     }
 }
 
-/// The endpoint Windows uses for a role now. It is only shown, never a write target.
-fn preferred(en: &IMMDeviceEnumerator, flow: EDataFlow, role: ERole) -> Option<String> {
-    // SAFETY: no raw memory is shared, and the returned device is an owned reference.
-    unsafe { en.GetDefaultAudioEndpoint(flow, role) }
-        .ok()
-        .and_then(|d| id(&d).ok())
-}
-
 pub(super) fn outputs(en: &IMMDeviceEnumerator) -> Result<Vec<Output>, String> {
-    list(en, eRender)
-}
-
-/// Inputs with their level. A device that vanishes meanwhile keeps its name without a level.
-pub(super) fn inputs(en: &IMMDeviceEnumerator) -> Result<Vec<Input>, String> {
-    let calls = preferred(en, eCapture, eCommunications);
-    let list = list(en, eCapture)?.into_iter().map(|device| {
-        let control = open(en, &device.id, eCapture).ok();
-        let value = |id| Some(read(control.as_ref()?, id).ok()?.0);
-        Input {
-            calls: calls.as_ref() == Some(&device.id),
-            volume: value("audio.volume").and_then(|v| v.as_u64()),
-            mute: value("audio.mute").and_then(|v| v.as_bool()),
-            device,
-        }
-    });
-    Ok(list.collect())
-}
-
-fn list(en: &IMMDeviceEnumerator, flow: EDataFlow) -> Result<Vec<Output>, String> {
-    let default = preferred(en, flow, eMultimedia);
+    // SAFETY: no raw memory is shared. eMultimedia only identifies the suggested output.
+    let default = unsafe { en.GetDefaultAudioEndpoint(eRender, eMultimedia) }
+        .ok()
+        .and_then(|d| id(&d).ok());
     let mut list = Vec::new();
-    for device in connected(en, flow)? {
+    for device in active(en)? {
         let id = id(&device)?;
         let name = name(&device)
             .ok()
@@ -143,16 +115,9 @@ pub(super) fn endpoint(
     en: &IMMDeviceEnumerator,
     target: &str,
 ) -> Result<IAudioEndpointVolume, String> {
-    open(en, target, eRender)
-}
-fn open(
-    en: &IMMDeviceEnumerator,
-    target: &str,
-    flow: EDataFlow,
-) -> Result<IAudioEndpointVolume, String> {
     let wide: Vec<_> = target.encode_utf16().chain([0]).collect();
     // SAFETY: wide is a live terminated buffer for this synchronous lookup.
-    // Reject disconnected and aliased endpoints and the other direction even on stale input.
+    // Reject disconnected, capture, and aliased endpoints even on stale input.
     unsafe {
         let device = en
             .GetDevice(PCWSTR(wide.as_ptr()))
@@ -162,7 +127,7 @@ fn open(
             || direction
                 .GetDataFlow()
                 .map_err(|e| error("GetDataFlow", e))?
-                != flow
+                != eRender
             || id(&device)? != target
         {
             return Err("3: Output disconnected. Reconnect it or select another output.".into());

@@ -4,7 +4,6 @@
 //! documents. `adapter` maps an identifier to its module by the part before the dot.
 mod account;
 mod audio;
-pub mod dns;
 mod events;
 mod explorer;
 mod glass;
@@ -78,36 +77,28 @@ fn word(value: &Value) -> Result<u32, String> {
         .ok_or_else(|| "2: Expected unsigned DWORD".into())
 }
 
-/// A current value. Settings of a device or a power plan also name that owner, and a level
-/// keeps the exact number behind its percentage.
+/// A current value. Settings of a device or a power plan also name that owner.
 #[derive(Debug, Clone, PartialEq)]
 struct Reading {
     value: Value,
-    exact: Option<Value>,
     scope: Option<String>,
 }
 impl From<Value> for Reading {
     fn from(value: Value) -> Self {
-        Self {
-            value,
-            exact: None,
-            scope: None,
-        }
+        Self { value, scope: None }
     }
 }
 impl Reading {
     fn of(scope: impl Into<String>, value: Value) -> Self {
         Self {
             value,
-            exact: None,
             scope: Some(scope.into()),
         }
     }
     fn raw(&self) -> Value {
-        let value = self.exact.as_ref().unwrap_or(&self.value);
         match &self.scope {
-            Some(scope) => json!({"scope":scope,"value":value}),
-            None => value.clone(),
+            Some(scope) => json!({"scope":scope,"value":self.value}),
+            None => self.value.clone(),
         }
     }
 }
@@ -173,16 +164,6 @@ pub struct Output {
     pub default: bool,
 }
 
-/// A connected microphone or other input. `None` means that Windows did not report it.
-#[derive(Debug, Clone)]
-pub struct Input {
-    pub device: Output,
-    /// Windows can use another input for calls than for everything else.
-    pub calls: bool,
-    pub volume: Option<u64>,
-    pub mute: Option<bool>,
-}
-
 /// Create and use on the same worker. Audio service availability does not
 /// gate unrelated SPI reads, display enumeration or power notifications.
 pub struct WindowsProvider {
@@ -208,15 +189,6 @@ impl WindowsProvider {
     }
     pub fn outputs(&mut self) -> Result<Vec<Output>, String> {
         let result = audio::outputs(&self.devices()?);
-        if result.is_err() {
-            self.devices = None;
-        }
-        result
-    }
-
-    /// Names, defaults and levels only. No input is opened for recording.
-    pub fn inputs(&mut self) -> Result<Vec<Input>, String> {
-        let result = audio::inputs(&self.devices()?);
         if result.is_err() {
             self.devices = None;
         }
@@ -261,6 +233,9 @@ impl SettingsProvider for WindowsProvider {
             let raw = reading.raw();
             (reading.value, raw)
         };
+        // Windows can hold a number that is not offered here. It stays visible as custom and is
+        // no mistake of the person who asked for it.
+        domain::validate(id, &value).map_err(|_| custom())?;
         let time = SystemTime::now()
             .duration_since(UNIX_EPOCH)
             .map_err(|_| "3: System time unavailable")?
@@ -311,9 +286,6 @@ impl SettingsProvider for WindowsProvider {
         self.write(&before.id, &before.target, value)
     }
     fn verified(&mut self, observed: &ObservedValue, requested: &Value) -> bool {
-        if observed.id == "microphone.volume" {
-            return microphone::verified(&observed.raw, requested);
-        }
         if observed.id != "audio.volume" {
             // Windows stores a pointer trail of 1 as 0. Both mean no trail.
             return observed.value == *requested

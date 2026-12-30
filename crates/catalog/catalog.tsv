@@ -474,4 +474,3 @@ power.coolingBattery	direct	system	system/energy		battery
 screen.brightness	direct	display	display/screen			
 proxy.server	direct	network	network/proxy		proxy	
 proxy.script	direct	network	network/proxy		proxy	
-microphone.volume	direct	audio	audio/input		input	

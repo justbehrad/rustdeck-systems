@@ -6,8 +6,8 @@
 
 | Catalog measure | Count | Meaning |
 |---|---:|---|
-| Entries with English and Persian labels | 476/476 | Includes 19 internal destinations |
-| Direct controls | 267/457 | Share of entries excluding internal navigation |
+| Entries with English and Persian labels | 475/475 | Includes 19 internal destinations |
+| Direct controls | 266/456 | Share of entries excluding internal navigation |
 | Information groups | 7 | Read-only system information |
 | Manual paths | 4 | Instructions for Windows dialogs |
 | Links to Windows Settings | 179 | Includes 69 additional routes |
@@ -166,7 +166,7 @@ The table describes checked-in routes. The suffix follows `ms-settings:` for Win
 | Use Mouse keys when Num Lock is on | `accessibility/keys` | `accessibility.mouseKeysNumLock` | direct | — | — |
 | Mouse keys top speed | `accessibility/keys` | `accessibility.mouseKeysSpeed` | direct | — | — |
 | Mouse keys time to top speed (ms) | `accessibility/keys` | `accessibility.mouseKeysRamp` | direct | — | — |
-| Touch feedback (0 off, 1 on, 2 larger) | `accessibility/touch` | `accessibility.touchFeedback` | direct | — | Requires a touchscreen |
+| Touch feedback | `accessibility/touch` | `accessibility.touchFeedback` | direct | — | Requires a touchscreen |
 | Turn off screen when plugged in (seconds, 0 never) | `system/power` | `power.screenOffPlugged` | direct | — | — |
 | Turn off screen on battery (seconds, 0 never) | `system/power` | `power.screenOffBattery` | direct | — | Requires a battery |
 | Sleep when plugged in (seconds, 0 never) | `system/power` | `power.sleepPlugged` | direct | — | — |
@@ -537,6 +537,5 @@ The table describes checked-in routes. The suffix follows `ms-settings:` for Win
 | Main display brightness (%) | `display/screen` | `screen.brightness` | direct | — | — |
 | Use the saved proxy server | `network/proxy` | `proxy.server` | direct | — | Requires an address saved in the Windows proxy settings |
 | Use the saved proxy setup script | `network/proxy` | `proxy.script` | direct | — | Requires an address saved in the Windows proxy settings |
-| Default microphone volume (%) | `audio/input` | `microphone.volume` | direct | — | Requires a connected audio input |
 
 <!-- catalog:matrix:end -->

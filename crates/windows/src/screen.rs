@@ -385,6 +385,11 @@ impl State {
         }
         Waited::Ended
     }
+    /// After its last word the thread of a helper ends within microseconds. Until then the next
+    /// caller would find it busy, and a refused change could look like an uncertain one.
+    fn finish(&mut self, limit: Duration) {
+        let _ = self.wait(limit, |_| None::<()>);
+    }
     /// `ask` gets whether the capabilities of the monitor are still unknown.
     fn read(
         &mut self,
@@ -398,13 +403,18 @@ impl State {
         if let Some(answer) = self.memory.recall(clock(), self.helper.is_some()) {
             return answer;
         }
-        self.start(ask(self.memory.capable.is_none()))?;
+        let explore = self.memory.capable.is_none();
+        self.start(ask(explore))?;
         match self.wait(limit, |report| match report {
             Report::Answer(_, answer) => Some(answer),
             _ => None,
         }) {
             Waited::Got(answer) => {
                 self.memory.misses = 0;
+                // The question about the capabilities follows and can take seconds.
+                if !explore {
+                    self.finish(limit);
+                }
                 answer
             }
             Waited::Late => {
@@ -438,14 +448,20 @@ impl State {
             _ => None,
         };
         match self.wait(limit, done) {
-            Waited::Got(result) => return result,
+            Waited::Got(result) => {
+                self.finish(limit);
+                return result;
+            }
             _ if gate.take() => return Err(Reason::NotSent),
             // Sent just now or a moment ago. Its confirmation gets the same time.
             Waited::Late => {}
             Waited::Ended => return Err(Reason::Unconfirmed),
         }
         match self.wait(limit, done) {
-            Waited::Got(result) => result,
+            Waited::Got(result) => {
+                self.finish(limit);
+                result
+            }
             _ => Err(Reason::Unconfirmed),
         }
     }
@@ -1361,6 +1377,7 @@ mod tests {
             state.read(&view("a"), &|| at(20), LONG, answers(41, 20)),
             Ok(41)
         );
+        assert_eq!(state.wait(LONG, |_| None::<()>), Waited::Ended);
         assert_eq!(
             state.read(&view("b"), &|| at(20), LONG, answers(70, 20)),
             Ok(70)
@@ -1404,6 +1421,10 @@ mod tests {
             Box::new(|out| tell(out, Report::Done(Ok(()))))
         });
         assert_eq!(sent, Ok(()));
+        assert!(
+            state.helper.is_none(),
+            "nobody is left behind after a write"
+        );
         // The reading from before the write must not be shown again.
         assert_eq!(
             state.read(&view("a"), &|| at(2), LONG, |explore| {
@@ -1617,8 +1638,9 @@ mod tests {
         state.memory.learn(&view("a"), &before);
         let (release, hold) = mpsc::channel::<()>();
         let result = state.write(&view("a"), SHORT, |_, gate| {
+            // Taken before the thread starts, so a slow machine cannot change the outcome.
+            assert!(gate.take());
             Box::new(move |out| {
-                assert!(gate.take());
                 let _ = hold.recv();
                 tell(out, Report::Answer(at(3), Ok(20)));
                 tell(out, Report::Done(Ok(())));

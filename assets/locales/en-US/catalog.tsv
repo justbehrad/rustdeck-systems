@@ -103,7 +103,7 @@ accessibility.mouseKeysModifiers	Hold Ctrl to speed up and Shift to slow down Mo
 accessibility.mouseKeysNumLock	Use Mouse keys when Num Lock is on	replace numbers,keypad pointer num lock	Accessibility / Keyboard and mouse keys
 accessibility.mouseKeysSpeed	Mouse keys top speed	keypad pointer speed,mouse keys maximum speed	Accessibility / Keyboard and mouse keys
 accessibility.mouseKeysRamp	Mouse keys time to top speed (ms)	mouse keys acceleration time,keypad pointer ramp	Accessibility / Keyboard and mouse keys
-accessibility.touchFeedback	Touch feedback (0 off, 1 on, 2 larger)	touch indicator,contact visualization,presentation touch circle	Accessibility / Touch
+accessibility.touchFeedback	Touch feedback	touch indicator,contact visualization,presentation touch circle	Accessibility / Touch
 power.screenOffPlugged	Turn off screen when plugged in (seconds, 0 never)	display timeout ac,monitor sleep	System / Power
 power.screenOffBattery	Turn off screen on battery (seconds, 0 never)	display timeout battery,laptop screen timeout	System / Power
 power.sleepPlugged	Sleep when plugged in (seconds, 0 never)	standby timeout ac,pc sleep time	System / Power
@@ -305,8 +305,8 @@ theme.titleAccent	Accent color on title bars and borders	colored title bars,wind
 start.layout	Start menu layout	more pins,start menu rows,pinned apps area	Personalization / Start
 start.recommendations	Start tips and recommendations	start ads,suggestions in start,new app tips	Personalization / Start
 start.allPins	Show all pins in Start	expand pinned apps,all pinned apps	Personalization / Start
-gaming.mode	Game Mode	gaming,AutoGameModeEnabled	Gaming / Gaming
-gaming.controller	Open Game Bar with a controller	gaming,UseNexusForGameBarEnabled	Gaming / Gaming
+gaming.mode	Game Mode	gaming performance,game optimization,boost games	Gaming / Gaming
+gaming.controller	Open Game Bar with a controller	xbox button,controller button,game bar shortcut	Gaming / Gaming
 typing.capitalize	Capitalize the first letter	auto capitalization,capital letter after full stop	Language / Typing
 typing.period	Insert period with double space	double tap space bar,full stop shortcut	Language / Typing
 typing.autocorrect	Correct misspelled words	auto correct,fix typos,spelling correction	Language / Typing
@@ -474,4 +474,3 @@ power.coolingBattery	System cooling policy on battery	syscoolpol,fan before thro
 screen.brightness	Main display brightness (%)	monitor brightness,backlight,dim screen,screen too bright,DDC/CI	Display / Screen
 proxy.server	Use the saved proxy server	manual proxy,turn proxy on or off,HTTP proxy,SOCKS	Network & internet / Proxy
 proxy.script	Use the saved proxy setup script	PAC file,automatic proxy configuration,setup script	Network & internet / Proxy
-microphone.volume	Default microphone volume (%)	mic gain,microphone level,input volume,mic too quiet	Audio / Input
