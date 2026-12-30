@@ -2,7 +2,7 @@
 
 # فهرست قابلیت‌های RustDeck Systems نسخهٔ ۰٫۳٫۰
 
-برای جست‌وجو در برنامه Ctrl+K را بزنید و نام فارسی یا انگلیسی را بنویسید. در صفحهٔ خانه، «همهٔ کنترل‌ها» فهرست ۲۱۳ تنظیم مستقیم را بر اساس گروه نشان می‌دهد. دسترسی هر گزینه به دستگاه، نسخهٔ ویندوز و سیاست‌های حساب بستگی دارد. تغییرها ابتدا به پیش‌نویس می‌روند. پیش از «اعمال» مقادیر را مرور کنید. اگر دستگاه یا مقدار عوض شده باشد ممکن است بازگردانی امکان‌پذیر نباشد.
+برای جست‌وجو در برنامه Ctrl+K را بزنید و نام فارسی یا انگلیسی را بنویسید. در صفحهٔ خانه، «همهٔ کنترل‌ها» فهرست ۲۳۵ تنظیم مستقیم را بر اساس گروه نشان می‌دهد. دسترسی هر گزینه به دستگاه، نسخهٔ ویندوز و سیاست‌های حساب بستگی دارد. تغییرها ابتدا به پیش‌نویس می‌روند. پیش از «اعمال» مقادیر را مرور کنید. اگر دستگاه یا مقدار عوض شده باشد ممکن است بازگردانی امکان‌پذیر نباشد.
 
 <!-- catalog:intro:end -->
 
@@ -42,9 +42,9 @@
 
 <!-- catalog:rows:begin -->
 
-هر کدام از ۴۲۲ ردیف زیر یک مدخل جست‌وجو است. بخش «پیوندها» صفحهٔ مربوط را در تنظیمات ویندوز باز می‌کند. مسیرهای دستی محل انجام کار را نشان می‌دهند. [گزارش آزمون‌ها](qa.md) و [جدول شرایط و مسیرها](coverage.md) جزئیات بیشتری دارند.
+هر کدام از ۴۴۴ ردیف زیر یک مدخل جست‌وجو است. بخش «پیوندها» صفحهٔ مربوط را در تنظیمات ویندوز باز می‌کند. مسیرهای دستی محل انجام کار را نشان می‌دهند. [گزارش آزمون‌ها](qa.md) و [جدول شرایط و مسیرها](coverage.md) جزئیات بیشتری دارند.
 
-## ۲۱۳ کنترل مستقیم
+## ۲۳۵ کنترل مستقیم
 
 | گروه | نام فارسی | نام انگلیسی | شناسه |
 |---|---|---|---|
@@ -102,6 +102,8 @@
 | برنامه‌ها | نمایش رنگی نام فایل‌های فشرده و رمزگذاری‌شده | Color compressed and encrypted file names | `explorer.colorNames` |
 | برنامه‌ها | باز کردن پنجره‌های پوشه در پردازش جداگانه | Launch folder windows in a separate process | `explorer.separateProcess` |
 | برنامه‌ها | درخواست تأیید پیش از انتقال به سطل بازیافت | Confirm before moving items to the Recycle Bin | `explorer.confirmRecycle` |
+| برنامه‌ها | نمایش فایل‌های محافظت‌شدهٔ سیستم‌عامل | Show protected operating system files | `explorer.showProtected` |
+| برنامه‌ها | باز کردن موارد با یک کلیک | Open items with a single click | `explorer.singleClick` |
 | صدا | بلندی صدای خروجی | Output volume | `audio.volume` |
 | صدا | بی‌صدا کردن خروجی | Mute output | `audio.mute` |
 | صدا | بی‌صدا کردن میکروفون پیش‌فرض | Mute default microphone | `microphone.mute` |
@@ -150,6 +152,8 @@
 | دستگاه‌ها | حساسیت کلیک پد لمسی (درصد) | Touchpad click sensitivity (%) | `touchpad.clickForce` |
 | دستگاه‌ها | عرض گوشهٔ راست‌کلیک (درصد، ۰ یعنی پیش‌فرض دستگاه) | Width of the right-click corner (%, 0 device default) | `touchpad.zoneWidth` |
 | دستگاه‌ها | ارتفاع گوشهٔ راست‌کلیک (درصد، ۰ یعنی پیش‌فرض دستگاه) | Height of the right-click corner (%, 0 device default) | `touchpad.zoneHeight` |
+| دستگاه‌ها | اعلان مشکلات اتصال USB | Notify me about USB problems | `devices.usbErrors` |
+| دستگاه‌ها | اعلان شارژ کند رایانه از طریق USB | Notify me when the PC charges slowly over USB | `devices.weakCharger` |
 | نمایشگر | هموارسازی لبه‌های حروف | Smooth font edges | `display.smoothing` |
 | نمایشگر | کنتراست متن ClearType | ClearType text contrast | `display.clearTypeContrast` |
 | نمایشگر | استفاده از ClearType در هموارسازی حروف | Use ClearType when smoothing fonts | `display.clearType` |
@@ -204,6 +208,24 @@
 | شخصی‌سازی | پنهان کردن خودکار نوار وظیفه | Automatically hide the taskbar | `taskbar.autoHide` |
 | شخصی‌سازی | فاصلهٔ افقی آیکون‌های دسکتاپ (پیکسل) | Horizontal desktop icon spacing (px) | `effects.iconSpacingX` |
 | شخصی‌سازی | فاصلهٔ عمودی آیکون‌های دسکتاپ (پیکسل) | Vertical desktop icon spacing (px) | `effects.iconSpacingY` |
+| شخصی‌سازی | رنگ تأکیدی در شروع و نوار وظیفه (در حالت تیرهٔ ویندوز) | Accent color on Start and taskbar (dark Windows mode) | `theme.taskbarAccent` |
+| شخصی‌سازی | انتخاب رنگ تأکیدی از پس‌زمینه | Pick the accent color from my background | `theme.autoAccent` |
+| شخصی‌سازی | نمایش برنامه‌های تازه‌نصب‌شده در شروع | Show recently added apps in Start | `start.recentApps` |
+| شخصی‌سازی | فایل‌های اخیر در شروع، فایل اکسپلورر و فهرست‌های پرش | Recent files in Start, File Explorer and jump lists | `start.recentFiles` |
+| شخصی‌سازی | چینش نوار وظیفه (شاید پس از ورود دوباره) | Taskbar alignment (may need a new sign-in) | `taskbar.alignment` |
+| شخصی‌سازی | ترکیب دکمه‌های نوار وظیفه و پنهان کردن برچسب‌ها | Combine taskbar buttons and hide labels | `taskbar.combine` |
+| شخصی‌سازی | دکمهٔ نمای وظیفه در نوار وظیفه | Task view button on the taskbar | `taskbar.taskView` |
+| شخصی‌سازی | نمایش جست‌وجوهای اخیر با مکث روی آیکون جست‌وجو | Show recent searches when hovering over the search icon | `taskbar.searchHover` |
+| شخصی‌سازی | نشان تعداد اعلان روی برنامه‌های نوار وظیفه | Badges on taskbar apps | `taskbar.badges` |
+| شخصی‌سازی | چشمک زدن برنامه‌ها در نوار وظیفه | Flashing on taskbar apps | `taskbar.flashing` |
+| شخصی‌سازی | اشتراک‌گذاری هر پنجره از نوار وظیفه | Share any window from the taskbar | `taskbar.shareWindow` |
+| شخصی‌سازی | نمایش دسکتاپ با کلیک روی گوشهٔ نوار وظیفه | Show the desktop from the far corner of the taskbar | `taskbar.showDesktop` |
+| شخصی‌سازی | نمایش نوار وظیفه روی همهٔ نمایشگرها | Show the taskbar on all displays | `taskbar.allDisplays` |
+| شخصی‌سازی | محل نمایش برنامه‌ها در نوار وظیفهٔ چند نمایشگر | Where to show taskbar apps on several displays | `taskbar.otherDisplays` |
+| شخصی‌سازی | ترکیب دکمه‌ها در نوار وظیفهٔ نمایشگرهای دیگر | Combine buttons on the taskbars of other displays | `taskbar.combineOther` |
+| شخصی‌سازی | اندازهٔ تصویر پس‌زمینهٔ دسکتاپ | Fit of the desktop background | `desktop.wallpaperFit` |
+| شخصی‌سازی | فاصلهٔ تغییر تصویر پس‌زمینه | Change the background picture every | `desktop.slideshowInterval` |
+| شخصی‌سازی | نمایش تصویرهای پس‌زمینه به ترتیب تصادفی | Shuffle the background pictures | `desktop.slideshowShuffle` |
 | سیستم | بوق هشدار سیستم | System warning beep | `system.beep` |
 | سیستم | چیدمان خودکار پنجره‌ها | Snap windows | `system.arrange` |
 | سیستم | چسباندن پنجره با کشیدن به لبهٔ نمایشگر | Snap by dragging to a screen edge | `system.dock` |

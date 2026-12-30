@@ -298,23 +298,23 @@ regionlanguage-chsime-pinyin-domainlexicon	Pinyin lexicon IME	Pinyin lexicon key
 regionlanguage-chsime-pinyin-keyconfig	Pinyin keys IME	Pinyin keys keyboard	Time & language / Language & region / Pinyin keys IME
 regionlanguage-chsime-pinyin-udp	Pinyin user phrases IME	Pinyin user phrases keyboard	Time & language / Language & region / Pinyin user phrases IME
 regionlanguage-chsime-wubi	Wubi IME	Wubi keyboard	Time & language / Language & region / Wubi IME
-theme.appsDark	Dark mode for apps	theme,AppsUseLightTheme	Personalization / Theme
-theme.systemDark	Dark mode for Windows	theme,SystemUsesLightTheme	Personalization / Theme
-theme.transparent	Windows transparency effects	theme,EnableTransparency	Personalization / Theme
-theme.titleAccent	Accent color on title bars and borders	theme,ColorPrevalence	Personalization / Theme
-start.layout	Start menu layout	start,Start_Layout	Personalization / Start
-start.recommendations	Start tips and recommendations	start,Start_IrisRecommendations	Personalization / Start
-start.allPins	Show all pins in Start	start,ShowAllPinsList	Personalization / Start
+theme.appsDark	Dark mode for apps	dark theme,night theme,light mode for apps,black mode	Personalization / Theme
+theme.systemDark	Dark mode for Windows	dark taskbar and start,windows night theme,light windows mode	Personalization / Theme
+theme.transparent	Windows transparency effects	acrylic blur,transparent taskbar,see-through windows	Personalization / Theme
+theme.titleAccent	Accent color on title bars and borders	colored title bars,window border color	Personalization / Theme
+start.layout	Start menu layout	more pins,start menu rows,pinned apps area	Personalization / Start
+start.recommendations	Start tips and recommendations	start ads,suggestions in start,new app tips	Personalization / Start
+start.allPins	Show all pins in Start	expand pinned apps,all pinned apps	Personalization / Start
 gaming.mode	Game Mode	gaming,AutoGameModeEnabled	Gaming / Gaming
 gaming.controller	Open Game Bar with a controller	gaming,UseNexusForGameBarEnabled	Gaming / Gaming
-typing.capitalize	Capitalize the first letter	typing,EnableAutoShiftEngage	Language / Typing
-typing.period	Insert period with double space	typing,EnableDoubleTapSpace	Language / Typing
-typing.autocorrect	Correct misspelled words	typing,EnableAutocorrection	Language / Typing
-typing.dictationKey	Show voice typing key	typing,IsVoiceTypingKeyEnabled	Language / Typing
-typing.multilingual	Multilingual text suggestions	typing,MultilingualEnabled	Language / Typing
-typing.keyBackground	Touch keyboard key backgrounds	typing,IsKeyBackgroundEnabled	Language / Typing
-typing.keySize	Touch keyboard label size	typing,KeyLabelSize	Language / Typing
-autoplay.media	AutoPlay for media and devices	autoplay,DisableAutoplay	Devices / Autoplay
+typing.capitalize	Capitalize the first letter	auto capitalization,capital letter after full stop	Language / Typing
+typing.period	Insert period with double space	double tap space bar,full stop shortcut	Language / Typing
+typing.autocorrect	Correct misspelled words	auto correct,fix typos,spelling correction	Language / Typing
+typing.dictationKey	Show voice typing key	microphone key on touch keyboard,dictation button	Language / Typing
+typing.multilingual	Multilingual text suggestions	suggestions in several languages,multilingual prediction	Language / Typing
+typing.keyBackground	Touch keyboard key backgrounds	touch keyboard key style	Language / Typing
+typing.keySize	Touch keyboard label size	on-screen keyboard letter size,touch keyboard text	Language / Typing
+autoplay.media	AutoPlay for media and devices	auto run,usb stick popup,removable drive prompt	Devices / Autoplay
 power.lockDisplayPlugged	Locked screen timeout when plugged in (seconds)	lock screen display timeout,videoconlock,ac locked screen timeout	System / Power
 power.lockDisplayBattery	Locked screen timeout on battery (seconds)	lock screen display timeout,videoconlock,dc locked screen timeout	System / Power
 power.dimAfterPlugged	Dim display when plugged in (seconds, 0 never)	display dim idle timeout,videodim,ac dim display	System / Power
@@ -421,3 +421,25 @@ touchpad.feedbackStrength	Haptic feedback strength (%)	touchpad vibration streng
 touchpad.clickForce	Touchpad click sensitivity (%)	click force,press harder to click	Devices / Touchpad
 touchpad.zoneWidth	Width of the right-click corner (%, 0 device default)	right click zone width	Devices / Touchpad
 touchpad.zoneHeight	Height of the right-click corner (%, 0 device default)	right click zone height	Devices / Touchpad
+theme.taskbarAccent	Accent color on Start and taskbar (dark Windows mode)	colored taskbar,accent start menu,taskbar color	Personalization / Theme
+theme.autoAccent	Pick the accent color from my background	automatic accent color,auto colorization,color from wallpaper	Personalization / Theme
+start.recentApps	Show recently added apps in Start	new apps in start,recently installed apps	Personalization / Start
+start.recentFiles	Recent files in Start, File Explorer and jump lists	recently opened items,jump list history,recommended files	Personalization / Start
+taskbar.alignment	Taskbar alignment (may need a new sign-in)	start button on the left,left align taskbar,center taskbar icons	Personalization / Taskbar
+taskbar.combine	Combine taskbar buttons and hide labels	ungroup taskbar,taskbar labels,never combine	Personalization / Taskbar
+taskbar.taskView	Task view button on the taskbar	virtual desktops button,hide task view	Personalization / Taskbar
+taskbar.searchHover	Show recent searches when hovering over the search icon	search flyout on hover,open search on hover	Personalization / Taskbar
+taskbar.badges	Badges on taskbar apps	unread counter,notification badge	Personalization / Taskbar
+taskbar.flashing	Flashing on taskbar apps	stop taskbar blinking,orange taskbar button	Personalization / Taskbar
+taskbar.shareWindow	Share any window from the taskbar	share this window button,screen sharing from taskbar	Personalization / Taskbar
+taskbar.showDesktop	Show the desktop from the far corner of the taskbar	show desktop button,peek corner	Personalization / Taskbar
+taskbar.allDisplays	Show the taskbar on all displays	second monitor taskbar,multi monitor taskbar	Personalization / Taskbar
+taskbar.otherDisplays	Where to show taskbar apps on several displays	taskbar apps on second monitor,duplicate taskbar buttons	Personalization / Taskbar
+taskbar.combineOther	Combine buttons on the taskbars of other displays	second monitor taskbar labels,ungroup second taskbar	Personalization / Taskbar
+desktop.wallpaperFit	Fit of the desktop background	wallpaper position,stretch wallpaper,center wallpaper,tile background	Personalization / Desktop
+desktop.slideshowInterval	Change the background picture every	slideshow interval,wallpaper slideshow time	Personalization / Desktop
+desktop.slideshowShuffle	Shuffle the background pictures	random wallpaper order,shuffle slideshow	Personalization / Desktop
+explorer.showProtected	Show protected operating system files	super hidden files,hide protected operating system files,system files	Apps / File Explorer
+explorer.singleClick	Open items with a single click	single-click to open,point to select,double click to open	Apps / File Explorer
+devices.usbErrors	Notify me about USB problems	usb connection notifications,usb error message	Devices / USB
+devices.weakCharger	Notify me when the PC charges slowly over USB	weak charger notification,slow charging warning	Devices / USB

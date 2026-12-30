@@ -6,8 +6,8 @@
 
 | Catalog measure | Count | Meaning |
 |---|---:|---|
-| Entries with English and Persian labels | 422/422 | Includes 19 internal destinations |
-| Direct controls | 213/403 | Share of entries excluding internal navigation |
+| Entries with English and Persian labels | 444/444 | Includes 19 internal destinations |
+| Direct controls | 235/425 | Share of entries excluding internal navigation |
 | Information groups | 7 | Read-only system information |
 | Manual paths | 4 | Instructions for Windows dialogs |
 | Links to Windows Settings | 179 | Includes 69 additional routes |
@@ -361,23 +361,23 @@ The table describes checked-in routes. The suffix follows `ms-settings:` for Win
 | Pinyin keys IME | `language/regionlanguage-chsime-pinyin-keyconfig` | `regionlanguage-chsime-pinyin-keyconfig` | link | `regionlanguage-chsime-pinyin-keyconfig` · Extra | Requires the corresponding input method |
 | Pinyin user phrases IME | `language/regionlanguage-chsime-pinyin-udp` | `regionlanguage-chsime-pinyin-udp` | link | `regionlanguage-chsime-pinyin-udp` · Extra | Requires the corresponding input method |
 | Wubi IME | `language/regionlanguage-chsime-wubi` | `regionlanguage-chsime-wubi` | link | `regionlanguage-chsime-wubi` · Extra | Requires the corresponding input method |
-| Dark mode for apps | `personalization/theme` | `theme.appsDark` | direct | — | — |
-| Dark mode for Windows | `personalization/theme` | `theme.systemDark` | direct | — | — |
-| Windows transparency effects | `personalization/theme` | `theme.transparent` | direct | — | — |
-| Accent color on title bars and borders | `personalization/theme` | `theme.titleAccent` | direct | — | — |
-| Start menu layout | `personalization/start` | `start.layout` | direct | — | — |
-| Start tips and recommendations | `personalization/start` | `start.recommendations` | direct | — | — |
-| Show all pins in Start | `personalization/start` | `start.allPins` | direct | — | — |
-| Game Mode | `gaming/gaming` | `gaming.mode` | direct | — | — |
-| Open Game Bar with a controller | `gaming/gaming` | `gaming.controller` | direct | — | — |
-| Capitalize the first letter | `language/typing` | `typing.capitalize` | direct | — | — |
-| Insert period with double space | `language/typing` | `typing.period` | direct | — | — |
-| Correct misspelled words | `language/typing` | `typing.autocorrect` | direct | — | — |
-| Show voice typing key | `language/typing` | `typing.dictationKey` | direct | — | — |
-| Multilingual text suggestions | `language/typing` | `typing.multilingual` | direct | — | — |
-| Touch keyboard key backgrounds | `language/typing` | `typing.keyBackground` | direct | — | — |
-| Touch keyboard label size | `language/typing` | `typing.keySize` | direct | — | — |
-| AutoPlay for media and devices | `devices/autoplay` | `autoplay.media` | direct | — | — |
+| Dark mode for apps | `personalization/theme` | `theme.appsDark` | direct | — | Available once the option was changed in Windows |
+| Dark mode for Windows | `personalization/theme` | `theme.systemDark` | direct | — | Available once the option was changed in Windows |
+| Windows transparency effects | `personalization/theme` | `theme.transparent` | direct | — | Available once the option was changed in Windows |
+| Accent color on title bars and borders | `personalization/theme` | `theme.titleAccent` | direct | — | Available once the option was changed in Windows |
+| Start menu layout | `personalization/start` | `start.layout` | direct | — | Available once the option was changed in Windows |
+| Start tips and recommendations | `personalization/start` | `start.recommendations` | direct | — | Available once the option was changed in Windows |
+| Show all pins in Start | `personalization/start` | `start.allPins` | direct | — | Available once the option was changed in Windows |
+| Game Mode | `gaming/gaming` | `gaming.mode` | direct | — | Available once the option was changed in Windows |
+| Open Game Bar with a controller | `gaming/gaming` | `gaming.controller` | direct | — | Available once the option was changed in Windows |
+| Capitalize the first letter | `language/typing` | `typing.capitalize` | direct | — | Available once the option was changed in Windows |
+| Insert period with double space | `language/typing` | `typing.period` | direct | — | Available once the option was changed in Windows |
+| Correct misspelled words | `language/typing` | `typing.autocorrect` | direct | — | Available once the option was changed in Windows |
+| Show voice typing key | `language/typing` | `typing.dictationKey` | direct | — | Available once the option was changed in Windows |
+| Multilingual text suggestions | `language/typing` | `typing.multilingual` | direct | — | Available once the option was changed in Windows |
+| Touch keyboard key backgrounds | `language/typing` | `typing.keyBackground` | direct | — | Available once the option was changed in Windows |
+| Touch keyboard label size | `language/typing` | `typing.keySize` | direct | — | Available once the option was changed in Windows |
+| AutoPlay for media and devices | `devices/autoplay` | `autoplay.media` | direct | — | Available once the option was changed in Windows |
 | Locked screen timeout when plugged in (seconds) | `system/power` | `power.lockDisplayPlugged` | direct | — | — |
 | Locked screen timeout on battery (seconds) | `system/power` | `power.lockDisplayBattery` | direct | — | Requires a battery |
 | Dim display when plugged in (seconds, 0 never) | `system/power` | `power.dimAfterPlugged` | direct | — | — |
@@ -484,5 +484,27 @@ The table describes checked-in routes. The suffix follows `ms-settings:` for Win
 | Touchpad click sensitivity (%) | `devices/touchpad` | `touchpad.clickForce` | direct | — | Requires a haptic touchpad · Requires Windows build 26027 |
 | Width of the right-click corner (%, 0 device default) | `devices/touchpad` | `touchpad.zoneWidth` | direct | — | Requires a touchpad · Requires Windows build 26027 |
 | Height of the right-click corner (%, 0 device default) | `devices/touchpad` | `touchpad.zoneHeight` | direct | — | Requires a touchpad · Requires Windows build 26027 |
+| Accent color on Start and taskbar (dark Windows mode) | `personalization/theme` | `theme.taskbarAccent` | direct | — | Available once the option was changed in Windows |
+| Pick the accent color from my background | `personalization/theme` | `theme.autoAccent` | direct | — | Available once the option was changed in Windows |
+| Show recently added apps in Start | `personalization/start` | `start.recentApps` | direct | — | Available once the option was changed in Windows |
+| Recent files in Start, File Explorer and jump lists | `personalization/start` | `start.recentFiles` | direct | — | Available once the option was changed in Windows |
+| Taskbar alignment (may need a new sign-in) | `personalization/taskbar` | `taskbar.alignment` | direct | — | Available once changed in Windows, may show after the next sign-in |
+| Combine taskbar buttons and hide labels | `personalization/taskbar` | `taskbar.combine` | direct | — | Available once the option was changed in Windows |
+| Task view button on the taskbar | `personalization/taskbar` | `taskbar.taskView` | direct | — | Available once the option was changed in Windows |
+| Show recent searches when hovering over the search icon | `personalization/taskbar` | `taskbar.searchHover` | direct | — | Available once the option was changed in Windows |
+| Badges on taskbar apps | `personalization/taskbar` | `taskbar.badges` | direct | — | Available once the option was changed in Windows |
+| Flashing on taskbar apps | `personalization/taskbar` | `taskbar.flashing` | direct | — | Available once the option was changed in Windows |
+| Share any window from the taskbar | `personalization/taskbar` | `taskbar.shareWindow` | direct | — | Available once the option was changed in Windows |
+| Show the desktop from the far corner of the taskbar | `personalization/taskbar` | `taskbar.showDesktop` | direct | — | Available once the option was changed in Windows |
+| Show the taskbar on all displays | `personalization/taskbar` | `taskbar.allDisplays` | direct | — | Available once changed in Windows, needs several displays |
+| Where to show taskbar apps on several displays | `personalization/taskbar` | `taskbar.otherDisplays` | direct | — | Available once changed in Windows, needs several displays |
+| Combine buttons on the taskbars of other displays | `personalization/taskbar` | `taskbar.combineOther` | direct | — | Available once changed in Windows, needs several displays |
+| Fit of the desktop background | `personalization/desktop` | `desktop.wallpaperFit` | direct | — | — |
+| Change the background picture every | `personalization/desktop` | `desktop.slideshowInterval` | direct | — | Requires a slide show as the desktop background |
+| Shuffle the background pictures | `personalization/desktop` | `desktop.slideshowShuffle` | direct | — | Requires a slide show as the desktop background |
+| Show protected operating system files | `apps/explorer` | `explorer.showProtected` | direct | — | — |
+| Open items with a single click | `apps/explorer` | `explorer.singleClick` | direct | — | — |
+| Notify me about USB problems | `devices/usb` | `devices.usbErrors` | direct | — | Available once the option was changed in Windows |
+| Notify me when the PC charges slowly over USB | `devices/usb` | `devices.weakCharger` | direct | — | Available once the option was changed in Windows |
 
 <!-- catalog:matrix:end -->

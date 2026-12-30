@@ -298,23 +298,23 @@ regionlanguage-chsime-pinyin-domainlexicon	link	language	language/regionlanguage
 regionlanguage-chsime-pinyin-keyconfig	link	language	language/regionlanguage-chsime-pinyin-keyconfig	regionlanguage-chsime-pinyin-keyconfig	ime	
 regionlanguage-chsime-pinyin-udp	link	language	language/regionlanguage-chsime-pinyin-udp	regionlanguage-chsime-pinyin-udp	ime	
 regionlanguage-chsime-wubi	link	language	language/regionlanguage-chsime-wubi	regionlanguage-chsime-wubi	ime	
-theme.appsDark	direct	personalization	personalization/theme			
-theme.systemDark	direct	personalization	personalization/theme			
-theme.transparent	direct	personalization	personalization/theme			
-theme.titleAccent	direct	personalization	personalization/theme			
-start.layout	direct	personalization	personalization/start			
-start.recommendations	direct	personalization	personalization/start			
-start.allPins	direct	personalization	personalization/start			
-gaming.mode	direct	gaming	gaming/gaming			
-gaming.controller	direct	gaming	gaming/gaming			
-typing.capitalize	direct	language	language/typing			
-typing.period	direct	language	language/typing			
-typing.autocorrect	direct	language	language/typing			
-typing.dictationKey	direct	language	language/typing			
-typing.multilingual	direct	language	language/typing			
-typing.keyBackground	direct	language	language/typing			
-typing.keySize	direct	language	language/typing			
-autoplay.media	direct	devices	devices/autoplay			
+theme.appsDark	direct	personalization	personalization/theme		saved	
+theme.systemDark	direct	personalization	personalization/theme		saved	
+theme.transparent	direct	personalization	personalization/theme		saved	
+theme.titleAccent	direct	personalization	personalization/theme		saved	
+start.layout	direct	personalization	personalization/start		saved	
+start.recommendations	direct	personalization	personalization/start		saved	
+start.allPins	direct	personalization	personalization/start		saved	
+gaming.mode	direct	gaming	gaming/gaming		saved	
+gaming.controller	direct	gaming	gaming/gaming		saved	
+typing.capitalize	direct	language	language/typing		saved	
+typing.period	direct	language	language/typing		saved	
+typing.autocorrect	direct	language	language/typing		saved	
+typing.dictationKey	direct	language	language/typing		saved	
+typing.multilingual	direct	language	language/typing		saved	
+typing.keyBackground	direct	language	language/typing		saved	
+typing.keySize	direct	language	language/typing		saved	
+autoplay.media	direct	devices	devices/autoplay		saved	
 power.lockDisplayPlugged	direct	system	system/power			
 power.lockDisplayBattery	direct	system	system/power		battery	
 power.dimAfterPlugged	direct	system	system/power			
@@ -421,3 +421,25 @@ touchpad.feedbackStrength	direct	devices	devices/touchpad		haptic	26027
 touchpad.clickForce	direct	devices	devices/touchpad		haptic	26027
 touchpad.zoneWidth	direct	devices	devices/touchpad		touchpad	26027
 touchpad.zoneHeight	direct	devices	devices/touchpad		touchpad	26027
+theme.taskbarAccent	direct	personalization	personalization/theme		saved	
+theme.autoAccent	direct	personalization	personalization/theme		saved	
+start.recentApps	direct	personalization	personalization/start		saved	
+start.recentFiles	direct	personalization	personalization/start		saved	
+taskbar.alignment	direct	personalization	personalization/taskbar		signin	
+taskbar.combine	direct	personalization	personalization/taskbar		saved	
+taskbar.taskView	direct	personalization	personalization/taskbar		saved	
+taskbar.searchHover	direct	personalization	personalization/taskbar		saved	
+taskbar.badges	direct	personalization	personalization/taskbar		saved	
+taskbar.flashing	direct	personalization	personalization/taskbar		saved	
+taskbar.shareWindow	direct	personalization	personalization/taskbar		saved	
+taskbar.showDesktop	direct	personalization	personalization/taskbar		saved	
+taskbar.allDisplays	direct	personalization	personalization/taskbar		displays	
+taskbar.otherDisplays	direct	personalization	personalization/taskbar		displays	
+taskbar.combineOther	direct	personalization	personalization/taskbar		displays	
+desktop.wallpaperFit	direct	personalization	personalization/desktop			
+desktop.slideshowInterval	direct	personalization	personalization/desktop		slideshow	
+desktop.slideshowShuffle	direct	personalization	personalization/desktop		slideshow	
+explorer.showProtected	direct	apps	apps/explorer			
+explorer.singleClick	direct	apps	apps/explorer			
+devices.usbErrors	direct	devices	devices/usb		saved	
+devices.weakCharger	direct	devices	devices/usb		saved	

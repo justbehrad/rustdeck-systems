@@ -38,3 +38,33 @@ Evidence for every control Team B adds after v0.3.0 (`24be15e`, 181 direct contr
 | Confirmation and taskbar icon of Sticky, Filter, Toggle and Mouse keys | Microsoft describes these flags for Windows 95 to 2000 only. |
 | Mouse keys boost with Ctrl (`iCtrlSpeed`) | Windows does not store it. |
 | IME status window (`SPI_SETSHOWIMEUI`), ClearType switch (`SPI_SETCLEARTYPE`) | No visible effect with the Windows 11 IME, and the same result as the existing ClearType control. |
+
+## Taskbar, Start, colors, desktop and File Explorer
+
+Account values come from Microsoft's published settings reference for [Windows 10 and 11](https://learn.microsoft.com/windows/apps/develop/settings/settings-common) and [Windows 11](https://learn.microsoft.com/windows/apps/develop/settings/settings-windows-11). They are editable only when Windows has stored them, which happens the first time somebody changes the option. RustDeck never creates a missing one. Explorer is told about a change and never restarted.
+
+| Task | Control | Microsoft page | Notes | Checked |
+|---|---|---|---|---|
+| Combine taskbar buttons, on the main and other displays | `taskbar.combine`, `taskbar.combineOther` | [TaskbarGlomLevel](https://learn.microsoft.com/windows/apps/develop/settings/settings-windows-11), [MMTaskbarGlomLevel](https://learn.microsoft.com/windows/apps/develop/settings/settings-common) | The taskbar regrouped at once. | Runner, taskbar measured |
+| Hide the Task view button or the show desktop corner | `taskbar.taskView`, `taskbar.showDesktop` | [ShowTaskViewButton, TaskbarSd](https://learn.microsoft.com/windows/apps/develop/settings/settings-windows-11) | Both appeared and disappeared at once. | Runner, taskbar measured |
+| Move the taskbar buttons to the left | `taskbar.alignment` | [TaskbarAl](https://learn.microsoft.com/windows/apps/develop/settings/settings-windows-11) | On the runner the buttons moved only after Explorer started again, so the title says a new sign-in may be needed. | Runner, taskbar measured |
+| Calm the taskbar | `taskbar.badges`, `taskbar.flashing`, `taskbar.shareWindow`, `taskbar.searchHover` | [TaskbarBadges](https://learn.microsoft.com/windows/apps/develop/settings/settings-common), [TaskbarFlashing, TaskbarSn, OpenOnHover](https://learn.microsoft.com/windows/apps/develop/settings/settings-windows-11) | Effect not measured. | Runner stores it |
+| Use the taskbar on several displays | `taskbar.allDisplays`, `taskbar.otherDisplays` | [MMTaskbarEnabled, MMTaskbarMode](https://learn.microsoft.com/windows/apps/develop/settings/settings-common) | Needs more than one display. | Runner stores it, hardware |
+| Keep Start and jump lists private | `start.recentApps`, `start.recentFiles` | [ShowRecentList, Start_TrackDocs](https://learn.microsoft.com/windows/apps/develop/settings/settings-common) | | Runner stores it |
+| Color Start and the taskbar | `theme.taskbarAccent`, `theme.autoAccent` | [ColorPrevalence, AutoColorization](https://learn.microsoft.com/windows/apps/develop/settings/settings-common) | The first shows in the dark Windows mode only. The second picked a new accent color when the background changed next, not at once. | Runner, color measured |
+| Fit the background picture | `desktop.wallpaperFit` | [IDesktopWallpaper](https://learn.microsoft.com/windows/win32/api/shobjidl_core/nn-shobjidl_core-idesktopwallpaper) | No file path is read. | Runner |
+| Time and shuffle a slide show | `desktop.slideshowInterval`, `desktop.slideshowShuffle` | [SetSlideshowOptions](https://learn.microsoft.com/windows/win32/api/shobjidl_core/nf-shobjidl_core-idesktopwallpaper-setslideshowoptions) | Only while a slide show is selected. Other intervals are custom and stay read-only. | Runner |
+| Open with one click, see protected files | `explorer.singleClick`, `explorer.showProtected` | [SHELLSTATE](https://learn.microsoft.com/windows/win32/api/shlobj_core/ns-shlobj_core-shellstatew) | Showing protected files needs a separate confirmation. | Runner |
+| USB messages | `devices.usbErrors`, `devices.weakCharger` | [NotifyOnUsbErrors, NotifyOnWeakCharger](https://learn.microsoft.com/windows/apps/develop/settings/settings-common) | Effect needs a faulty device or a weak charger. | Runner stores it, hardware |
+
+Fifteen existing rows for colors, Start, typing and AutoPlay had raw registry names as search words. They now have the words people type, such as dark theme or auto correct, in both languages, and the coverage table names their condition.
+
+### Left out after a test or by the rules
+
+| Candidate | Why |
+|---|---|
+| Widgets button (`TaskbarDa`) | Windows 11 protects this value from other programs. |
+| Text suggestions on the hardware keyboard (`EnableHwkbTextPrediction`), Game Bar shortcuts (`VKM…`) | The reference describes their data as key codes, which contradicts their names. |
+| Default AutoPlay action for drives and memory cards | The descriptions of the two values contradict their lists of actions, and the runner has no removable drive to find out. |
+| Open each folder in its own window, full path in the title (`WriteCabinetState`) | Microsoft may remove the function, and a missing export would stop the app from starting. |
+| Touch keyboard size (`UserKeyboardScalingFactor`) | The reference gives a range from 1 to 1000 without a unit. |
