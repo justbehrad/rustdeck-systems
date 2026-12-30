@@ -27,3 +27,10 @@ insider	Requires Windows Insider enrollment	نیاز به عضویت در برن
 addon	Requires a compatible app	نیاز به برنامهٔ سازگار دارد
 copilot	Requires a compatible keyboard	نیاز به صفحه‌کلید سازگار دارد
 legacy	May be unavailable on newer builds	ممکن است در بیلدهای جدید در دسترس نباشد
+haptic	Requires a haptic touchpad	نیاز به تاچ‌پد دارای بازخورد لرزشی دارد
+bounce	Only while bounce keys is in use	فقط وقتی نادیده گرفتن فشردن دوباره در ویندوز روشن است
+saver	Requires a screen saver wait time	زمان انتظار محافظ صفحه باید تعیین شده باشد
+saved	Available once the option was changed in Windows	پس از یک بار تغییر این گزینه در ویندوز در دسترس است
+signin	Available once changed in Windows, may show after the next sign-in	پس از یک بار تغییر در ویندوز در دسترس است و شاید پس از ورود بعدی دیده شود
+displays	Available once changed in Windows, needs several displays	پس از یک بار تغییر در ویندوز در دسترس است و به چند نمایشگر نیاز دارد
+slideshow	Requires a slide show as the desktop background	پس‌زمینهٔ دسکتاپ باید نمایش اسلاید باشد

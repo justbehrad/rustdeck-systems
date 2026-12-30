@@ -2,7 +2,7 @@
 
 # فهرست قابلیت‌های RustDeck Systems نسخهٔ ۰٫۳٫۰
 
-برای جست‌وجو در برنامه Ctrl+K را بزنید و نام فارسی یا انگلیسی را بنویسید. در صفحهٔ خانه، «همهٔ کنترل‌ها» فهرست ۱۸۱ تنظیم مستقیم را بر اساس گروه نشان می‌دهد. دسترسی هر گزینه به دستگاه، نسخهٔ ویندوز و سیاست‌های حساب بستگی دارد. تغییرها ابتدا به پیش‌نویس می‌روند. پیش از «اعمال» مقادیر را مرور کنید. اگر دستگاه یا مقدار عوض شده باشد ممکن است بازگردانی امکان‌پذیر نباشد.
+برای جست‌وجو در برنامه Ctrl+K را بزنید و نام فارسی یا انگلیسی را بنویسید. در صفحهٔ خانه، «همهٔ کنترل‌ها» فهرست ۲۶۳ تنظیم مستقیم را بر اساس گروه نشان می‌دهد. دسترسی هر گزینه به دستگاه، نسخهٔ ویندوز و سیاست‌های حساب بستگی دارد. تغییرها ابتدا به پیش‌نویس می‌روند. پیش از «اعمال» مقادیر را مرور کنید. اگر دستگاه یا مقدار عوض شده باشد ممکن است بازگردانی امکان‌پذیر نباشد.
 
 <!-- catalog:intro:end -->
 
@@ -42,9 +42,9 @@
 
 <!-- catalog:rows:begin -->
 
-هر کدام از ۳۹۰ ردیف زیر یک مدخل جست‌وجو است. بخش «پیوندها» صفحهٔ مربوط را در تنظیمات ویندوز باز می‌کند. مسیرهای دستی محل انجام کار را نشان می‌دهند. [گزارش آزمون‌ها](qa.md) و [جدول شرایط و مسیرها](coverage.md) جزئیات بیشتری دارند.
+هر کدام از ۴۷۲ ردیف زیر یک مدخل جست‌وجو است. بخش «پیوندها» صفحهٔ مربوط را در تنظیمات ویندوز باز می‌کند. مسیرهای دستی محل انجام کار را نشان می‌دهند. [گزارش آزمون‌ها](qa.md) و [جدول شرایط و مسیرها](coverage.md) جزئیات بیشتری دارند.
 
-## ۱۸۱ کنترل مستقیم
+## ۲۶۳ کنترل مستقیم
 
 | گروه | نام فارسی | نام انگلیسی | شناسه |
 |---|---|---|---|
@@ -77,6 +77,21 @@
 | دسترس‌پذیری | بیشترین سرعت کلیدهای ماوس | Mouse keys top speed | `accessibility.mouseKeysSpeed` |
 | دسترس‌پذیری | زمان رسیدن کلیدهای ماوس به بیشترین سرعت (میلی‌ثانیه) | Mouse keys time to top speed (ms) | `accessibility.mouseKeysRamp` |
 | دسترس‌پذیری | نمایش محل لمس (۰ خاموش، ۱ روشن، ۲ بزرگ‌تر) | Touch feedback (0 off, 1 on, 2 larger) | `accessibility.touchFeedback` |
+| دسترس‌پذیری | فاصلهٔ چشمک‌زدن نشانگر متن (میلی‌ثانیه، ۰ یعنی بدون چشمک) | Text cursor blink time (ms, 0 never) | `accessibility.caretBlink` |
+| دسترس‌پذیری | مدت نگه داشتن کلید تا پذیرفته شدن (میلی‌ثانیه) | Time to hold a key before it counts (ms) | `accessibility.slowKeysTime` |
+| دسترس‌پذیری | تأخیر فیلتر کلیدها پیش از تکرار کلید (میلی‌ثانیه) | Filter keys delay before a held key repeats (ms) | `accessibility.repeatKeysDelay` |
+| دسترس‌پذیری | فاصلهٔ تکرارها در فیلتر کلیدها (میلی‌ثانیه) | Filter keys time between repeats (ms) | `accessibility.repeatKeysRate` |
+| دسترس‌پذیری | نادیده گرفتن فشردن دوبارهٔ همان کلید در این مدت (میلی‌ثانیه) | Ignore a repeated press of the same key within (ms) | `accessibility.bounceKeysTime` |
+| دسترس‌پذیری | خاموش شدن کلیدهای دسترس‌پذیری هنگام بیکاری | Turn off accessibility keys when idle | `accessibility.timeout` |
+| دسترس‌پذیری | مدت بیکاری تا خاموش شدن کلیدهای دسترس‌پذیری (دقیقه) | Idle time before accessibility keys turn off (minutes) | `accessibility.timeoutMinutes` |
+| دسترس‌پذیری | صدا هنگام خاموش شدن خودکار کلیدهای دسترس‌پذیری | Sound when accessibility keys turn off by themselves | `accessibility.timeoutSound` |
+| دسترس‌پذیری | هشدار دیداری برای صداها | Visual alerts for sounds | `accessibility.visualAlert` |
+| دسترس‌پذیری | محل چشمک زدن در هشدار دیداری | What flashes for visual alerts | `accessibility.visualAlertStyle` |
+| دسترس‌پذیری | پوستهٔ کنتراست بالا | High contrast theme | `accessibility.contrast` |
+| دسترس‌پذیری | میانبر پوستهٔ کنتراست (Alt چپ + Shift چپ + Print Screen) | Contrast theme shortcut (left Alt + left Shift + Print Screen) | `accessibility.contrastShortcut` |
+| دسترس‌پذیری | پرسیدن پیش از تغییر پوستهٔ کنتراست با میانبر | Ask before the shortcut changes the contrast theme | `accessibility.contrastConfirm` |
+| دسترس‌پذیری | صدای میانبر پوستهٔ کنتراست | Sound when the contrast theme shortcut is used | `accessibility.contrastSound` |
+| دسترس‌پذیری | نمایش بازخورد ژست‌های لمسی | Visual feedback for touch gestures | `accessibility.gestureFeedback` |
 | برنامه‌ها | نمایش پسوند نام فایل‌ها | Show file name extensions | `explorer.showExtensions` |
 | برنامه‌ها | نمایش فایل‌ها و پوشه‌های پنهان | Show hidden files and folders | `explorer.showHidden` |
 | برنامه‌ها | انتخاب فایل‌ها با کادر انتخاب | Use checkboxes to select items | `explorer.checkboxes` |
@@ -87,6 +102,8 @@
 | برنامه‌ها | نمایش رنگی نام فایل‌های فشرده و رمزگذاری‌شده | Color compressed and encrypted file names | `explorer.colorNames` |
 | برنامه‌ها | باز کردن پنجره‌های پوشه در پردازش جداگانه | Launch folder windows in a separate process | `explorer.separateProcess` |
 | برنامه‌ها | درخواست تأیید پیش از انتقال به سطل بازیافت | Confirm before moving items to the Recycle Bin | `explorer.confirmRecycle` |
+| برنامه‌ها | نمایش فایل‌های محافظت‌شدهٔ سیستم‌عامل | Show protected operating system files | `explorer.showProtected` |
+| برنامه‌ها | باز کردن موارد با یک کلیک | Open items with a single click | `explorer.singleClick` |
 | صدا | بلندی صدای خروجی | Output volume | `audio.volume` |
 | صدا | بی‌صدا کردن خروجی | Mute output | `audio.mute` |
 | صدا | بی‌صدا کردن میکروفون پیش‌فرض | Mute default microphone | `microphone.mute` |
@@ -129,6 +146,14 @@
 | دستگاه‌ها | حساسیت پد لمسی | Touchpad sensitivity | `touchpad.sensitivity` |
 | دستگاه‌ها | سرعت نشانگر پد لمسی | Touchpad cursor speed | `touchpad.speed` |
 | دستگاه‌ها | رادیوی بلوتوث | Bluetooth radio | `radio.bluetooth` |
+| دستگاه‌ها | نمایش جلوهٔ دیداری هنگام استفاده از قلم | Show visual effects when using a pen | `pen.visualEffects` |
+| دستگاه‌ها | نمایش نشانگر هنگام استفاده از قلم | Show a cursor when using a pen | `pen.cursor` |
+| دستگاه‌ها | شدت بازخورد لرزشی پد لمسی (درصد) | Haptic feedback strength (%) | `touchpad.feedbackStrength` |
+| دستگاه‌ها | حساسیت کلیک پد لمسی (درصد) | Touchpad click sensitivity (%) | `touchpad.clickForce` |
+| دستگاه‌ها | عرض گوشهٔ راست‌کلیک (درصد، ۰ یعنی پیش‌فرض دستگاه) | Width of the right-click corner (%, 0 device default) | `touchpad.zoneWidth` |
+| دستگاه‌ها | ارتفاع گوشهٔ راست‌کلیک (درصد، ۰ یعنی پیش‌فرض دستگاه) | Height of the right-click corner (%, 0 device default) | `touchpad.zoneHeight` |
+| دستگاه‌ها | اعلان مشکلات اتصال USB | Notify me about USB problems | `devices.usbErrors` |
+| دستگاه‌ها | اعلان شارژ کند رایانه از طریق USB | Notify me when the PC charges slowly over USB | `devices.weakCharger` |
 | نمایشگر | هموارسازی لبه‌های حروف | Smooth font edges | `display.smoothing` |
 | نمایشگر | کنتراست متن ClearType | ClearType text contrast | `display.clearTypeContrast` |
 | نمایشگر | استفاده از ClearType در هموارسازی حروف | Use ClearType when smoothing fonts | `display.clearType` |
@@ -153,6 +178,20 @@
 | زمان و زبان | نمایش صفر پیش از ممیز | Show a leading zero for decimals | `region.leadingZero` |
 | زمان و زبان | قالب نمایش عدد منفی | Negative number format | `region.negativeFormat` |
 | زمان و زبان | جایگزینی شکل ارقام در برنامه‌های سازگار | Digit substitution in supported apps | `region.digitShape` |
+| زمان و زبان | زبان ورودی جداگانه برای پنجرهٔ هر برنامه | Separate input language for each app window | `keyboard.perWindowInput` |
+| زمان و زبان | استفاده از نوار زبان دسکتاپ | Use the desktop language bar | `keyboard.languageBar` |
+| زمان و زبان | نوع تقویم | Calendar type | `region.calendar` |
+| زمان و زبان | استفاده از ساعت ۲۴ساعته | Use the 24-hour clock | `region.clock24` |
+| زمان و زبان | نماد اعشار | Decimal symbol | `region.decimalSymbol` |
+| زمان و زبان | جداکنندهٔ هزارگان | Digit grouping symbol | `region.groupSymbol` |
+| زمان و زبان | گروه‌بندی ارقام اعداد | Digit grouping for numbers | `region.numberGrouping` |
+| زمان و زبان | جداکنندهٔ فهرست | List separator | `region.listSeparator` |
+| زمان و زبان | قالب مبلغ مثبت پول | Positive currency format | `region.currencyFormat` |
+| زمان و زبان | قالب مبلغ منفی پول | Negative currency format | `region.negativeCurrency` |
+| زمان و زبان | نماد اعشار مبالغ پولی | Currency decimal symbol | `region.currencyDecimalSymbol` |
+| زمان و زبان | جداکنندهٔ هزارگان مبالغ پولی | Currency digit grouping symbol | `region.currencyGroupSymbol` |
+| زمان و زبان | گروه‌بندی ارقام مبالغ پولی | Digit grouping for currency | `region.currencyGrouping` |
+| زمان و زبان | نماد منفی | Negative sign symbol | `region.negativeSign` |
 | شبکه و اینترنت | شناسایی خودکار پروکسی شبکهٔ محلی | Automatically detect LAN proxy settings | `proxy.autoDetect` |
 | شبکه و اینترنت | رادیوی وای‌فای | Wi-Fi radio | `radio.wifi` |
 | شخصی‌سازی | پویانمایی فهرست‌های کشویی | Animate drop-down lists | `effects.comboAnimation` |
@@ -179,6 +218,26 @@
 | شخصی‌سازی | نمایش همهٔ سنجاق‌ها در شروع | Show all pins in Start | `start.allPins` |
 | شخصی‌سازی | نمایش آیکون‌های دسکتاپ | Show desktop icons | `desktop.showIcons` |
 | شخصی‌سازی | پنهان کردن خودکار نوار وظیفه | Automatically hide the taskbar | `taskbar.autoHide` |
+| شخصی‌سازی | فاصلهٔ افقی آیکون‌های دسکتاپ (پیکسل) | Horizontal desktop icon spacing (px) | `effects.iconSpacingX` |
+| شخصی‌سازی | فاصلهٔ عمودی آیکون‌های دسکتاپ (پیکسل) | Vertical desktop icon spacing (px) | `effects.iconSpacingY` |
+| شخصی‌سازی | رنگ تأکیدی در شروع و نوار وظیفه (در حالت تیرهٔ ویندوز) | Accent color on Start and taskbar (dark Windows mode) | `theme.taskbarAccent` |
+| شخصی‌سازی | انتخاب رنگ تأکیدی از پس‌زمینه | Pick the accent color from my background | `theme.autoAccent` |
+| شخصی‌سازی | نمایش برنامه‌های تازه‌نصب‌شده در شروع | Show recently added apps in Start | `start.recentApps` |
+| شخصی‌سازی | فایل‌های اخیر در شروع، فایل اکسپلورر و فهرست‌های پرش | Recent files in Start, File Explorer and jump lists | `start.recentFiles` |
+| شخصی‌سازی | چینش نوار وظیفه (شاید پس از ورود دوباره) | Taskbar alignment (may need a new sign-in) | `taskbar.alignment` |
+| شخصی‌سازی | ترکیب دکمه‌های نوار وظیفه و پنهان کردن برچسب‌ها | Combine taskbar buttons and hide labels | `taskbar.combine` |
+| شخصی‌سازی | دکمهٔ نمای وظیفه در نوار وظیفه | Task view button on the taskbar | `taskbar.taskView` |
+| شخصی‌سازی | نمایش جست‌وجوهای اخیر با مکث روی آیکون جست‌وجو | Show recent searches when hovering over the search icon | `taskbar.searchHover` |
+| شخصی‌سازی | نشان تعداد اعلان روی برنامه‌های نوار وظیفه | Badges on taskbar apps | `taskbar.badges` |
+| شخصی‌سازی | چشمک زدن برنامه‌ها در نوار وظیفه | Flashing on taskbar apps | `taskbar.flashing` |
+| شخصی‌سازی | اشتراک‌گذاری هر پنجره از نوار وظیفه | Share any window from the taskbar | `taskbar.shareWindow` |
+| شخصی‌سازی | نمایش دسکتاپ با کلیک روی گوشهٔ نوار وظیفه | Show the desktop from the far corner of the taskbar | `taskbar.showDesktop` |
+| شخصی‌سازی | نمایش نوار وظیفه روی همهٔ نمایشگرها | Show the taskbar on all displays | `taskbar.allDisplays` |
+| شخصی‌سازی | محل نمایش برنامه‌ها در نوار وظیفهٔ چند نمایشگر | Where to show taskbar apps on several displays | `taskbar.otherDisplays` |
+| شخصی‌سازی | ترکیب دکمه‌ها در نوار وظیفهٔ نمایشگرهای دیگر | Combine buttons on the taskbars of other displays | `taskbar.combineOther` |
+| شخصی‌سازی | اندازهٔ تصویر پس‌زمینهٔ دسکتاپ | Fit of the desktop background | `desktop.wallpaperFit` |
+| شخصی‌سازی | فاصلهٔ تغییر تصویر پس‌زمینه | Change the background picture every | `desktop.slideshowInterval` |
+| شخصی‌سازی | نمایش تصویرهای پس‌زمینه به ترتیب تصادفی | Shuffle the background pictures | `desktop.slideshowShuffle` |
 | سیستم | بوق هشدار سیستم | System warning beep | `system.beep` |
 | سیستم | چیدمان خودکار پنجره‌ها | Snap windows | `system.arrange` |
 | سیستم | چسباندن پنجره با کشیدن به لبهٔ نمایشگر | Snap by dragging to a screen edge | `system.dock` |
@@ -229,6 +288,29 @@
 | سیستم | مقیاس روشنایی حالت صرفه‌جویی هنگام اتصال به برق (درصد) | Energy saver brightness scale when plugged in (%) | `power.saverBrightnessPlugged` |
 | سیستم | مقیاس روشنایی حالت صرفه‌جویی با باتری (درصد) | Energy saver brightness scale on battery (%) | `power.saverBrightnessBattery` |
 | سیستم | آستانهٔ فعال شدن صرفه‌جویی انرژی با باتری (درصد) | Energy saver threshold on battery (%) | `power.saverThresholdBattery` |
+| سیستم | جلوگیری از گرفتن تمرکز توسط برنامه‌ها پس از تایپ یا کلیک (میلی‌ثانیه) | Keep apps from taking focus after you type or click (ms) | `system.focusProtection` |
+| سیستم | ضخامت لبهٔ پنجره برای تغییر اندازه | Width of window borders for resizing | `system.borderWidth` |
+| سیستم | زمان تا «پاسخ نمی‌دهد» شدن برنامه (میلی‌ثانیه) | Time before an app counts as not responding (ms) | `system.hungAppTime` |
+| سیستم | زمان انتظار برای بسته شدن برنامه‌ها هنگام خاموش شدن (میلی‌ثانیه) | Wait for apps to close at shutdown (ms) | `system.closeAppTime` |
+| سیستم | روشن بودن محافظ صفحه | Turn on the screen saver | `system.screenSaver` |
+| سیستم | درخواست ورود پس از پایان محافظ صفحه | Ask for sign-in when the screen saver ends | `system.screenSaverLock` |
+| سیستم | نادیده گرفتن ورودی شبیه‌سازی‌شده در زمان‌سنج محافظ صفحه | Ignore simulated input for the screen saver timer | `system.ignoreSimulatedInput` |
+| سیستم | حالت نیرو هنگام اتصال به برق | Power mode when plugged in | `power.modePlugged` |
+| سیستم | حالت نیرو با باتری | Power mode on battery | `power.modeBattery` |
+| سیستم | طرح برق فعال | Active power plan | `power.plan` |
+| سیستم | اجازهٔ خواب ترکیبی هنگام اتصال به برق | Allow hybrid sleep when plugged in | `power.hybridSleepPlugged` |
+| سیستم | اجازهٔ خواب ترکیبی با باتری | Allow hybrid sleep on battery | `power.hybridSleepBattery` |
+| سیستم | خواب دوباره پس از بیدار شدن خودکار هنگام اتصال به برق (ثانیه) | Sleep again after an automatic wake when plugged in (seconds) | `power.unattendedSleepPlugged` |
+| سیستم | خواب دوباره پس از بیدار شدن خودکار با باتری (ثانیه) | Sleep again after an automatic wake on battery (seconds) | `power.unattendedSleepBattery` |
+| سیستم | اجازهٔ حالت Away برای برنامه‌های رسانه‌ای هنگام اتصال به برق | Let media apps use away mode when plugged in | `power.awayModePlugged` |
+| سیستم | اجازهٔ حالت Away برای برنامه‌های رسانه‌ای با باتری | Let media apps use away mode on battery | `power.awayModeBattery` |
+| سیستم | سطح کم باتری (درصد) | Low battery level (%) | `power.lowLevelBattery` |
+| سیستم | رفتار هنگام کم شدن باتری | Low battery action | `power.lowActionBattery` |
+| سیستم | اعلان هنگام کم شدن باتری | Notify when the battery is low | `power.lowNoticeBattery` |
+| سیستم | سطح بحرانی باتری (درصد) | Critical battery level (%) | `power.criticalLevelBattery` |
+| سیستم | رفتار هنگام بحرانی شدن باتری | Critical battery action | `power.criticalActionBattery` |
+| سیستم | روش خنک‌سازی سیستم هنگام اتصال به برق | System cooling policy when plugged in | `power.coolingPlugged` |
+| سیستم | روش خنک‌سازی سیستم با باتری | System cooling policy on battery | `power.coolingBattery` |
 
 ## ۷ گروه اطلاعات خواندنی
 
