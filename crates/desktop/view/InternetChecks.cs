@@ -75,8 +75,8 @@ public partial class View {
         };
     }
     string CheckPrivacy(int i) {
-        if (i == 0) return T("Windows may send this name to your DNS service, which sees your IP address. Cancel ends the wait, but a question that was already sent cannot be taken back.",
-            "ویندوز ممکن است این نام را برای سرویس DNS شما بفرستد و آن سرویس نشانی IP شما را می‌بیند. لغو به انتظار پایان می‌دهد، ولی پرسشی که فرستاده شده برنمی‌گردد.");
+        if (i == 0) return T("Windows may send this name to your DNS service, which sees your IP address. Cancel ends the wait, but Windows may still finish a question that it already sent.",
+            "ویندوز ممکن است این نام را برای سرویس DNS شما بفرستد و آن سرویس نشانی IP شما را می‌بیند. لغو به انتظار پایان می‌دهد، ولی ویندوز ممکن است پرسشی را که فرستاده تا آخر دنبال کند.");
         if (i == 1) return T("Microsoft sees your public IP address and this request. No cookies, no account and no page content.",
             "مایکروسافت نشانی IP عمومی شما و این درخواست را می‌بیند. کوکی، حساب کاربری یا محتوای صفحه در کار نیست.");
         if (i == 2) return T("Cloudflare sees your public IP address and this request. Data charges may apply.",
@@ -319,21 +319,37 @@ public partial class View {
     Grid CheckTable(List<string[]> rows) {
         var table = GridOf(0,-1);
         table.Margin = new Thickness(0,4,0,4);
-        for (int n = 0; n < rows.Count; n++) {
+        var labels = new List<TextBlock>();
+        var values = new List<TextBlock>();
+        foreach (var row in rows) {
             table.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
-            var label = CheckText(rows[n][0],12,"muted");
-            label.MaxWidth = 156*scale;
+            table.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
+            var label = CheckText(row[0],12,"muted");
             label.Margin = new Thickness(0,1,14,1);
             label.VerticalAlignment = VerticalAlignment.Top;
-            var value = CheckText(rows[n][1],12,"ink");
+            var value = CheckText(row[1],12,"ink");
             value.Margin = new Thickness(0,1,0,1);
             value.VerticalAlignment = VerticalAlignment.Top;
             Typography.SetNumeralAlignment(value,FontNumeralAlignment.Tabular);
-            Grid.SetRow(label,n);
-            Grid.SetRow(value,n);
+            Grid.SetRow(label,2*labels.Count);
+            labels.Add(label);
+            values.Add(value);
             Put(table,label);
             Put(table,value,1);
         }
+        // Large text in a narrow window puts each value below its label.
+        Action<double> adapt = width => {
+            bool stack = width < 200*scale;
+            for (int n = 0; n < labels.Count; n++) {
+                labels[n].MaxWidth = stack ? double.PositiveInfinity : 156*scale;
+                Grid.SetColumnSpan(labels[n],stack ? 2 : 1);
+                Grid.SetRow(values[n],2*n+(stack ? 1 : 0));
+                Grid.SetColumn(values[n],stack ? 0 : 1);
+                Grid.SetColumnSpan(values[n],stack ? 2 : 1);
+            }
+        };
+        adapt(double.PositiveInfinity);
+        table.SizeChanged += (sender,args) => { if (args.WidthChanged) adapt(args.NewSize.Width); };
         return table;
     }
     // Lets Render restore the keyboard focus after the page is drawn again.

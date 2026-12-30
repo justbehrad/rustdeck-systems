@@ -581,7 +581,8 @@ sealed class NetProbe {
 }
 
 /// The Windows resolver that every program uses, including its cache and the hosts file. Dns.GetHostAddresses cannot
-/// be interrupted, this can: https://learn.microsoft.com/windows/win32/api/ws2tcpip/nf-ws2tcpip-getaddrinfoexw
+/// be interrupted. This returns at once and keeps no thread, although the Windows DNS service may repeat a question that
+/// is already on its way: https://learn.microsoft.com/windows/win32/api/ws2tcpip/nf-ws2tcpip-getaddrinfoexw
 static class Names {
     [DllImport("ws2_32.dll", CharSet = CharSet.Unicode, ExactSpelling = true)]
     static extern int GetAddrInfoExW(string name, IntPtr service, int space, IntPtr provider, IntPtr hints, IntPtr result,
