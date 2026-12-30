@@ -112,6 +112,10 @@ public partial class View {
 
     void RefreshGlass() {
         if (materialClosed || activeMaterial != "glass" || glassHost == null) return;
+        if (!IsVisible || WindowState == WindowState.Minimized || MaterialNative.IsIconic(hwnd)) {
+            SuspendGlass();
+            return;
+        }
         try {
             bool first = !materialAttached;
             materialAttached = true;
@@ -134,7 +138,7 @@ public partial class View {
 
     void OnGlassStartup(object sender, EventArgs e) {
         if (!IsVisible || MaterialNative.IsIconic(hwnd)) {
-            CancelGlassStartup();
+            SuspendGlass();
             return;
         }
         if (++startupTicks >= 50) FailGlass();
@@ -218,14 +222,29 @@ public partial class View {
         }
     }
 
-    void DetachGlass() {
+    void SyncGlassVisibility() {
+        if (materialClosed || activeMaterial != "glass" || glassHost == null) return;
+        if (!IsVisible || WindowState == WindowState.Minimized) SuspendGlass();
+        else if (!materialAttached) RefreshGlass();
+    }
+
+    // Keep the child HWND in place to preserve the user's focus and edits.
+    // A hidden window needs neither a live capture session nor a startup poll.
+    void SuspendGlass() {
         CancelGlassStartup();
         if (materialAttached) {
             materialAttached = false;
             try { Call(new { a = "glass", hwnd = hwnd.ToInt64(), dark = materialDark, @params = (float[])null }); }
             catch (Exception) { /* Always release the child HWND even if shutdown has begun. */ }
         }
-        glassRunning = false;
+        if (glassRunning) {
+            glassRunning = false;
+            if (!materialClosed) UpdateWashes(false);
+        }
+    }
+
+    void DetachGlass() {
+        SuspendGlass();
         if (glassHost == null) return;
         IInputElement old = root.IsKeyboardFocusWithin ? Keyboard.FocusedElement : null;
         var host = glassHost;

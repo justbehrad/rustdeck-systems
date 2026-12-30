@@ -16,6 +16,7 @@ pub struct History {
     filters: Filters,
     show_filters: bool,
     preview: Option<String>,
+    only_issues: bool,
 }
 
 #[derive(Default)]
@@ -28,6 +29,21 @@ struct Filters {
 }
 
 const DAY: u64 = 86_400_000;
+
+/// Count individual outcomes, including the unverified part of a partial run.
+fn outcome_counts(run: &Run) -> (usize, usize) {
+    let mut verified = 0;
+    let mut uncertain = 0;
+    for item in &run.items {
+        match item.status.as_str() {
+            "verified" => verified += 1,
+            "uncertain" | "pending" => uncertain += 1,
+            _ => {}
+        }
+    }
+    (verified, uncertain)
+}
+
 pub fn now() -> u64 {
     SystemTime::now()
         .duration_since(UNIX_EPOCH)
@@ -63,10 +79,7 @@ impl Filters {
             1 => run.status == "verified",
             2 => run.status == "partial",
             3 => run.status == "failed",
-            4 => run
-                .items
-                .iter()
-                .any(|i| matches!(i.status.as_str(), "uncertain" | "pending")),
+            4 => outcome_counts(run).1 > 0,
             _ => true,
         };
         within
@@ -197,6 +210,12 @@ impl App {
                 self.t("Read back", "بازخوانی"),
                 reading
             );
+            if matches!(item.status.as_str(), "pending" | "uncertain") {
+                sub.push_str(&self.t(
+                    "\nCheck the current setting before making another change. This item will not be retried or undone.",
+                    "\nپیش از تغییر بعدی، مقدار فعلی را بررسی کنید. این مورد دوباره اجرا یا بازگردانده نمی‌شود.",
+                ));
+            }
             if let Some(error) = &item.error {
                 sub.push('\n');
                 sub.push_str(&self.local_error(error));
@@ -205,22 +224,32 @@ impl App {
                 && run.undo_of.is_none()
                 && let Some(after) = &item.verified
             {
-                if self.runs.iter().any(|r| {
+                if b.raw.get("scope") != after.raw.get("scope") || !b.same_key(after) {
+                    sub.push_str(&self.t(
+                        "\nUndo unavailable. The original target could not be verified.",
+                        "\nبازگشت ممکن نیست. مقصد اولیه تأیید نشد.",
+                    ));
+                } else if self.runs.iter().any(|r| {
                     r.undo_of.as_ref() == Some(&run.id)
                         && r.items
                             .iter()
                             .any(|i| i.status == "verified" && i.before.same_key(b))
                 }) {
                     sub.push_str(&self.t("\nAlready restored.", "\nپیش‌تر بازگردانده شد."));
-                } else if let Some(current) = self.observed(&b.id).filter(|v| v.same_key(after))
-                    && !after.unchanged(current)
-                {
-                    let value = self.display(&b.id, &current.value);
-                    sub.push('\n');
-                    sub.push_str(&self.t(
-                        &format!("Changed since this run. Current value {value} will be kept."),
-                        &format!("بعد از این اجرا تغییر کرد. مقدار فعلی {value} حفظ می‌شود."),
-                    ));
+                } else if let Some(current) = self.observed(&b.id).filter(|v| v.same_key(after)) {
+                    if after.raw.get("scope") != current.raw.get("scope") {
+                        sub.push_str(&self.t(
+                            "\nThe device or settings context changed. Restore the original context before undoing.",
+                            "\nدستگاه یا شرایط تنظیم تغییر کرده است. پیش از بازگشت، شرایط اولیه را برقرار کنید.",
+                        ));
+                    } else if !after.unchanged(current) {
+                        let value = self.display(&b.id, &current.value);
+                        sub.push('\n');
+                        sub.push_str(&self.t(
+                            &format!("Changed since this run. Current value {value} will be kept."),
+                            &format!("بعد از این اجرا تغییر کرد. مقدار فعلی {value} حفظ می‌شود."),
+                        ));
+                    }
                 } else if b.id.starts_with("audio.")
                     && !self.outputs.iter().any(|o| o.id == b.target)
                 {
@@ -309,7 +338,21 @@ impl App {
                 .as_ref()
                 .map(|p| format!("{p} · {src}"))
                 .unwrap_or_else(|| src.clone());
-            let sub = format!("{}  ·  {}", date(run.time), self.history_label(&run.status));
+            let (verified, uncertain) = outcome_counts(run);
+            let total = run.items.len();
+            let mut sub = format!("{}  ·  {}", date(run.time), self.history_label(&run.status));
+            if total > 1 {
+                sub.push_str(&self.t(
+                    &format!("  ·  {verified} of {total} verified"),
+                    &format!("  ·  {verified} از {total} تأیید شد"),
+                ));
+            }
+            if uncertain > 0 {
+                sub.push_str(&self.t(
+                    &format!("  ·  Needs checking ({uncertain})"),
+                    &format!("  ·  {uncertain} مورد نیازمند بررسی"),
+                ));
+            }
             let mut buttons = vec![btn(
                 format!("hist:toggle:{}", run.id),
                 if open {
@@ -318,7 +361,7 @@ impl App {
                     self.t("Details", "جزئیات")
                 },
             )];
-            if run.undo_of.is_none() && run.items.iter().any(|i| i.status == "verified") {
+            if run.undo_of.is_none() && run.status != "pending" && verified > 0 {
                 buttons.push(btn(
                     format!("undo:{}", run.id),
                     self.t("Review undo", "مرور بازگشت"),
@@ -378,17 +421,21 @@ impl App {
         }
     }
 
-    fn report_payload(&self) -> Value {
-        // Use an explicit allowlist. Do not copy raw errors or values into the report.
-        let build = self
-            .info
+    fn windows_build(&self) -> Option<&str> {
+        self.info
             .get("build")
             .and_then(|r| r.as_ref().ok())
             .filter(|s| {
                 s.len() <= 32
                     && s.split('.').count() == 4
                     && s.split('.').all(|n| n.parse::<u16>().is_ok())
-            });
+            })
+            .map(String::as_str)
+    }
+
+    fn report_payload(&self) -> Value {
+        // Use an explicit allowlist. Do not copy raw errors or values into the report.
+        let build = self.windows_build();
         let mut probes = BTreeMap::new();
         for entry in catalog::entries()
             .iter()
@@ -405,23 +452,32 @@ impl App {
 
     pub fn diagnostics_page(&self) -> Vec<Value> {
         let mut sections = Vec::new();
-        let data = self.report_payload();
         let version = format!("RustDeck Systems  {}", env!("CARGO_PKG_VERSION"));
-        let build = data["windowsBuild"]
-            .as_str()
+        let build = self
+            .windows_build()
             .map(|b| format!("Windows  {b}"))
             .unwrap_or_else(|| self.t("Windows build unavailable", "بیلد ویندوز در دسترس نیست"));
-        let mut actions = vec![btn("refresh", self.t("Check all", "بررسی همه"))];
+        let mut actions = vec![
+            btn("refresh", self.t("Check all", "بررسی همه")),
+            btn(
+                "hist:issues",
+                if self.hist.only_issues {
+                    self.t("Show all", "نمایش همه")
+                } else {
+                    self.t("Needs attention", "نیازمند بررسی")
+                },
+            ),
+        ];
         if self.hist.preview.is_none() {
             actions.push(btn(
                 "hist:preview",
                 self.t("Preview report", "پیش‌نمایش گزارش"),
             ))
         }
-        sections.push(group(
-            self.t("Local diagnostics", "عیب‌یابی محلی"),
-            vec![row("diagnostics-version", version, build, actions)],
-        ));
+        let mut by_category: BTreeMap<&str, Vec<Value>> = BTreeMap::new();
+        let mut read = 0;
+        let mut unavailable = 0;
+        let mut unchecked = 0;
         if let Some(preview) = &self.hist.preview {
             let mut save = btn("hist:save", self.t("Save JSON", "ذخیرهٔ JSON"));
             save["file"] = json!("save");
@@ -430,49 +486,77 @@ impl App {
                 row("report-preview",self.t("JSON snapshot","گزارش JSON"),format!("\u{2066}{preview}\u{2069}"),vec![]),
             ]));
         }
-        for (api, title) in [
-            (
-                "audio",
-                self.t("Audio outputs · Core Audio", "خروجی‌های صدا · Core Audio"),
-            ),
-            (
-                "spi",
-                self.t("Mouse & keyboard · SPI", "ماوس و صفحه‌کلید · SPI"),
-            ),
-            ("info", self.t("System information", "اطلاعات سیستم")),
-        ] {
-            let mut rows = Vec::new();
-            for entry in catalog::entries().iter().filter(|e| match api {
-                "audio" => e.kind == "direct" && e.category == "audio",
-                "spi" => e.kind == "direct" && e.category != "audio",
-                _ => e.kind == "info",
-            }) {
-                let (state, code, time) = self.probe(entry.id);
-                let mut status = match state {
-                    "ok" => self.t("Read successfully", "خوانده شد"),
-                    "unchecked" => self.t("Not checked", "بررسی نشده"),
-                    _ => self.t("Unavailable", "در دسترس نیست"),
-                };
-                if time > 0 {
-                    status.push_str(&format!(" · {}", date(time)))
+        for entry in catalog::entries()
+            .iter()
+            .filter(|e| matches!(e.kind, "direct" | "info"))
+        {
+            let (state, code, time) = self.probe(entry.id);
+            let mut status = match state {
+                "ok" => {
+                    read += 1;
+                    if self.hist.only_issues {
+                        continue;
+                    }
+                    self.t("Read successfully", "خوانده شد")
                 }
-                let mut controls = Vec::new();
-                if let Some(error) = code {
-                    status.push_str(&format!(" · {error}"));
-                    controls.push(copy(self.t("Copy code", "کپی کد"), &error));
+                "unchecked" => {
+                    unchecked += 1;
+                    self.t("Not checked", "بررسی نشده")
                 }
-                controls.push(btn(
-                    format!("hist:retry:{}", entry.id),
-                    self.t("Retry", "بررسی دوباره"),
-                ));
-                rows.push(row(
-                    &format!("probe-{}", entry.id),
-                    entry.title(self.fa),
-                    status,
-                    controls,
-                ));
+                _ => {
+                    unavailable += 1;
+                    self.t("Unavailable", "در دسترس نیست")
+                }
+            };
+            if time > 0 {
+                status.push_str(&format!(" · {}", date(time)))
             }
-            sections.push(group(title, rows))
+            let mut controls = Vec::new();
+            if let Some(error) = code {
+                status.push_str(&format!(" · {error}"));
+                controls.push(copy(self.t("Copy code", "کپی کد"), &error));
+            }
+            controls.push(btn(
+                format!("hist:retry:{}", entry.id),
+                self.t("Retry", "بررسی دوباره"),
+            ));
+            let category = if entry.kind == "info" {
+                "info"
+            } else {
+                entry.category
+            };
+            by_category.entry(category).or_default().push(row(
+                &format!("probe-{}", entry.id),
+                entry.title(self.fa),
+                status,
+                controls,
+            ));
+        }
+        let summary = self.t(
+            &format!("{read} readable  ·  {unavailable} unavailable  ·  {unchecked} not checked"),
+            &format!(
+                "{read} قابل خواندن  ·  {unavailable} در دسترس نیست  ·  {unchecked} بررسی نشده"
+            ),
+        );
+        sections.insert(
+            0,
+            group(
+                self.t("Local diagnostics", "عیب‌یابی محلی"),
+                vec![row(
+                    "diagnostics-version",
+                    version,
+                    format!("{build}\n{summary}"),
+                    actions,
+                )],
+            ),
+        );
+        for (category, rows) in by_category {
+            let title = if category == "info" {
+                self.t("System information", "اطلاعات سیستم")
+            } else {
+                self.name(category)
+            };
+            sections.push(group(format!("{title} · {}", rows.len()), rows));
         }
         sections
     }
@@ -487,8 +571,11 @@ impl App {
             }
             "direct" if entry.category == "audio" => {
                 self.refresh_audio();
-                for other in ["audio.volume", "audio.mute"] {
-                    self.hist.retried.insert(other.into(), now());
+                for other in catalog::entries()
+                    .iter()
+                    .filter(|e| e.kind == "direct" && e.category == "audio")
+                {
+                    self.hist.retried.insert(other.id.into(), now());
                 }
             }
             "direct" => {
@@ -542,6 +629,7 @@ impl App {
             "outcome" => self.hist.filters.outcome = index(4)?,
             "profile" => self.hist.filters.profile = val.into(),
             "sort" => self.hist.filters.oldest = index(1)? == 1,
+            "issues" => self.hist.only_issues = !self.hist.only_issues,
             "retry" => self.retry_probe(arg)?,
             "preview" => {
                 self.hist.preview = Some(
@@ -631,6 +719,44 @@ mod tests {
         assert_eq!(std::fs::read_to_string(&target).unwrap(), "{}");
         assert!(save_report(&folder.path().join("test.db"), "{}").is_err());
     }
+    #[test]
+    fn interrupted_and_uncertain_items_are_visible_inside_a_partial_run() {
+        let mut run = Run {
+            id: "partial".into(),
+            time: 1,
+            source: "manual".into(),
+            profile: None,
+            undo_of: None,
+            status: "partial".into(),
+            items: vec![],
+        };
+        let filter = Filters {
+            outcome: 4,
+            ..Filters::default()
+        };
+        for status in ["verified", "skipped", "failed", "pending", "uncertain"] {
+            let before = domain::ObservedValue {
+                id: "mouse.speed".into(),
+                target: "user".into(),
+                value: json!(8),
+                raw: json!(8),
+                time: 1,
+            };
+            run.items.push(domain::RunItem {
+                before,
+                requested: json!(9),
+                verified: None,
+                status: status.into(),
+                error: None,
+            });
+            assert_eq!(
+                filter.matches(&run, 1),
+                matches!(status, "pending" | "uncertain")
+            );
+        }
+        assert_eq!(outcome_counts(&run), (1, 2));
+    }
+
     #[test]
     fn history_preserves_filter_semantics() {
         let run = Run {

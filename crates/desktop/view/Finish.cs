@@ -51,8 +51,14 @@ public partial class View {
    case "surface":
     // The default page remains opaque even on top of system Mica.
     blend("group","muted",dark?.053:.018,0);stop("group",1,.46);blend("group","frame",.11,1);break;
+   case "glassCard":
+    // Keep an opaque-enough reading surface while letting the live backdrop
+    // show through its lower edge. Use the same frozen brush across all rows.
+    vertical=true;
+    stops.Add(new GradientStop(Mix(Tone("group",.94),Tone("ink",1),dark?.065:.025),0));
+    stop("group",.89,.32);stop("group",.83,1);break;
    case "marker":
-    stop("muted",dark?.19:.14,0);stop("muted",.07,.82);stop("muted",.12,1);break;
+    stop("accent",dark?.22:.13,0);stop("accent",dark?.09:.055,.8);stop("muted",.1,1);break;
    case "draft":
     stop("accent",.10,0);stop("accent",.022,.32);stop("accent",0,1);break;
    case "inspector":

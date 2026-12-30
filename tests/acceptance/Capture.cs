@@ -21,6 +21,33 @@ public partial class View {
   tests.Enqueue(()=>Send("pref:lang","1"));
   tests.Enqueue(()=>Send("pref:theme","2"));
   tests.Enqueue(()=>Capture("home"));
+  tests.Enqueue(()=>Width=600);
+  tests.Enqueue(()=>ToggleSidebar());
+  tests.Enqueue(()=>{
+   if(!drawer||sideText.Count==0||sideText[0].Visibility!=Visibility.Visible||pane.IsEnabled)throw new Exception("Narrow navigation did not expand");
+   ToggleSidebar();
+  });
+  tests.Enqueue(()=>{
+   if(drawer||sideText[0].Visibility!=Visibility.Collapsed||!pane.IsEnabled)throw new Exception("Narrow navigation did not collapse");
+   Width=1280;
+  });
+  tests.Enqueue(()=>Send("nav:audio"));
+  tests.Enqueue(()=>{
+   if(!anchors.ContainsKey("microphone.volume")||!anchors.ContainsKey("microphone.mute")||!anchors.ContainsKey("inputs"))throw new Exception("Capture controls missing");
+   Send("inputs");
+  });
+  tests.Enqueue(()=>{
+   if(!anchors.ContainsKey("input-0")&&!anchors.ContainsKey("inputs-empty")&&!anchors.ContainsKey("inputs-error"))throw new Exception("Input inspection missing");
+   Send("inputs");
+  });
+  tests.Enqueue(()=>{if(anchors.ContainsKey("input-0")||anchors.ContainsKey("inputs-empty")||anchors.ContainsKey("inputs-error"))throw new Exception("Input details still visible");});
+  tests.Enqueue(()=>Send("nav:diagnostics"));
+  tests.Enqueue(()=>Send("hist:issues"));
+  tests.Enqueue(()=>{
+   if(!new System.Web.Script.Serialization.JavaScriptSerializer().Serialize(data).Contains("Show all"))throw new Exception("Diagnostics filter did not change");
+   Send("hist:issues");
+  });
+  tests.Enqueue(()=>Send("nav:home"));
   tests.Enqueue(()=>Send("pref:opening","3"));
   tests.Enqueue(()=>{if(S(prefs,"opening")!="network")throw new Exception("Startup choice missing");});
   tests.Enqueue(()=>Send("pref:opening","0"));
@@ -73,7 +100,7 @@ public partial class View {
   tests.Enqueue(()=>Send("net:subnet","192.0.2.42/24"));
   tests.Enqueue(()=>{if(!anchors.ContainsKey("subnet-result"))throw new Exception("Subnet results missing");Capture("subnet");});
   tests.Enqueue(()=>Send("net:4"));
-  tests.Enqueue(()=>{if(!anchors.ContainsKey("proxy.autoDetect"))throw new Exception("Network control missing");});
+  tests.Enqueue(()=>{if(!anchors.ContainsKey("proxy.autoDetect")||!anchors.ContainsKey("proxy.server")||!anchors.ContainsKey("proxy.script"))throw new Exception("Network control missing");});
   tests.Enqueue(()=>Send("nav:home"));
   tests.Enqueue(()=>Send("template:0"));
   tests.Enqueue(()=>Send("nav:devices"));
@@ -135,7 +162,7 @@ public partial class View {
   tests.Enqueue(()=>Capture("about-fa"));
   tests.Enqueue(()=>Send("nav:home"));
   tests.Enqueue(()=>OpenSearch("ماوس"));
-  tests.Enqueue(()=>{if(results.Count==0)throw new Exception("No Persian search hits");Capture("search-fa");});
+  tests.Enqueue(()=>{if(results.Count==0||searchStatus==null||searchStatus.Text.Length==0)throw new Exception("No Persian search hits");Capture("search-fa");});
   tests.Enqueue(()=>Dismiss());
   tests.Enqueue(()=>{File.WriteAllText("passed.txt","Completed");forceExit=true;Close();});
   var timer=new DispatcherTimer{Interval=TimeSpan.FromMilliseconds(270)};

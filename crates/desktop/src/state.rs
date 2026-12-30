@@ -11,10 +11,12 @@ pub struct App {
     pub engine: Engine,
     pub provider: WindowsProvider,
     pub profiles: Vec<Profile>,
+    pub(crate) profile_revisions: BTreeMap<String, String>,
     pub runs: Vec<Run>,
     pub obs: BTreeMap<String, Fallible<ObservedValue>>,
     pub info: BTreeMap<String, Fallible<String>>,
     pub outputs: Vec<Output>,
+    pub inputs: Option<Fallible<Vec<deck_windows::Input>>>,
     pub target: String,
     pub fa: bool,
     pub prefs: Value,
@@ -47,6 +49,12 @@ pub struct App {
     pub disabled: bool,
     subscription: Option<deck_windows::Subscription>,
 }
+fn capture_controls() -> impl Iterator<Item = &'static str> {
+    catalog::entries()
+        .iter()
+        .filter(|e| e.kind == "direct" && e.category == "audio" && e.id.starts_with("microphone."))
+        .map(|e| e.id)
+}
 fn pins() -> Vec<String> {
     ["audio.volume", "mouse.speed", "display", "bluetooth"]
         .map(String::from)
@@ -72,10 +80,12 @@ impl App {
             control_filter: 0,
             control_status: 0,
             profiles: vec![],
+            profile_revisions: BTreeMap::new(),
             runs: vec![],
             obs: BTreeMap::new(),
             info: BTreeMap::new(),
             outputs: vec![],
+            inputs: None,
             target: String::new(),
             fa: false,
             look: Value::Null,
@@ -170,10 +180,13 @@ impl App {
         self.editing_pins = false;
     }
     pub(crate) fn refresh_audio(&mut self) {
-        self.obs.insert(
-            "microphone.mute".into(),
-            self.provider.read("microphone.mute", "user"),
-        );
+        // The default capture endpoint is scoped by the provider, never by the selected output.
+        for id in capture_controls() {
+            self.obs.insert(id.into(), self.provider.read(id, "user"));
+        }
+        if self.page == "audio" && self.inputs.is_some() {
+            self.inputs = Some(self.provider.inputs());
+        }
         let result = self.provider.outputs();
         let why = result.as_ref().err().cloned();
         self.outputs = result.unwrap_or_default();
@@ -522,6 +535,13 @@ impl App {
             }
             "refresh" => self.refresh(),
             "audio" => self.refresh_audio(),
+            "inputs" if self.page == "audio" => {
+                self.inputs = if self.inputs.is_some() {
+                    None
+                } else {
+                    Some(self.provider.inputs())
+                };
+            }
             "devices" => {
                 if let Some(s) = &mut self.subscription {
                     let _ = s.refresh();
@@ -634,6 +654,16 @@ impl App {
                             "ابتدا پروفایل ذخیره‌شده را انتخاب کنید.",
                         )
                     })?;
+                    let current = self.engine.profile_snapshot()?;
+                    if current.default_name.as_ref() != Some(&profile.name)
+                        || current.revisions.get(&profile.name)
+                            != self.profile_revisions.get(&profile.name)
+                    {
+                        return Err(self.t(
+                            "My defaults changed in another window. Review the refreshed selection.",
+                            "پیش‌فرض‌های من در پنجرهٔ دیگری تغییر کرد. انتخاب تازه را بررسی کنید.",
+                        ));
+                    }
                     self.profile(profile)?;
                 }
                 "select" => {
@@ -706,7 +736,7 @@ impl App {
             "ed" => self.editor(a, val)?,
             "hist" => self.history_action(a, val)?,
             "pref" => {
-                self.prefs[arg] = match arg {
+                let value = match arg {
                     "opening" => json!(OPENING_PAGES.get(idx).ok_or("2: Invalid start page")?),
                     "lang" => json!(["auto", "en", "fa"].get(idx)),
                     "theme" => json!(["auto", "light", "dark", "system"].get(idx)),
@@ -720,7 +750,8 @@ impl App {
                     "updates" | "accent" | "motion" | "compact" => json!(val == "true"),
                     _ => return Err("2: Unknown preference.".into()),
                 };
-                self.engine.put("preferences", &self.prefs)?;
+                self.engine.put_preference(arg, &value)?;
+                self.prefs[arg] = value;
                 self.appearance();
                 if arg == "lang" {
                     self.refresh()
@@ -763,13 +794,22 @@ impl App {
         }
         self.focus.clear();
         let result = self.act(a, val);
+        if self.page != "audio" {
+            self.inputs = None;
+        }
         if self.page == "network" && matches!(a, "back" | "forward") {
             self.net.reload();
         }
         if result.is_err() && a == "apply" {
             self.refresh()
         }
-        self.profiles = self.engine.profiles()?;
+        let current = self.engine.profile_snapshot()?;
+        if self.profile_revisions != current.revisions {
+            self.suggestion = None;
+        }
+        self.profiles = current.profiles;
+        self.profile_revisions = current.revisions;
+        self.prefs["defaults"] = json!(current.default_name);
         self.runs = self.engine.history()?;
         self.disabled = self.engine.retention()? == 0;
         let mut view = self.view();
@@ -834,11 +874,17 @@ impl App {
             .find(|p| p.name == name && !p.settings.is_empty())
     }
     pub fn set_defaults(&mut self, name: Option<&str>) -> Fallible<()> {
-        let mut next = self.prefs.clone();
-        next["defaults"] = json!(name);
-        self.engine.put("preferences", &next)?;
-        self.prefs = next;
-        Ok(())
+        let selected = match name {
+            Some(name) => Some((
+                name,
+                self.profile_revisions
+                    .get(name)
+                    .ok_or("2: Missing profile.")?
+                    .as_str(),
+            )),
+            None => None,
+        };
+        self.engine.select_default(selected)
     }
 }
 #[cfg(test)]
@@ -864,5 +910,16 @@ mod opening_tests {
         ] {
             assert_eq!(opening_page(&json!({"opening":bad}), false), "home");
         }
+    }
+}
+
+#[cfg(test)]
+mod capture_tests {
+    #[test]
+    fn refresh_reads_both_capture_controls_without_an_output() {
+        let ids = super::capture_controls().collect::<Vec<_>>();
+        assert!(ids.contains(&"microphone.volume"));
+        assert!(ids.contains(&"microphone.mute"));
+        assert!(ids.iter().all(|id| !id.starts_with("audio.")));
     }
 }

@@ -58,6 +58,23 @@ fn recheck(p: &mut dyn SettingsProvider, before: &ObservedValue) -> Result<Obser
     }
 }
 
+// Both default microphone controls refer to the current input. Its endpoint ID
+// lives in the scope, whereas an output is addressed by its target directly.
+fn unmute_level(id: &str, requested: &Value) -> Option<&'static str> {
+    if requested != false {
+        return None;
+    }
+    match id {
+        "audio.mute" => Some("audio.volume"),
+        "microphone.mute" => Some("microphone.volume"),
+        _ => None,
+    }
+}
+
+fn same_scope(a: &ObservedValue, b: &ObservedValue) -> bool {
+    a.raw.get("scope") == b.raw.get("scope")
+}
+
 impl Engine {
     pub fn open() -> Result<Self, String> {
         Self::open_at(&data_dir()?)
@@ -74,6 +91,23 @@ impl Engine {
 
     pub fn profiles(&self) -> Result<Vec<Profile>, String> {
         self.store.profiles()
+    }
+    pub fn profile_snapshot(&self) -> Result<storage::ProfileSnapshot, String> {
+        self.store.profile_snapshot()
+    }
+    pub fn select_default(&mut self, selected: Option<(&str, &str)>) -> Result<(), String> {
+        self.store.select_default(selected)
+    }
+    pub fn put_preference(&mut self, field: &str, value: &Value) -> Result<(), String> {
+        self.store.put_preference(field, value)
+    }
+    pub fn change_profile(
+        &mut self,
+        old: Option<(&str, &str)>,
+        next: Option<&Profile>,
+    ) -> Result<Option<String>, String> {
+        self.store
+            .change_profile(old.map(|p| p.0), old.map(|p| p.1), next)
     }
     pub fn save_profile(&mut self, old: Option<&str>, profile: &Profile) -> Result<(), String> {
         self.store.save_profile(old, profile)
@@ -206,8 +240,16 @@ impl Engine {
                 skipped.push(skip("No confirmed change."));
                 continue;
             };
-            b.check(&b.id, &b.target)?;
-            after.check(&b.id, &b.target)?;
+            // A saved status alone is not proof. Verify the recorded pair again,
+            // including the owner behind a generic "user" target. A bad item
+            // must not prevent a separate, valid item from being restored.
+            if b.check(&b.id, &b.target).is_err()
+                || after.check(&b.id, &b.target).is_err()
+                || !same_scope(b, after)
+            {
+                skipped.push(skip("Cannot verify the original setting and target."));
+                continue;
+            }
             // Fold newer operations chronologically. A verified rollback resolves
             // only its own predecessor and only the setting it actually restored.
             let mut active = vec![id];
@@ -234,8 +276,16 @@ impl Engine {
             }
             match read(p, &b.id, &b.target) {
                 Err(e) => skipped.push(skip(&e)),
+                Ok(now) if !same_scope(after, &now) => {
+                    skipped.push(skip(
+                        "The device or settings context changed. Kept the current value.",
+                    ));
+                }
                 Ok(now) if !after.unchanged(&now) => {
-                    let unit = if b.id == "audio.volume" { "%" } else { "" };
+                    let unit = match b.id.as_str() {
+                        "audio.volume" | "microphone.volume" | "screen.brightness" => "%",
+                        _ => "",
+                    };
                     skipped.push(skip(&format!("Changed later. Kept {}{unit}.", now.value)));
                 }
                 Ok(now) => {
@@ -311,7 +361,7 @@ impl Engine {
                         "4: Confirm enabling the default microphone separately."
                     }
                     Some(domain::Caution::Proxy) => {
-                        "4: Confirm changing LAN proxy discovery separately."
+                        "4: Confirm changing LAN proxy settings separately."
                     }
                     Some(domain::Caution::Input) => {
                         "4: Confirm the change to typing or pointing separately."
@@ -332,8 +382,12 @@ impl Engine {
             let b = &change.before;
             p.validate(&b.id, &b.target, &change.value)
                 .map_err(provider_error)?;
-            if b.id == "audio.mute" && change.value == false {
-                levels.insert(b.target.clone(), read(p, "audio.volume", &b.target)?);
+            if let Some(id) = unmute_level(&b.id, &change.value) {
+                let level = read(p, id, &b.target)?;
+                if !same_scope(b, &level) {
+                    return Err("4: Audio device changed. Refresh and review again.".into());
+                }
+                levels.insert((id.to_owned(), b.target.clone()), level);
             }
             change.before = recheck(p, b)?;
         }
@@ -370,10 +424,13 @@ impl Engine {
             let item = &mut run.items[index];
             let b = &item.before;
             let result = (|| {
-                if b.id == "audio.mute" && item.requested == false {
+                if let Some(id) = unmute_level(&b.id, &item.requested) {
                     let expected = levels
-                        .get(&b.target)
+                        .get(&(id.to_owned(), b.target.clone()))
                         .ok_or("4: Cannot verify volume before unmuting.")?;
+                    if !same_scope(b, expected) {
+                        return Err("4: Audio device changed. Refresh and review again.".into());
+                    }
                     recheck(p, expected)?;
                 }
                 recheck(p, b)?;
@@ -388,11 +445,10 @@ impl Engine {
                 let readback = read(p, &b.id, &b.target);
                 match (write, readback) {
                     (Ok(()), Ok(now))
-                        if b.raw.get("scope") == now.raw.get("scope")
-                            && p.verified(&now, &item.requested) =>
+                        if same_scope(b, &now) && p.verified(&now, &item.requested) =>
                     {
-                        if b.id == "audio.volume" {
-                            levels.insert(b.target.clone(), now.clone());
+                        if matches!(b.id.as_str(), "audio.volume" | "microphone.volume") {
+                            levels.insert((b.id.clone(), b.target.clone()), now.clone());
                         }
                         item.status = "verified".into();
                         item.verified = Some(now);

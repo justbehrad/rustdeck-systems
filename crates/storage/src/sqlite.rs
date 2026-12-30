@@ -158,7 +158,19 @@ impl Db {
     }
 
     pub fn transaction<T>(&self, action: impl FnOnce() -> Result<T, String>) -> Result<T, String> {
-        self.execute("BEGIN IMMEDIATE", &[])?;
+        self.transaction_with("BEGIN IMMEDIATE", action)
+    }
+
+    pub fn snapshot<T>(&self, action: impl FnOnce() -> Result<T, String>) -> Result<T, String> {
+        self.transaction_with("BEGIN", action)
+    }
+
+    fn transaction_with<T>(
+        &self,
+        begin: &'static str,
+        action: impl FnOnce() -> Result<T, String>,
+    ) -> Result<T, String> {
+        self.execute(begin, &[])?;
         let result = action().and_then(|v| {
             self.execute("COMMIT", &[])?;
             Ok(v)

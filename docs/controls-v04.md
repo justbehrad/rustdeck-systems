@@ -158,10 +158,10 @@ Editing the address and the bypass list needs a text value, which the shared eng
 | Task | Control | Microsoft page | Notes | Checked |
 |---|---|---|---|---|
 | Set how loud the microphone is | `microphone.volume` | [IAudioEndpointVolume](https://learn.microsoft.com/windows/win32/api/endpointvolume/nn-endpointvolume-iaudioendpointvolume) | Follows the default input and names it in the history. The exact level behind the percentage is kept, so an undo restores it exactly. | Rules tested, hardware needed |
-| See every connected input with its level, mute state and defaults | `rustdeck-console inputs` | the same | Windows can use another input for calls. Nothing is recorded. | Runner without audio devices, hardware needed |
+| See every connected input with its level, mute state and defaults | `rustdeck.com inputs` | the same | Windows can use another input for calls. Nothing is recorded. | Runner without audio devices, hardware needed |
 
 A draft for one microphone is refused after another one became the default. Nothing is ever written to a different device than the reviewed one.
 
-The control page reads one microphone setting by name today, so this control shows as unavailable there until the small change in the handoff notes is in. The console, profiles, history and undo work without it.
+The desktop shows volume and mute for the default input. Open input details to inspect connected devices and the default for calls. The list is read-only. Use Review for changes to the default microphone.
 
 Choosing a certain input or an app's own volume needs a list of targets next to the control. The shared engine and profiles only know outputs as targets. Until both teams agree on that contract, those stay with the volume mixer of Windows.

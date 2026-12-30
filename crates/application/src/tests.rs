@@ -15,6 +15,10 @@ impl TestProvider {
     fn set(&mut self, id: &str, target: &str, value: Value) {
         let raw = if id == "audio.volume" {
             json!(value.as_f64().unwrap() / 100.)
+        } else if id == "microphone.volume" {
+            json!({"scope":"input-a","value":value.as_f64().unwrap() / 100.})
+        } else if id == "microphone.mute" {
+            json!({"scope":"input-a","value":value})
         } else if id.starts_with("power.") {
             json!({"scope": self.active_plan.unwrap_or("balanced"), "value":value})
         } else {
@@ -63,6 +67,9 @@ impl SettingsProvider for TestProvider {
         self.set(id, target, domain::display_value(id, value));
         if id == "audio.volume" && value.is_f64() {
             self.data.get_mut(&(id.into(), target.into())).unwrap().raw = value.clone()
+        }
+        if id == "microphone.volume" && value.is_f64() {
+            self.data.get_mut(&(id.into(), target.into())).unwrap().raw["value"] = value.clone()
         }
         if let Some((id, target, value)) = self.after_write.take() {
             self.set(id, target, value)
@@ -392,6 +399,7 @@ fn undo_restores_a_scoped_value_and_respects_a_new_owner() {
     plans.active = "saver";
     let (changes, skipped) = engine.undo_plan(&mut plans, &run.id).unwrap();
     assert!(changes.is_empty() && skipped.len() == 1, "{skipped:?}");
+    assert!(skipped[0].contains("settings context changed"));
     plans.active = "balanced";
     let (changes, _) = engine.undo_plan(&mut plans, &run.id).unwrap();
     assert_eq!(changes[0].value, json!(900));
@@ -412,4 +420,109 @@ fn same_requested_number_from_a_different_plan_is_not_proof_of_a_write() {
     let run = apply(&mut e, &mut p, &[change]);
     assert_eq!(run.items[0].status, "uncertain");
     assert!(e.undo_plan(&mut p, &run.id).unwrap().0.is_empty());
+}
+
+#[test]
+fn undo_rejects_mismatched_history_owners_even_when_live_reading_matches() {
+    let (mut e, mut p, dir) = setup();
+    p.set("power.sleepPlugged", "user", json!(600));
+    let changes = [
+        p.draft("power.sleepPlugged", "user", json!(1200)),
+        p.draft("mouse.speed", "user", json!(7)),
+    ];
+    let mut run = apply(&mut e, &mut p, &changes);
+    let (original_undo, _) = e.undo_plan(&mut p, &run.id).unwrap();
+    assert_eq!(original_undo.len(), 2);
+    // Simulate an older journal that marked a readback from a different owner
+    // as verified. The current plan matches the readback, not the baseline.
+    let power = run
+        .items
+        .iter_mut()
+        .find(|i| i.before.id == "power.sleepPlugged")
+        .unwrap();
+    power.before.raw["scope"] = json!("other-plan");
+    let guard = e.store.lock().unwrap();
+    e.store.record(&guard, &run, 30).unwrap();
+    drop(guard);
+    drop(e);
+    let mut e = Engine::open_at(dir.path()).unwrap();
+    let (undo, skipped) = e.undo_plan(&mut p, &run.id).unwrap();
+    assert_eq!(undo.len(), 1);
+    assert_eq!(undo[0].before.id, "mouse.speed");
+    assert_eq!(skipped.len(), 1);
+    assert!(
+        e.apply(&mut p, &original_undo, "undo", None, Some(&run.id), false)
+            .is_err()
+    );
+    e.apply(&mut p, &undo, "undo", None, Some(&run.id), false)
+        .unwrap();
+    assert_eq!(p.read("power.sleepPlugged", "user").unwrap().value, 1200);
+    assert_eq!(p.read("mouse.speed", "user").unwrap().value, 10);
+}
+
+#[test]
+fn microphone_gain_is_verified_before_unmuting_and_exactly_restored_after_mute() {
+    let (mut e, mut p, dir) = setup();
+    p.set("microphone.mute", "user", json!(true));
+    p.set("microphone.volume", "user", json!(82));
+    let key = ("microphone.volume".into(), "user".into());
+    let exact = json!(0.819_256_f32);
+    p.data.get_mut(&key).unwrap().raw["value"] = exact.clone();
+    let changes = [
+        p.draft("microphone.mute", "user", json!(false)),
+        p.draft("microphone.volume", "user", json!(20)),
+    ];
+    let run = e.apply(&mut p, &changes, "test", None, None, true).unwrap();
+    assert_eq!(run.status, "verified");
+    assert_eq!(p.writes, ["microphone.volume", "microphone.mute"]);
+    drop(e);
+    let mut e = Engine::open_at(dir.path()).unwrap();
+    let (undo, _) = e.undo_plan(&mut p, &run.id).unwrap();
+    let restored = e
+        .apply(&mut p, &undo, "undo", None, Some(&run.id), false)
+        .unwrap();
+    assert_eq!(restored.status, "verified");
+    assert_eq!(p.writes[2..], ["microphone.mute", "microphone.volume"]);
+    assert_eq!(p.data[&key].raw["value"], exact);
+}
+
+#[test]
+fn a_failed_gain_change_never_enables_the_microphone() {
+    let (mut e, mut p, _dir) = setup();
+    p.set("microphone.mute", "user", json!(true));
+    p.set("microphone.volume", "user", json!(90));
+    p.fail = "microphone.volume".into();
+    let changes = [
+        p.draft("microphone.mute", "user", json!(false)),
+        p.draft("microphone.volume", "user", json!(20)),
+    ];
+    let run = e.apply(&mut p, &changes, "test", None, None, true).unwrap();
+    assert_eq!(run.status, "failed");
+    assert_eq!(p.writes, ["microphone.volume"]);
+    assert_eq!(p.read("microphone.mute", "user").unwrap().value, true);
+}
+
+#[test]
+fn microphone_unmute_requires_an_unchanged_level_on_the_same_input() {
+    let (mut e, mut p, _dir) = setup();
+    p.set("microphone.mute", "user", json!(true));
+    p.set("microphone.volume", "user", json!(12));
+    let changes = [
+        p.draft("mouse.speed", "user", json!(7)),
+        p.draft("microphone.mute", "user", json!(false)),
+    ];
+    let key = ("microphone.volume".into(), "user".into());
+    p.data.get_mut(&key).unwrap().raw["scope"] = json!("input-b");
+    assert!(
+        e.apply(&mut p, &changes, "test", None, None, true)
+            .unwrap_err()
+            .starts_with("4:")
+    );
+    assert!(p.writes.is_empty());
+    p.set("microphone.volume", "user", json!(12));
+    p.after_write = Some(("microphone.volume", "user", json!(99)));
+    let run = e.apply(&mut p, &changes, "test", None, None, true).unwrap();
+    assert_eq!(run.status, "partial");
+    assert_eq!(p.writes, ["mouse.speed"]);
+    assert_eq!(p.read("microphone.mute", "user").unwrap().value, true);
 }

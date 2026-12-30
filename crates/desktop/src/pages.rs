@@ -23,6 +23,12 @@ pub fn date(time: u64) -> String {
         })
         .unwrap_or_default()
 }
+fn percentage(id: &str) -> bool {
+    matches!(
+        id,
+        "audio.volume" | "microphone.volume" | "screen.brightness"
+    )
+}
 fn choice(action: &str, label: &str, opts: Vec<String>, index: usize) -> Value {
     json!({"a":action,"type":"choice","label":label,"options":opts,"value":index})
 }
@@ -87,7 +93,7 @@ impl App {
                 self.t("Off", "خاموش")
             };
         }
-        if id == "audio.volume" {
+        if percentage(id) {
             return format!("{v}%");
         }
         if let Some(label) = domain::choices(id)
@@ -167,10 +173,10 @@ impl App {
                         sub = self.t("Characters per wheel step", "تعداد نویسه در هر حرکت چرخ")
                     }
                     let action = format!("set:{id}");
-                    let numeric = |kind: &str, num: &Value, min: u32, max: u32| json!({"a":action,"label":title,"type":kind,"min":min,"max":max,"value":num,"unit":if id=="audio.volume"{"%"}else{""}});
+                    let numeric = |kind: &str, num: &Value, min: u32, max: u32| json!({"a":action,"label":title,"type":kind,"min":min,"max":max,"value":num,"unit":if percentage(id){"%"}else{""}});
                     match id {
                         "mouse.speed" => controls.push(numeric("slider", &value, 1, 20)),
-                        "audio.volume" => controls.push(numeric("slider", &value, 0, 100)),
+                        _ if percentage(id) => controls.push(numeric("slider", &value, 0, 100)),
                         "keyboard.rate" => controls.push(numeric("slider", &value, 0, 31)),
                         "mouse.lines" => {
                             let page = value["mode"] == "page";
@@ -408,6 +414,67 @@ impl App {
             vec![choice("output", &label, names, index)],
         )
     }
+    fn input_group(&self) -> Value {
+        let toggle = if self.inputs.is_some() {
+            self.t("Hide", "پنهان کردن")
+        } else {
+            self.t("Show inputs", "نمایش ورودی‌ها")
+        };
+        let mut rows = vec![row(
+            "inputs",
+            self.t("Recording devices", "دستگاه‌های ورودی"),
+            self.t(
+                "Only the default input can be adjusted. No audio is recorded.",
+                "فقط ورودی پیش‌فرض قابل تنظیم است. صدا ضبط نمی‌شود.",
+            ),
+            vec![btn("inputs", toggle)],
+        )];
+        let unknown = self.t("Unknown", "نامشخص");
+        match &self.inputs {
+            Some(Ok(inputs)) if inputs.is_empty() => rows.push(row(
+                "inputs-empty",
+                self.t("No active input", "ورودی فعالی وجود ندارد"),
+                "",
+                vec![],
+            )),
+            Some(Ok(inputs)) => {
+                for (index, input) in inputs.iter().enumerate() {
+                    let mut details = vec![];
+                    if input.device.default {
+                        details.push(self.t("Default", "پیش‌فرض"));
+                    }
+                    if input.calls {
+                        details.push(self.t("Calls", "تماس‌ها"));
+                    }
+                    let volume = input
+                        .volume
+                        .map(|v| format!("{v}%"))
+                        .unwrap_or_else(|| unknown.clone());
+                    let mute = match input.mute {
+                        Some(true) => self.t("Muted", "بی‌صدا"),
+                        Some(false) => self.t("Unmuted", "صدا فعال"),
+                        None => self.t("Mute status unknown", "وضعیت صدا نامشخص"),
+                    };
+                    details.push(volume);
+                    details.push(mute);
+                    rows.push(row(
+                        &format!("input-{index}"),
+                        &input.device.name,
+                        details.join(" · "),
+                        vec![],
+                    ));
+                }
+            }
+            Some(Err(e)) => rows.push(row(
+                "inputs-error",
+                self.t("Cannot list inputs", "نمایش ورودی‌ها ممکن نیست"),
+                self.local_error(e),
+                vec![btn("refresh", self.t("Retry", "تلاش دوباره"))],
+            )),
+            None => {}
+        }
+        group(self.t("Input devices", "دستگاه‌های ورودی"), rows)
+    }
     fn category(&self) -> Vec<Value> {
         let mut groups = Vec::new();
         if self.page == "audio" {
@@ -446,6 +513,9 @@ impl App {
                 .unwrap_or_default();
             let area = path.rsplit(" / ").next().unwrap_or_default();
             groups.push(group(area, rows));
+        }
+        if self.page == "audio" {
+            groups.push(self.input_group());
         }
         for kind in ["info", "link", "manual"] {
             let rows: Vec<_> = catalog::entries()
@@ -841,7 +911,7 @@ impl App {
     fn caution_text(&self, reason: Caution) -> String {
         match reason {
             Caution::Microphone => self.t("Unmuting can expose sound to apps with microphone access.","با روشن شدن میکروفون، برنامه‌های مجاز ممکن است صدا را دریافت کنند."),
-            Caution::Proxy => self.t("Changing proxy detection may disrupt access or route traffic through a network-provided proxy.","تغییر شناسایی پروکسی ممکن است دسترسی را مختل کند یا ترافیک را از پروکسی پیشنهادی شبکه عبور دهد."),
+            Caution::Proxy => self.t("Changing proxy settings can interrupt access or route traffic through a server or setup script.","تغییر تنظیمات پروکسی ممکن است اتصال را قطع کند یا مسیر ترافیک را با سرور یا اسکریپت تغییر دهد."),
             Caution::Input => self.t(
                 "Typing, clicking or pointing will respond differently, also in RustDeck. Filter keys ignores short key presses.",
                 "پاسخ صفحه‌کلید، کلیک یا نشانگر، در این برنامه هم، تغییر می‌کند. فیلتر کلیدها فشردن‌های کوتاه را نادیده می‌گیرد.",
@@ -863,7 +933,11 @@ impl App {
             let conflict = self
                 .observed(&b.id)
                 .is_some_and(|o| o.same_key(b) && !o.unchanged(b));
-            let mut sub = if b.target == "user" {
+            let mut sub = if b.id.starts_with("microphone.") {
+                self.t("Default microphone", "میکروفون پیش‌فرض")
+            } else if b.id == "screen.brightness" {
+                self.t("Main display", "نمایشگر اصلی")
+            } else if b.target == "user" {
                 String::new()
             } else {
                 self.output_name(&b.target)

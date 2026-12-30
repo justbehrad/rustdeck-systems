@@ -11,6 +11,8 @@ Read this before editing. Pick a follow-up from [NEXT.md](NEXT.md) and check the
 | Change review and recovery | crates/application/src | draft merge, preflight, history and undo scenarios |
 | SQLite and profile files | crates/storage/src | schema, interrupted runs, portable import limits |
 | Profile comparison | crates/desktop/src/edit/compare.rs | crates/desktop/view/Compare.cs, profile selection and audio identity |
+| Network tools | [Network guide](docs/network-v04.md), crates/desktop/src/internet | tests/network, both languages, offline handling and report privacy |
+| Windows controls | [Control guide](docs/controls-v04.md), crates/windows/src | tests/direct, test provider and disposable hardware checks |
 | Subnet calculator | crates/desktop/src/internet/subnet.rs | crates/desktop/view/Subnet.cs, search terms in internet.rs |
 | CPU and memory | crates/windows/src/resources.rs | desktop resources bridge in main.rs, Performance view, CLI resources command |
 | Search or route | crates/catalog | assets/locales/en-US and fa-IR, docs/coverage.md |

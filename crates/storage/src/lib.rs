@@ -7,6 +7,7 @@ use serde::{Serialize, de::DeserializeOwned};
 use serde_json::Value;
 use sqlite::Db;
 use std::{
+    collections::BTreeMap,
     fs::{self, File},
     path::{Path, PathBuf},
 };
@@ -15,6 +16,17 @@ pub struct Store {
     db: Db,
     dir: PathBuf,
 }
+
+/// Local tokens are deliberately outside the portable profile format. Legacy
+/// rows start at revision zero and get a unique token on their next save.
+pub struct ProfileSnapshot {
+    pub profiles: Vec<Profile>,
+    pub revisions: BTreeMap<String, String>,
+    pub default_name: Option<String>,
+}
+
+const REVISIONS: &str = "profileRevisions";
+const STALE: &str = "4: This profile changed in another window. Reopen it before continuing.";
 
 fn encode<T: Serialize>(v: &T) -> Result<String, String> {
     serde_json::to_string(v).map_err(|_| "Could not serialize local data.".into())
@@ -102,10 +114,83 @@ impl Store {
     }
     pub fn put(&self, key: &str, value: &Value) -> Result<(), String> {
         let _guard = self.lock()?;
+        self.put_locked(key, value)
+    }
+    fn put_locked(&self, key: &str, value: &Value) -> Result<(), String> {
         self.db.execute(
             "INSERT OR REPLACE INTO kv VALUES(?1,?2)",
             &[key, &encode(value)?],
         )
+    }
+    /// A window changing its theme must not write back a stale default profile.
+    pub fn put_preference(&self, field: &str, value: &Value) -> Result<(), String> {
+        let _guard = self.lock()?;
+        let mut prefs = self.preferences()?;
+        prefs[field] = value.clone();
+        self.put_locked("preferences", &prefs)
+    }
+    fn preferences(&self) -> Result<Value, String> {
+        let prefs = self
+            .get("preferences")?
+            .unwrap_or_else(|| serde_json::json!({}));
+        if !prefs.is_object() {
+            return Err("Invalid local preferences.".into());
+        }
+        Ok(prefs)
+    }
+    fn revisions(&self) -> Result<BTreeMap<String, String>, String> {
+        self.get(REVISIONS)?
+            .map(serde_json::from_value)
+            .transpose()
+            .map(|map| map.unwrap_or_default())
+            .map_err(|_| "Invalid profile revisions.".into())
+    }
+    pub fn profile_snapshot(&self) -> Result<ProfileSnapshot, String> {
+        self.db.snapshot(|| {
+            let profiles = self.profiles()?;
+            let mut revisions = self.revisions()?;
+            for p in &profiles {
+                revisions.entry(p.name.clone()).or_default();
+            }
+            let prefs = self.preferences()?;
+            let default_name = prefs["defaults"]
+                .as_str()
+                .filter(|name| {
+                    profiles
+                        .iter()
+                        .any(|p| p.name == *name && !p.settings.is_empty())
+                        && revisions.get(*name).is_some_and(|id| {
+                            id == prefs["defaultRevision"].as_str().unwrap_or_default()
+                        })
+                })
+                .map(str::to_owned);
+            Ok(ProfileSnapshot {
+                profiles,
+                revisions,
+                default_name,
+            })
+        })
+    }
+    pub fn select_default(&self, selected: Option<(&str, &str)>) -> Result<(), String> {
+        let _guard = self.lock()?;
+        let mut prefs = self.preferences()?;
+        if let Some((name, revision)) = selected {
+            let profile = self.profile(name)?;
+            if profile.name != name
+                || profile.settings.is_empty()
+                || self
+                    .revisions()?
+                    .get(name)
+                    .map(String::as_str)
+                    .unwrap_or_default()
+                    != revision
+            {
+                return Err(STALE.into());
+            }
+        }
+        prefs["defaults"] = serde_json::json!(selected.map(|s| s.0));
+        prefs["defaultRevision"] = serde_json::json!(selected.map(|s| s.1));
+        self.put_locked("preferences", &prefs)
     }
     pub fn profiles(&self) -> Result<Vec<Profile>, String> {
         self.db
@@ -133,35 +218,110 @@ impl Store {
         Ok(profile)
     }
     pub fn save_profile(&self, old: Option<&str>, profile: &Profile) -> Result<(), String> {
-        validate_profile(profile, false)?;
-        let key = normalize(&profile.name);
-        let mut profile = profile.clone();
-        profile.name = profile.name.trim().to_owned();
-        let _guard = self.lock()?;
-        self.db.transaction(|| {
-            if let Some(old) = old {
-                self.profile(old)?;
-                self.db
-                    .execute("DELETE FROM profiles WHERE key=?1", &[&normalize(old)])?;
-            }
-            if !self
-                .db
-                .query("SELECT key FROM profiles WHERE key=?1", &[&key])?
-                .is_empty()
-            {
-                return Err("2: A profile with this name already exists.".into());
-            }
-            self.db.execute(
-                "INSERT INTO profiles VALUES(?1,?2)",
-                &[&key, &encode(&profile)?],
-            )
-        })
+        self.change_profile(old, None, Some(profile)).map(drop)
     }
     pub fn delete_profile(&self, name: &str) -> Result<(), String> {
+        self.change_profile(Some(name), None, None).map(drop)
+    }
+    pub fn change_profile(
+        &self,
+        old: Option<&str>,
+        expected: Option<&str>,
+        next: Option<&Profile>,
+    ) -> Result<Option<String>, String> {
+        if let Some(profile) = next {
+            validate_profile(profile, false)?;
+        }
         let _guard = self.lock()?;
-        self.profile(name)?;
-        self.db
-            .execute("DELETE FROM profiles WHERE key=?1", &[&normalize(name)])
+        self.db.transaction(|| {
+            let mut revisions = self.revisions()?;
+            let old = old.map(|name| self.profile(name)).transpose()?;
+            if let Some(old) = &old {
+                if expected.is_some_and(|id| {
+                    id != revisions
+                        .get(&old.name)
+                        .map(String::as_str)
+                        .unwrap_or_default()
+                }) {
+                    return Err(STALE.into());
+                }
+                self.db.execute(
+                    "DELETE FROM profiles WHERE key=?1",
+                    &[&normalize(&old.name)],
+                )?;
+            }
+            let mut next = next.cloned();
+            if let Some(profile) = next.as_mut() {
+                profile.name = profile.name.trim().to_owned();
+                self.insert_profile(profile)?;
+            }
+            self.update_profile_links(&mut revisions, old.as_ref(), next.as_ref())?;
+            Ok(next.and_then(|p| revisions.remove(&p.name)))
+        })
+    }
+    fn insert_profile(&self, profile: &Profile) -> Result<(), String> {
+        let key = normalize(&profile.name);
+        if !self
+            .db
+            .query("SELECT key FROM profiles WHERE key=?1", &[&key])?
+            .is_empty()
+        {
+            return Err("2: A profile with this name already exists.".into());
+        }
+        self.db.execute(
+            "INSERT INTO profiles VALUES(?1,?2)",
+            &[&key, &encode(profile)?],
+        )
+    }
+    // Keep references and revision tokens in the same commit as the profile.
+    fn update_profile_links(
+        &self,
+        revisions: &mut BTreeMap<String, String>,
+        old: Option<&Profile>,
+        next: Option<&Profile>,
+    ) -> Result<(), String> {
+        let previous = old
+            .and_then(|p| revisions.remove(&p.name))
+            .unwrap_or_default();
+        if let Some(p) = next {
+            let id = self
+                .db
+                .query("SELECT hex(randomblob(16))", &[])?
+                .pop()
+                .ok_or("Missing profile revision.")?;
+            revisions.insert(p.name.clone(), id);
+        }
+        self.put_locked(REVISIONS, &serde_json::json!(revisions))?;
+        let Some(old) = old else { return Ok(()) };
+        let usable = next.filter(|p| !p.settings.is_empty());
+        let mut prefs = self.preferences()?;
+        if prefs["defaults"] == old.name
+            && prefs["defaultRevision"].as_str().unwrap_or_default() == previous
+        {
+            prefs["defaults"] = serde_json::json!(usable.map(|p| &p.name));
+            prefs["defaultRevision"] =
+                serde_json::json!(usable.and_then(|p| revisions.get(&p.name)));
+            self.put_locked("preferences", &prefs)?;
+        }
+        if let Some(mut rules) = self.get("automations")? {
+            let mut changed = false;
+            for rule in rules
+                .as_array_mut()
+                .ok_or("Invalid automation rules.")?
+                .iter_mut()
+                .filter(|r| r["profile"] == old.name)
+            {
+                rule["profile"] = serde_json::json!(next.map_or("", |p| p.name.as_str()));
+                if usable.is_none() {
+                    rule["enabled"] = Value::Bool(false);
+                }
+                changed = true;
+            }
+            if changed {
+                self.put_locked("automations", &rules)?;
+            }
+        }
+        Ok(())
     }
     pub fn export_profile(&self, name: &str, path: &Path, overwrite: bool) -> Result<(), String> {
         if let Some(parent) = path.parent().filter(|p| !p.as_os_str().is_empty())
@@ -247,6 +407,79 @@ impl Store {
 mod tests {
     use super::*;
     use serde_json::json;
+    fn example(name: &str) -> Profile {
+        Profile {
+            name: name.into(),
+            settings: vec![domain::Setting {
+                id: "mouse.speed".into(),
+                target: "user".into(),
+                value: json!(8),
+            }],
+        }
+    }
+
+    #[test]
+    fn a_reused_profile_name_never_inherits_a_default_or_a_pending_edit() {
+        let dir = tempfile::tempdir().unwrap();
+        let a = Store::open(dir.path()).unwrap();
+        let b = Store::open(dir.path()).unwrap();
+        let first = example("Work");
+        a.save_profile(None, &first).unwrap();
+        let saved = a.profile_snapshot().unwrap();
+        let id = &saved.revisions["Work"];
+        a.select_default(Some(("Work", id))).unwrap();
+        a.put("automations", &json!([{"profile":"Work", "enabled":true}]))
+            .unwrap();
+        b.delete_profile("Work").unwrap();
+        b.save_profile(None, &first).unwrap();
+        a.put_preference("theme", &json!("dark")).unwrap();
+        let current = a.profile_snapshot().unwrap();
+        assert_ne!(&current.revisions["Work"], id);
+        assert_eq!(current.default_name, None);
+        assert_eq!(a.get("automations").unwrap().unwrap()[0]["enabled"], false);
+        assert_eq!(a.select_default(Some(("Work", id))).unwrap_err(), STALE);
+        for replacement in [None, Some(&example("New name"))] {
+            assert_eq!(
+                a.change_profile(Some("Work"), Some(id), replacement)
+                    .unwrap_err(),
+                STALE
+            );
+        }
+        assert_eq!(a.profile("Work").unwrap(), first);
+    }
+
+    #[test]
+    fn legacy_defaults_follow_rename_and_atomic_rollback_preserves_all_links() {
+        let dir = tempfile::tempdir().unwrap();
+        let a = Store::open(dir.path()).unwrap();
+        let b = Store::open(dir.path()).unwrap();
+        // v0.3.0 rows had no revision metadata.
+        a.insert_profile(&example("Old")).unwrap();
+        a.put("preferences", &json!({"defaults":"Old","theme":"dark"}))
+            .unwrap();
+        a.put("automations", &json!([{"profile":"Old","enabled":true}]))
+            .unwrap();
+        let initial = a.profile_snapshot().unwrap();
+        assert_eq!(initial.default_name.as_deref(), Some("Old"));
+        let new = example("جدید");
+        b.change_profile(Some("Old"), Some(&initial.revisions["Old"]), Some(&new))
+            .unwrap();
+        let current = a.profile_snapshot().unwrap();
+        assert_eq!(current.default_name.as_deref(), Some("جدید"));
+        assert_eq!(a.get("automations").unwrap().unwrap()[0]["profile"], "جدید");
+        assert_eq!(a.get("preferences").unwrap().unwrap()["theme"], "dark");
+        let revision = &current.revisions["جدید"];
+        // Fail after the profile and preferences have been written.
+        b.put("automations", &json!({})).unwrap();
+        assert!(
+            a.change_profile(Some("جدید"), Some(revision), None)
+                .is_err()
+        );
+        let restored = b.profile_snapshot().unwrap();
+        assert_eq!(restored.default_name, current.default_name);
+        assert_eq!(restored.revisions, current.revisions);
+        assert_eq!(restored.profiles, vec![new]);
+    }
     #[test]
     fn rejects_second_writer_and_preserves_duplicate_name_edits() {
         let dir = tempfile::tempdir().unwrap();

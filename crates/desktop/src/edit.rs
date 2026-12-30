@@ -20,6 +20,7 @@ struct Rule {
 #[derive(Default)]
 pub struct Editor {
     old: Option<String>,
+    revision: Option<String>,
     name: String,
     settings: Vec<Setting>,
     invalid: BTreeMap<usize, String>,
@@ -400,7 +401,14 @@ impl App {
                 if let Some((min, max)) = domain::numeric_bounds(&s.id) {
                     hint = format!(
                         "{hint} · {min}–{max}{}",
-                        if s.id == "audio.volume" { "%" } else { "" }
+                        if matches!(
+                            s.id.as_str(),
+                            "audio.volume" | "microphone.volume" | "screen.brightness"
+                        ) {
+                            "%"
+                        } else {
+                            ""
+                        }
                     );
                 }
                 controls.push(input(
@@ -492,22 +500,11 @@ impl App {
             .ok_or("2: Missing profile.")?
             .name
             .clone();
-        let mut rules = self.rules()?;
-        let mut changed = false;
-        for rule in rules.iter_mut().filter(|r| r.profile == name) {
-            rule.enabled = false;
-            rule.profile.clear();
-            changed = true;
-        }
-        // Detach rules before deleting. A profile recreated with the same name
-        // must never silently inherit previously enabled rules.
-        if changed {
-            self.save_rules(&rules)?
-        }
-        if self.prefs["defaults"] == name {
-            self.set_defaults(None)?;
-        }
-        self.engine.delete_profile(&name)?;
+        let revision = self
+            .profile_revisions
+            .get(&name)
+            .ok_or("2: Missing profile.")?;
+        self.engine.change_profile(Some((&name, revision)), None)?;
         self.edit.editing = None;
         self.edit.suggestions.retain(|n| n != &name);
         self.suggestion = None;
@@ -581,6 +578,10 @@ impl App {
             }
             _ => {}
         }
+        self.edit.revision = old
+            .as_ref()
+            .and_then(|name| self.profile_revisions.get(name))
+            .cloned();
         self.edit.old = old;
         self.edit.name = profile.name;
         self.edit.settings = profile.settings;
@@ -614,27 +615,17 @@ impl App {
                 "پروفایلی با این نام وجود دارد.",
             ));
         }
-        let mut rules = self.rules()?;
-        self.engine
-            .save_profile(self.edit.old.as_deref(), &profile)?;
-        let old = self.edit.old.replace(profile.name.clone());
+        let original = if let Some(old) = self.edit.old.as_deref() {
+            Some((
+                old,
+                self.edit.revision.as_deref().ok_or("2: Missing profile.")?,
+            ))
+        } else {
+            None
+        };
+        self.edit.revision = self.engine.change_profile(original, Some(&profile))?;
+        self.edit.old = Some(profile.name.clone());
         self.edit.name = profile.name.clone();
-        if let Some(old) = old {
-            if self.prefs["defaults"] == old {
-                self.set_defaults((!profile.settings.is_empty()).then_some(profile.name.as_str()))?;
-            }
-            let mut changed = false;
-            for r in rules.iter_mut().filter(|r| r.profile == old) {
-                r.profile.clone_from(&profile.name);
-                if profile.settings.is_empty() {
-                    r.enabled = false
-                }
-                changed = true;
-            }
-            if changed {
-                self.save_rules(&rules)?
-            }
-        }
         self.edit.editing = None;
         self.suggestion = None;
         self.notice = self.t(

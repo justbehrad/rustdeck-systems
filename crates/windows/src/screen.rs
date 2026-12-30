@@ -1727,12 +1727,16 @@ mod tests {
         );
     }
 
-    /// Everything that can be proven without a monitor that has a brightness control. The WMI
-    /// calls run against other classes: a monitor class for the identity and an array, and the
-    /// priority of this test for a method with a number.
+    /// Lab only. This exercises the WMI and brightness paths, including a write attempt.
+    /// Never change brightness or process priority on a personal workstation.
     #[test]
-    #[ignore = "asks the displays and WMI of an interactive Windows desktop"]
+    #[ignore = "changes brightness and process priority on a disposable Windows desktop"]
     fn live_screen() {
+        assert_eq!(
+            std::env::var("RUSTDECK_DISPOSABLE_ACCOUNT").as_deref(),
+            Ok("yes"),
+            "This test can change monitor brightness. Use a disposable test device."
+        );
         let timed = |label: &str, work: &dyn Fn() -> String| {
             let begin = Instant::now();
             let result = work();
@@ -1792,6 +1796,11 @@ mod tests {
     #[test]
     #[ignore = "needs the WMI stand-in of tests/direct/panel.ps1"]
     fn live_panel() {
+        assert_eq!(
+            std::env::var("RUSTDECK_DISPOSABLE_ACCOUNT").as_deref(),
+            Ok("yes"),
+            "Use the WMI stand-in on a disposable test device."
+        );
         let Ok(namespace) = std::env::var("RUSTDECK_PANEL") else {
             return println!("Skipped. RUSTDECK_PANEL names no WMI namespace.");
         };

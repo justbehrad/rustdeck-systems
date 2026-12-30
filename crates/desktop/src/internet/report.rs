@@ -98,11 +98,25 @@ fn redacted(r: &Reading, found: &[Finding], build: Option<&str>, t: Text) -> Str
             &format!("{all} ({up} وصل، {off} خاموش)"),
         ),
     );
+    // Default adapter names often coincide with generic kind labels. Keep the
+    // shareable text distinct from those names, using only fixed vocabulary.
+    let mut kind = word(&a["kind"], words::KINDS, t);
+    if r.all.iter().any(|adapter| {
+        adapter["name"]
+            .as_str()
+            .is_some_and(|name| name.eq_ignore_ascii_case(&kind))
+    }) {
+        kind = match a["kind"].as_str() {
+            Some("Wi-Fi") => t("Wireless LAN", "شبکهٔ محلی بی‌سیم"),
+            Some("Ethernet") => t("Wired LAN", "شبکهٔ محلی سیمی"),
+            _ => t("Network interface", "رابط شبکه"),
+        };
+    }
     add(
         "Selected adapter",
         "آداپتور انتخاب‌شده",
         [
-            word(&a["kind"], words::KINDS, t),
+            kind,
             word(&a["class"], words::CLASSES, t),
             State::of(a).text(t),
         ]
@@ -672,6 +686,16 @@ mod tests {
             ] {
                 assert!(!text.contains(private), "{private}\n{text}");
             }
+        }
+    }
+    #[test]
+    fn generic_network_type_does_not_repeat_the_local_adapter_name() {
+        for (kind, label) in [("Wi-Fi", "Wireless LAN"), ("Ethernet", "Wired LAN")] {
+            let mut a = adapter("one", kind);
+            a["kind"] = json!(kind);
+            let text = report(&[a], &profile("one"), None, &en);
+            assert!(text.contains(label));
+            assert!(!text.contains(kind));
         }
     }
     #[test]

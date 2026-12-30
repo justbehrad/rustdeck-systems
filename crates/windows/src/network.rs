@@ -202,6 +202,12 @@ fn on_link(ip: IpAddr, length: u32) -> Option<String> {
     useful.then(|| format!("{ip}/{length}"))
 }
 
+/// Windows can report no configured interface metric, represented by zero in
+/// the adapter structure and a missing value in the network cmdlets.
+fn reported_metric(value: u32) -> Option<u32> {
+    (value != 0).then_some(value)
+}
+
 /// The IP layer keeps one row for each family with its own metric and packet size.
 fn ip_interface(luid: NET_LUID_LH, family: ADDRESS_FAMILY) -> Option<MIB_IPINTERFACE_ROW> {
     let mut row = MIB_IPINTERFACE_ROW::default();
@@ -485,7 +491,7 @@ unsafe fn adapter(
         "ipv4_enabled":flags&IP_ADAPTER_IPV4_ENABLED!=0,
         "ipv6_enabled":flags&IP_ADAPTER_IPV6_ENABLED!=0,
         "dhcp":flags&IP_ADAPTER_DHCP_ENABLED!=0,"dhcp_server":dhcp_server,
-        "dns_suffix":dns_suffix,"metric":a.Ipv4Metric,"metric6":a.Ipv6Metric,
+        "dns_suffix":dns_suffix,"metric":reported_metric(a.Ipv4Metric),"metric6":reported_metric(a.Ipv6Metric),
         "rx_speed":speed(a.ReceiveLinkSpeed),"tx_speed":speed(a.TransmitLinkSpeed),
         "rx_bytes":r.map(|e|e.InOctets),"tx_bytes":r.map(|e|e.OutOctets)
     });
@@ -674,6 +680,12 @@ mod tests {
         assert!(parse_id("c688c2e9xa187-4dab-a91d-94bc2e59cd2b").is_err());
         assert_eq!(speed(u64::MAX), None);
         assert_eq!(speed(0), None);
+    }
+    #[test]
+    fn absent_interface_metric_is_not_a_zero_cost_route() {
+        assert_eq!(json!(reported_metric(0)), Value::Null);
+        assert_eq!(reported_metric(1), Some(1));
+        assert_eq!(reported_metric(65535), Some(65535));
     }
     #[test]
     fn connection_kinds_come_from_documented_fields() {

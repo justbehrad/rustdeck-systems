@@ -2,7 +2,7 @@
 
 <!-- catalog:summary:begin -->
 
-**RustDeck Systems 0.3.0** · Windows 11 x64
+**RustDeck Systems 0.4.0** · Windows 11 x64
 
 | Catalog measure | Count | Meaning |
 |---|---:|---|

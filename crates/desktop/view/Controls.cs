@@ -102,12 +102,14 @@ public partial class View {
             if(check) return;
             var knob=b.Template.FindName("Knob",b) as FrameworkElement;
             if(knob==null)return;
-            var tr=new TranslateTransform(((TranslateTransform)knob.RenderTransform).X,0);
-            knob.RenderTransform=tr;
+            double previous=((TranslateTransform)knob.RenderTransform).X;
             double target=b.IsChecked==true?20:0;
-            if(animate && motion)
-                tr.BeginAnimation(TranslateTransform.XProperty,new DoubleAnimation(target,TimeSpan.FromMilliseconds(120)) { EasingFunction=new QuadraticEase{EasingMode=EasingMode.EaseOut} });
-            else tr.X=target;
+            var tr=new TranslateTransform(target,0);
+            knob.RenderTransform=tr;
+            if(animate && motion && previous!=target)
+                tr.BeginAnimation(TranslateTransform.XProperty,new DoubleAnimation(previous,target,TimeSpan.FromMilliseconds(120)) {
+                    FillBehavior=FillBehavior.Stop,EasingFunction=new QuadraticEase{EasingMode=EasingMode.EaseOut}
+                });
         };
         b.Loaded+=delegate{draw(false);};
         Action changed=delegate{

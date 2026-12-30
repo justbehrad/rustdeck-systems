@@ -20,7 +20,8 @@ public partial class View {
  DockPanel frame,content;
  Border inspector;
  FrameworkElement searchLabel,trail;
- StackPanel sideItems;
+ readonly List<Border> surfaces=new List<Border>();
+ readonly List<Button> sideButtons=new List<Button>();
  List<FrameworkElement> sideText=new List<FrameworkElement>();
  bool railOverride;
  TextBlock Txt(string text,int size=14,string role="ink",bool bold=false){
@@ -86,7 +87,10 @@ public partial class View {
    var row=new StackPanel{Orientation=Orientation.Horizontal};
    row.Children.Add(Txt(label,12,"muted"));var glyph=Glyph("\uE8A7",15);glyph.Margin=new Thickness(10,0,0,0);row.Children.Add(glyph);b.Content=row;
   }else b.Content=Txt(label,14,primary?"onAccent":"ink",primary);
-  AutomationProperties.SetName(b,label);AutomationProperties.SetAutomationId(b,a);if(a!="")tags[a]=b;
+  AutomationProperties.SetName(b,label);AutomationProperties.SetAutomationId(b,a);
+  // Search results are transient. Do not retain detached results or overwrite
+  // persistent page controls that happen to have the same navigation action.
+  if(a!=""&&overlay==null&&a!="close")tags[a]=b;
   b.Click+=delegate{Click(spec,S(spec,"v"));};
   return b;
  }
@@ -152,7 +156,7 @@ public partial class View {
   }
   var left=new DockPanel{VerticalAlignment=VerticalAlignment.Center};
   if(glyph!=""){
-   string role=pending?"accent":home?"ink":"muted";
+   string role=pending||home?"accent":"muted";
    FrameworkElement mark=home?Marker(glyph,role):(FrameworkElement)Glyph(glyph,18,role);
    mark.Margin=new Thickness(0,0,home?12:15,0);Docked(left,mark,Dock.Left);
   }
@@ -203,8 +207,10 @@ public partial class View {
   page.Children.Add(Surface(panel,title==""));
  }
  Border Surface(UIElement contents,bool gap){
-  return new Border{Background=glassRunning?Alpha("group",.84):Finish("surface"),BorderThickness=new Thickness(1),
+  var panel=new Border{Background=Finish(glassRunning?"glassCard":"surface"),BorderThickness=new Thickness(1),
    BorderBrush=Finish("edge"),CornerRadius=new CornerRadius(8),Child=contents,Margin=new Thickness(0,gap?12:0,0,1)};
+  surfaces.Add(panel);
+  return panel;
  }
  // The three suggested profiles share one surface. Reflow existing controls,
  // preserving keyboard focus, instead of regenerating them on every resize.
@@ -266,7 +272,8 @@ public partial class View {
   var current=Txt(S(data,"title"),14,"ink",true);current.Margin=new Thickness(12,0,0,0);crumbs.Children.Add(current);crumbs.ClipToBounds=true;trail=crumbs;bar.Children.Add(crumbs);return bar;
  }
  Border Navigation(){
-  var dock=new DockPanel();var bottom=new StackPanel();var list=new StackPanel();sideItems=list;
+  var dock=new DockPanel();var bottom=new StackPanel();var list=new StackPanel();
+  sideButtons.Clear();
   Docked(dock,bottom,Dock.Bottom);sideScroll=Scroll(list);dock.Children.Add(sideScroll);
   bottom.Children.Add(new Border{Margin=new Thickness(14,6,14,6),Height=1,Background=C("line")});
   sideText.Clear();int index=0;
@@ -275,6 +282,7 @@ public partial class View {
    bool active=S(nav,"id")==S(data,"page")||(S(nav,"id")=="profiles"&&(S(data,"page")=="editor"||S(data,"page")=="compare"))
     ||(S(nav,"id")=="home"&&S(data,"page")=="controls");
    var b=ButtonFor(nav);
+   sideButtons.Add(b);
    if(active)AutomationProperties.SetItemStatus(b,T("Selected","انتخاب شده"));
    b.Resources["radius"]=new CornerRadius(16);b.Padding=new Thickness(0);b.Margin=new Thickness(12,1,12,1);b.MinHeight=34;b.HorizontalContentAlignment=HorizontalAlignment.Stretch;
    var inside=GridOf(3,40,-1);
@@ -285,26 +293,47 @@ public partial class View {
    Put(inside,Glyph(S(nav,"icon"),18,active?"accent":"muted"),1);
    var text=Txt(S(nav,"label"),14,"ink",active);text.Margin=new Thickness(1,4,4,4);sideText.Add(text);Put(inside,text,2);
    b.Content=inside;b.IsTabStop=active;
-   b.PreviewKeyDown+=(o,e)=>{if(e.Key==Key.Down||e.Key==Key.Up){b.MoveFocus(new TraversalRequest(e.Key==Key.Up?FocusNavigationDirection.Up:FocusNavigationDirection.Down));e.Handled=true;}};
+   b.PreviewKeyDown+=(o,e)=>{
+    int current=sideButtons.IndexOf(b);
+    if(current<0)return;
+    int target;
+    switch(e.Key){
+     case Key.Down:target=(current+1)%sideButtons.Count;break;
+     case Key.Up:target=(current+sideButtons.Count-1)%sideButtons.Count;break;
+     case Key.Home:target=0;break;
+     case Key.End:target=sideButtons.Count-1;break;
+     default:return;
+    }
+    sideButtons[target].Focus();sideButtons[target].BringIntoView();e.Handled=true;
+   };
    (index++<17?list:bottom).Children.Add(b);
   }
-  return new Border{Child=dock,Padding=new Thickness(0,2,0,6)};
+  if(sideButtons.Count!=0&&!sideButtons.Any(b=>b.IsTabStop)){
+   sideButtons[0].IsTabStop=true;regions.Add(sideButtons[0]);
+  }
+  var navigation=new Border{Child=dock,Padding=new Thickness(0,2,0,6)};
+  AutomationProperties.SetName(navigation,T("Navigation","پیمایش"));
+  return navigation;
  }
  void ResizeView(){
   if(body==null)return;
   double w=ActualWidth>0?ActualWidth:Width;
-  small=w<480;bool strip=w<656||((w<920&&!railOverride)||rail);
-  if(small&&drawer)strip=false;
-  double nav=small?0:strip?60:248;
-  sidebar.Width=small?Math.Min(248,w):nav;
-  Grid.SetColumnSpan(sidebar,small?2:1);
+  if(w>=656)drawer=false;
+  small=w<480;
+  bool strip=!drawer&&(w<656||(w<920?!railOverride:rail));
+  double nav=small?0:(w<656||strip?60:248);
+  sidebar.Width=drawer?Math.Min(248,w):nav;
+  Grid.SetColumnSpan(sidebar,drawer?2:1);
   sidebar.Visibility=small&&!drawer?Visibility.Collapsed:Visibility.Visible;
   sidebar.HorizontalAlignment=HorizontalAlignment.Left;
-  Panel.SetZIndex(sidebar,small?10:0);
-  sidebar.Background=small?C("overlay"):glassRunning?Brushes.Transparent:C("sidebar");
+  Panel.SetZIndex(sidebar,drawer?10:0);
+  sidebar.Background=drawer?C("overlay"):glassRunning?Brushes.Transparent:C("sidebar");
+  pane.IsEnabled=!drawer;
+  pane.Opacity=drawer&&!SystemParameters.HighContrast ? .52 : 1;
+  drawerDismiss.Visibility=drawer?Visibility.Visible:Visibility.Collapsed;
   body.ColumnDefinitions[0].Width=new GridLength(nav);
   foreach(var l in sideText)l.Visibility=strip?Visibility.Collapsed:Visibility.Visible;
-  foreach(var b in sideItems.Children.OfType<Button>())b.Margin=new Thickness(strip?4:12,1,strip?4:12,1);
+  foreach(var b in sideButtons)b.Margin=new Thickness(strip?4:12,1,strip?4:12,1);
   bool iconOnly=w<656||w*.36<218*scale||scale>1.45;
   searchButton.Width=iconOnly?36:Math.Min(320,w*.36);
   if(!iconOnly)searchButton.Content=searchLabel;
@@ -325,8 +354,12 @@ public partial class View {
   mainScroll.Padding=new Thickness(w-nav<600?16:24,16,w-nav<600?16:24,6);
  }
  void ToggleSidebar(){
-  if(small){drawer=!drawer;}else if(root.ActualWidth<920)railOverride=!railOverride;else rail=!rail;
+  if(ActualWidth<656){drawer=!drawer;}else if(ActualWidth<920)railOverride=!railOverride;else rail=!rail;
   ResizeView();
+  if(drawer){
+   var selected=sideButtons.FirstOrDefault(b=>b.IsTabStop);
+   if(selected!=null){selected.Focus();selected.BringIntoView();}
+  }else if(ActualWidth<656&&tags.ContainsKey("sidebar"))FocusControl(tags["sidebar"]);
  }
 }
 }

@@ -3,10 +3,11 @@
 # read-only part of the adapter against it and removes the namespace. No display is changed.
 # Run it as administrator on a disposable Windows machine, from the repository root.
 $ErrorActionPreference='Stop'
-$name='RustDeckTest'
+if ($env:RUSTDECK_DISPOSABLE_ACCOUNT -ne 'yes') { throw 'Set RUSTDECK_DISPOSABLE_ACCOUNT=yes in an authorized disposable test VM only.' }
+$name='RustDeckTest'+[guid]::NewGuid().ToString('N')
 $monitor=(Get-PnpDevice -Class Monitor -PresentOnly|Select-Object -First 1).InstanceId+'_0'
 $monitor=$monitor.Replace('\','\\')
-$file=Join-Path ([IO.Path]::GetTempPath()) 'rustdeck-panel.mof'
+$file=Join-Path ([IO.Path]::GetTempPath()) "$name.mof"
 @"
 #pragma namespace("\\\\.\\root")
 instance of __Namespace { Name = "$name"; };

@@ -12,6 +12,7 @@ using System.Windows.Threading;
 using D = System.Collections.Generic.Dictionary<string,object>;
 namespace RustDeck {
 public partial class View {
+ Border drawerDismiss;
  static T FindFirst<T>(DependencyObject v) where T:DependencyObject{
   if(v is T)return (T)v;
   for(int i=0;i<VisualTreeHelper.GetChildrenCount(v);i++){var next=FindFirst<T>(VisualTreeHelper.GetChild(v,i));if(next!=null)return next;}
@@ -33,12 +34,15 @@ public partial class View {
   string savedQuery=searchBox==null?null:searchBox.Text;
   D modal=Obj(data,"modal");
   if(overlay!=null)Dismiss(false);
-  finishes.Clear();StyleView();
+  surfaces.Clear();finishes.Clear();StyleView();
   tags.Clear();anchors.Clear();regions.Clear();submit=null;reviewScroll=null;
   var newFrame=new DockPanel();frame=newFrame;
   Docked(frame,Toolbar(),Dock.Top);
   body=GridOf(248,-1);frame.Children.Add(body);sidebar=Navigation();Put(body,sidebar);
   var surface=new DockPanel();pane=new Border{Child=surface,CornerRadius=new CornerRadius(12),BorderThickness=new Thickness(1),BorderBrush=Finish("edge")};Put(body,pane,1);
+  drawerDismiss=new Border{Background=Brushes.Transparent,Visibility=Visibility.Collapsed};
+  drawerDismiss.MouseLeftButtonDown+=(o,e)=>{if(drawer){e.Handled=true;ToggleSidebar();}};
+  Put(body,drawerDismiss,1);
   workspace=GridOf(-1,0);content=new DockPanel();Put(workspace,content);
   var main=new StackPanel{MaxWidth=960};
   var header=new WrapPanel{VerticalAlignment=VerticalAlignment.Center,HorizontalAlignment=HorizontalAlignment.Right};

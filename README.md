@@ -1,117 +1,175 @@
-# RustDeck Systems
+<p align="center">
+  <img src="assets/brand/brand.svg" width="82" height="82" alt="">
+</p>
 
-[![Windows x64](https://github.com/justbehrad/rustdeck-systems/actions/workflows/windows.yml/badge.svg)](https://github.com/justbehrad/rustdeck-systems/actions/workflows/windows.yml)
-[Downloads](https://github.com/justbehrad/rustdeck-systems/releases) · [RustyFiles add-on](docs/addon.md) · [Coverage](docs/coverage.md) · [QA](docs/qa.md) · [Contribute](CONTRIBUTING.md)
+<h1 align="center">RustDeck Systems</h1>
 
-**Windows 11 x64 · Rust engine · Native WPF interface · English and Persian**
+<p align="center"><strong>Review Windows changes before you apply them.</strong><br>
+Compare profiles, diagnose connections and restore individual settings from one native desktop app.</p>
 
-RustDeck lets you compare proposed settings with live Windows values, apply selected changes together and review what can still be restored. Save a setup as a profile, switch between a desk and a laptop configuration, or check a connection without leaving the app.
+<p align="center">
+  <a href="https://github.com/justbehrad/rustdeck-systems/releases/latest"><img alt="Latest release" src="https://img.shields.io/github/v/release/justbehrad/rustdeck-systems?style=flat-square&amp;color=ed773b&amp;label=download"></a>
+  <a href="https://github.com/justbehrad/rustdeck-systems/actions/workflows/windows.yml"><img alt="Windows build and tests" src="https://github.com/justbehrad/rustdeck-systems/actions/workflows/windows.yml/badge.svg?branch=main"></a>
+  <a href="LICENSE"><img alt="MIT license" src="https://img.shields.io/badge/license-MIT-47634d?style=flat-square"></a>
+</p>
 
-Created by **[Behrad Ghasemi (@justbehrad)](https://github.com/justbehrad)**. Project credits include **ParsaESC** and **Danyal**. See [contributors](https://github.com/justbehrad/rustdeck-systems/graphs/contributors) and [next work](NEXT.md).
+<p align="center">
+  <a href="#install">Install</a> ·
+  <a href="#first-change">First change</a> ·
+  <a href="#network-tools">Network tools</a> ·
+  <a href="#command-line">CLI</a> ·
+  <a href="docs/fa-IR.md">Persian guide</a> ·
+  <a href="#contribute">Contribute</a>
+</p>
 
-![Three changes under review in Devices](docs/screenshots/mouse-review.png)
+![A Windows desktop showing pointer controls and a review of pending changes](docs/screenshots/mouse-review.png)
 
-## Choose a download
+**Windows 11 x64** · **English and Persian** · **Rust engine and native WPF** · **[267 direct controls across 476 searchable entries](docs/coverage.md)**
 
-[Open the latest release](https://github.com/justbehrad/rustdeck-systems/releases/latest). These experimental builds are unsigned. Compare the downloaded file with the SHA-256 in `SHA256SUMS.txt`.
+RustDeck reads the current value of each supported setting. Put a few changes in a draft, compare them side by side, and choose which ones to apply. If you later change your mind, History checks which values are still safe to restore.
 
-| Package | Use it for | Updates |
-|---|---|---|
-| `*-setup-x64.exe` | Install for your account, with a Start menu entry and optional desktop shortcut | Open Preferences → About. Download and installation require a separate action. |
-| `*-portable-x64.zip` | Extract all files, then run `rustdeck.exe` or `rustdeck.com` | Download the next release and extract it into a fresh folder. |
-| `rustdeck-*-x64.zip` | RustyFiles add-on with its own desktop window | RustyFiles manages add-on versions. |
-| `RustDeck-Theme-*.zip` | Matching appearance for RustyFiles | Separate host theme. |
+[What changed in 0.4.0](docs/releases/v0.4.0.md) · [Control reference](docs/controls-v04.md) · [Network reference](docs/network-v04.md) · [Test evidence and limitations](docs/qa.md)
 
-## Try a change
+## Install
 
-1. Open **Home → All controls** and choose **Available**. Press **Ctrl+K** to find **Pointer speed**. Adjust it and compare the old and new values in **Review**. Choose **Discard** to try the workflow without changing Windows.
-2. Open **Profiles → Capture** to save settings. Pick **My defaults** to put one profile on Home for review. Compare any two saved profiles and filter differences. Power rules can suggest a profile while RustDeck is running. Nothing applies automatically.
-3. **Apply** checks current values again, writes selected changes and reads the results back. A group can partially succeed. **History** offers selective undo when the original target and verified value still match.
-4. Choose the opening page in **Preferences → Startup**. The optional installer shortcut uses **Ctrl+Alt+D**. **Win+I** continues to open Windows Settings.
+Choose one way to run RustDeck. The theme is a separate download for RustyFiles.
 
-Switch languages under Preferences. [Persian quick start](docs/fa-IR.md) · [Full catalog in Persian](docs/features-fa.md) · [Agent guide](AGENTS.md)
+| Windows x64 download | How to use it |
+| --- | --- |
+| **[Installer](https://github.com/justbehrad/rustdeck-systems/releases/download/v0.4.0/RustDeck-Systems-0.4.0-setup-x64.exe)** | Install for your account. The optional desktop shortcut enables **Ctrl+Alt+D**. |
+| **[Portable app and CLI](https://github.com/justbehrad/rustdeck-systems/releases/download/v0.4.0/RustDeck-Systems-0.4.0-portable-x64.zip)** | Extract the entire folder. Run `rustdeck.exe` for the desktop or `rustdeck.com` for the console. |
+| **[RustyFiles add-on](https://github.com/justbehrad/rustdeck-systems/releases/download/v0.4.0/rustdeck-0.4.0-x64.zip)** | A separate window that follows the host appearance. RustyFiles manages add-on updates. [Host setup and store testing](docs/addon.md). |
+| [RustyFiles theme](https://github.com/justbehrad/rustdeck-systems/releases/download/v0.4.0/RustDeck-Theme-0.4.0.zip) | Apply the matching palette in RustyFiles. The theme contains no executable. |
 
-![Two example profiles, compared without changing Windows](docs/screenshots/compare.png)
+> [!IMPORTANT]
+> These builds are experimental and unsigned. Compare the SHA-256 of your download with [the published checksums](https://github.com/justbehrad/rustdeck-systems/releases/download/v0.4.0/SHA256SUMS.txt). This detects a mismatched file. It cannot independently verify publisher identity. A GitHub release and a RustyFiles store listing are separate approvals.
 
-## What you can change in 0.3.0
+<details>
+<summary>Check a download with PowerShell</summary>
 
-**181 direct controls** are registered across ten areas. The [390-entry catalog](docs/coverage.md) also contains 179 Windows links, 7 information groups, 4 manual paths and 19 navigation entries. Hardware, policy, OS build and existing user preferences determine which controls are available. The filter shows the count for the current machine.
-
-| Area | Controls | Examples |
-|---|---:|---|
-| System | 50 | Active power plan, sleep, CPU policy, lid and button actions, window snapping |
-| Devices | 39 | Precision touchpad, Bluetooth, pointer and wheel behavior, keyboard repeat, AutoPlay |
-| Accessibility | 29 | Sticky, Toggle, Filter and Mouse Keys, notifications and focus borders |
-| Personalization | 24 | Light and dark modes, transparency, Start, taskbar and animation |
-| Time and language | 16 | Regional formats, typing preferences and touch keyboard |
-| Apps | 10 | File Explorer extensions, hidden items, thumbnails and selection |
-| Display | 6 | ClearType, font smoothing and power plan brightness policy |
-| Audio | 3 | Selected output volume and mute, default microphone mute |
-| Gaming | 2 | Game Mode and Game Bar controller access |
-| Network | 2 | Wi-Fi radio and automatic LAN proxy detection |
-
-Radio changes can interrupt connectivity. Only a single unambiguous supported radio is eligible. Microphone controls use endpoint state without recording. Proxy discovery can change network routing. Supported account preferences use fixed existing Windows values. Settings that cannot be read safely stay unavailable. Some shell changes require reopening a window.
-
-### Monitor performance
-
-**Home → Performance** samples CPU and physical memory once per second while visible. Pause the graph or leave the page to clear the 60-sample history. The first CPU reading establishes a baseline. No performance samples are uploaded.
-
-### Network and appearance
-
-**Network & internet** includes local adapter health, IP and DNS information, a transfer-time calculator and a traffic graph. Start monitoring to compare upload and download, switch units or time ranges, pause, reset or copy samples as CSV. Usage alerts are advisory and count only monitored traffic. Calculate IPv4 or IPv6 subnets offline. Windows still handles DNS, manual proxy servers and VPN configuration.
-
-![Offline IPv4 subnet calculation](docs/screenshots/subnet.png)
-
-The optional DNS test resolves www.microsoft.com through Windows. The HTTPS test requests Microsoft headers. The download test retrieves a 5 MB sample from speed.cloudflare.com. These services can see requests and source addresses. Data charges may apply.
-
-**Preferences → Window material** includes Solid, Mica, Acrylic and Liquid glass. Automatic uses the host appearance when available and otherwise requests Mica. Liquid glass processes desktop imagery locally on the GPU and can exclude the window from screen recordings. Availability depends on Windows, graphics support and accessibility preferences.
-
-### Update checks and privacy
-
-Checks are off by default. **Check now** contacts GitHub. If enabled, automatic checks run shortly after startup and daily while open. GitHub sees your source address. The installed app validates release metadata, download size and SHA-256 before handing the installer to Windows. These checks cannot protect against a compromised publisher account. No background service or startup task is installed. RustyFiles builds disable this updater.
-
-### Console
-
-Use PowerShell from the extracted portable folder. The console and GUI share validation, storage and write checks.
+Open PowerShell in your download directory and run the command below. Substitute the exact filename if you chose a different package.
 
 ```powershell
+Get-FileHash -Algorithm SHA256 .\RustDeck-Systems-0.4.0-setup-x64.exe
+```
+
+Compare all 64 hexadecimal characters with the line for that filename. Avoid running a package with a mismatched hash.
+
+</details>
+
+## First change
+
+1. Press **Ctrl+K**, search for **Pointer speed** and adjust the slider. Your Windows value stays unchanged while you edit.
+2. Open **Review** to see the current and proposed values. Choose **Discard** to try the workflow without changing Windows.
+3. When you choose **Apply**, RustDeck reads the settings again and verifies each change. A group can partially succeed. Check the result for each item.
+4. Open **History** to preview a selective undo. A later external edit or a replaced device can block restoration.
+
+For a reusable setup, open **Profiles** and capture your settings. Compare two profiles, then choose one for **My defaults** on Home. Opening that shortcut creates a preview. Startup and power events never apply a profile automatically.
+
+| Profile comparison | Recovery after an external edit |
+| --- | --- |
+| [![Two example profiles](docs/screenshots/compare.png)](docs/screenshots/compare.png) | [![A synthetic history conflict](docs/screenshots/history-conflict.png)](docs/screenshots/history-conflict.png) |
+
+*The screenshots illustrate the workflow using earlier builds. The conflict is a test fixture.*
+
+## What you can control
+
+| Area | Examples |
+| --- | --- |
+| Desktop and files | Taskbar alignment and grouping, Start recommendations, wallpaper fit, slideshow timing, file extensions and single-click behavior |
+| Power and display | Active plan, battery thresholds, sleep, cooling policy and physical brightness on a compatible primary display |
+| Input and accessibility | Pointer speed, touchpad feedback, pen feedback, key timing, caret blink, visual alerts and contrast shortcuts |
+| Sound | Volume and mute for a selected output or the default microphone. Inspect connected inputs, levels and call defaults without recording audio. |
+| Language and formats | Supported calendars, 12/24-hour time, numeric separators, digit grouping, currency and list formatting |
+| Connectivity | Wi-Fi, Bluetooth, LAN proxy discovery and switches for a previously saved proxy server or configuration script |
+
+**Home → All controls → Available** shows the subset your hardware, Windows build, account and policies support. **Diagnostics → Needs attention** explains unavailable readings. The [coverage matrix](docs/coverage.md) distinguishes direct settings from information, Windows links, manual steps and internal navigation.
+
+Changing a radio can disconnect your network, keyboard or mouse. Changing a proxy can redirect traffic. Read the confirmation and keep another way to control your device. **Win+I** continues to open Windows Settings.
+
+## Network tools
+
+Start with **Network & internet → Health**. Review the selected adapter, compare a saved in-memory reading, and preview a report built from fixed labels and numeric findings. Local health checks do not prove internet access.
+
+| Task | Where to go |
+| --- | --- |
+| Explain a connection | **Overview** and **Adapters** show link speed, gateways, IP families, interface metrics, DHCP and DNS configuration where available. |
+| Watch usage | **Traffic** shows upload and download rates, peaks, averages, session totals and budget estimates. Pause, reset or preview a CSV. Only measured intervals count. |
+| Plan a transfer | **Calculator** estimates time, size or required throughput with overhead and a monthly allowance. |
+| Work with CIDR | **Subnet** splits, compares and summarizes IPv4 and IPv6 networks offline. Try `192.0.2.42/27` or `2001:db8::1/64`. |
+| Check a slow connection | **Tests** separates name resolution, secure connection stages, repeated TCP latency and a download sample. Review the destination and cost before starting. |
+
+DNS server editing, proxy address editing, display mode changes and per-app audio mixing remain in Windows. See the [network test methodology](docs/network-v04.md) and [hardware requirements](docs/controls-v04.md).
+
+## Appearance and performance
+
+Choose **Automatic**, **Solid**, **Mica**, **Acrylic** or **Liquid Glass** in Preferences. Glass uses the local desktop image and can exclude the window from screen recordings. Effects depend on Windows, graphics support and accessibility preferences. A solid surface remains available.
+
+**Home → Performance** samples CPU and physical memory once per second while open. The first CPU sample establishes a baseline. The graph holds at most 60 samples and clears when you leave.
+
+[Light theme](docs/screenshots/light.png) · [Persian interface](docs/screenshots/home-fa-light.png) · [Narrow review](docs/screenshots/width-360.png) · [Persian catalog](docs/features-fa.md)
+
+## Command line
+
+Run these examples from an extracted portable package. They inspect settings or preview a change.
+
+```powershell
+.\rustdeck.com search "mouse speed" --json
 .\rustdeck.com controls --json
+.\rustdeck.com inputs --json
 .\rustdeck.com resources --json
-.\rustdeck.com search 'mouse speed' --json
-.\rustdeck.com search 'mouse' --fa
 .\rustdeck.com get mouse.speed
-.\rustdeck.com set mouse.speed 7 --dry-run
-.\rustdeck.com history --json
+.\rustdeck.com set mouse.speed 7 --dry-run --json
 .\rustdeck.com --help
 ```
 
-`resources` takes two local readings about 400 ms apart and returns one snapshot with CPU percentage, total and available physical memory in bytes, and uptime in seconds. Write commands require an explicit `--apply`. Review the dry run first. Some audio changes also require interactive confirmation.
+The CLI and desktop use the same Rust engine. A write requires explicit `--apply`. Sensitive changes require additional confirmation. Output can include private device information. Redact it before sharing.
 
-### Data and removal
+## Privacy and removal
 
-Local data lives under `%LOCALAPPDATA%\ControlSurface\v1`. Back up this directory with RustDeck closed. History is needed for undo. To remove the portable build, close the app and delete its extracted folder. Removing the program leaves settings, history, exports and intentional Windows changes in place. Review undo before clearing history. Use Preferences for deliberate local data removal.
+- **Local data.** Profiles, preferences and history live in `%LOCALAPPDATA%\ControlSurface\v1`. Close every window before backing up this directory. Clearing history can remove your ability to undo.
+- **Network requests.** Optional tests use Windows DNS, HTTPS and TCP connections to `www.microsoft.com`, or a 5 MB download from `speed.cloudflare.com` plus transfer overhead. The resolver, proxy and destination can observe requests. Data charges may apply.
+- **Updates.** Standalone checks contact GitHub. Automatic checks start disabled and run only while the app is open. Installation requires a separate action. The RustyFiles build disables this updater.
+- **Uninstall.** Review History first. Uninstalling or deleting the extracted folder leaves intentional Windows changes, exports and local data in place. Preferences includes local data removal.
 
-## Build from source
+## Contribute
 
-Use Windows 11 x64, PowerShell 7, Python 3 for fixtures and catalog checks, NSIS 3 for setup, .NET Framework 4.8 with its built-in x64 C# compiler and WPF, rustup and x64 MinGW GNU windres on PATH. Use the stable GNU toolchain below. The build script compiles the view DLL, embeds the manifest and icon and copies the fonts.
+Start with [the roadmap](NEXT.md), [open issues](https://github.com/justbehrad/rustdeck-systems/issues) and [active pull requests](https://github.com/justbehrad/rustdeck-systems/pulls). Pick a focused task and check file ownership with other contributors.
+
+| Guide | Purpose |
+| --- | --- |
+| [CONTRIBUTING.md](CONTRIBUTING.md) | Report a bug or submit a change with reproducible evidence |
+| [AGENTS.md](AGENTS.md) | Find the right crate, ownership rules and verification commands |
+| [Engineering decisions](docs/decisions.md) | Follow the Rust engine, WPF bridge, storage and recovery design |
+| [Verification log](docs/qa.md) | Reproduce checks and identify hardware gaps |
+
+<a id="build-from-source"></a>
+<details>
+<summary><strong>Build from source on Windows 11 x64</strong></summary>
+
+Use PowerShell 7, Python 3, Rustup, x64 MinGW GNU windres, and .NET Framework 4.8 with its built-in x64 C# compiler and WPF. Packaging the installer also requires NSIS 3.
 
 ```powershell
+git clone https://github.com/justbehrad/rustdeck-systems.git
+Set-Location rustdeck-systems
 rustup toolchain install stable-x86_64-pc-windows-gnu --force-non-host --profile minimal --component rustfmt,clippy
 rustup override set stable-x86_64-pc-windows-gnu
-python scripts/catalog-docs.py --check
+python.exe scripts/catalog-docs.py --check
 cargo fmt --all -- --check
 cargo clippy --workspace --all-targets --locked -- -D warnings
 cargo test --workspace --locked
 cargo build --workspace --release --locked
-./tests/acceptance/UpdaterTests.ps1
-./tests/acceptance/capture.ps1
-./packaging/package.ps1 -SkipBuild
-./packaging/test-addon.ps1
-./target/release/rustdeck.exe
+.\target\release\rustdeck.exe
 ```
 
-See [engineering decisions](docs/decisions.md) and [the add-on guide](docs/addon.md) for the architecture, separate RustyFiles theme and isolated store testing. Tagged builds publish the installer, three ZIPs and checksums from GitHub Actions. A release does not confer store approval.
+Use [the QA guide](docs/qa.md) for UI and network fixtures and [packaging instructions](packaging/AGENTS.md) for distribution. Real write tests require a disposable Windows environment.
 
-## License
+</details>
 
-[MIT](LICENSE) for original project code. [Third-party notices](NOTICE.md) cover the vendored renderer, fonts and other dependencies. RustDeck Systems is an independent working name. No trademark clearance or endorsement by RustyFiles, Microsoft or the Rust Foundation is claimed.
+## People and license
+
+Created by **[Behrad Ghasemi](https://github.com/justbehrad)**. Project credits include **ParsaESC** and **Danyal**. Thanks to **[Roallic](https://github.com/Roallic)** for the expanded Windows controls and network tools, and to [everyone who contributes](https://github.com/justbehrad/rustdeck-systems/graphs/contributors).
+
+[MIT license](LICENSE) · [Third-party notices](NOTICE.md) · [RustyFiles renderer attribution](vendor/rf-glass/UPSTREAM.md)
+
+RustDeck Systems is an independent project. The working name has not been cleared as a trademark. No endorsement by Microsoft, RustyFiles or the Rust Foundation is implied.

@@ -225,11 +225,11 @@ pub fn order(change: &DraftChange) -> (u8, &str, &str) {
     let id = change.before.id.as_str();
     let raised = change.value.as_u64() > change.before.value.as_u64();
     let priority = match id {
-        "audio.mute" if change.value == true => 0,
-        "audio.volume" => 1,
+        "audio.mute" | "microphone.mute" if change.value == true => 0,
+        "audio.volume" | "microphone.volume" => 1,
         "power.criticalLevelBattery" if raised => 3,
         "power.lowLevelBattery" if !raised => 3,
-        "audio.mute" => 4,
+        "audio.mute" | "microphone.mute" => 4,
         "power.plan" => 5,
         _ => 2,
     };

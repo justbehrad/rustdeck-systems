@@ -32,6 +32,9 @@ public partial class View {
  FileSystemWatcher watch;
  DispatcherTimer refreshTimer,powerTimer,lookTimer;
  string reload="refresh",error="",previousPage="",lastStyle="";
+ D renderedModel;
+ string renderedError;
+ bool actionNeedsRender;
  int sent,seen;
  DispatcherTimer delayedRead;
  bool osFa=CultureInfo.CurrentUICulture.TwoLetterISOLanguageName=="fa";
@@ -48,8 +51,12 @@ public partial class View {
   double surface=I(Obj(look,"glass"),"surface",50)/100.0;
   Func<double,double,double> wash=(mid,full)=>surface<.5?surface*2*mid:mid+(surface*2-1)*(full-mid);
   root.Background=glass?Alpha("frame",dark?wash(.18,.4):wash(.2,.3)):systemBackdrop?Alpha("frame",look==null?.74:1):C("frame");
-  if(sidebar!=null)sidebar.Background=glass?Brushes.Transparent:C("sidebar");
+  if(sidebar!=null)sidebar.Background=drawer?C("overlay"):glass?Brushes.Transparent:C("sidebar");
   if(pane!=null)pane.Background=glass?Alpha("pane",dark?wash(.22,.45):wash(.35,.5)):C("pane");
+  if(surfaces.Count!=0){
+   var fill=Finish(glass?"glassCard":"surface");
+   foreach(var panel in surfaces)panel.Background=fill;
+  }
  }
  static double Lum(Color c){
   Func<byte,double> f=x=>x<=10?x/3294.6:Math.Pow((x/255.0+.055)/1.055,2.4);
@@ -57,7 +64,7 @@ public partial class View {
  }
  void StyleView(){
   prefs=Obj(data,"prefs");look=Obj(data,"look");
-  fa=B(data,"fa");compact=B(prefs,"compact");motion=!B(prefs,"motion")&&SystemParameters.ClientAreaAnimation;
+  fa=B(data,"fa");compact=B(prefs,"compact");motion=!B(prefs,"motion")&&SystemParameters.ClientAreaAnimation&&!SystemParameters.HighContrast;
   string mode=S(prefs,"theme","auto");
   bool follow=mode=="auto"&&look!=null;
   if(mode=="auto")mode=S(look,"theme",S(config,"theme"));
@@ -119,7 +126,8 @@ public partial class View {
   }
   root.FlowDirection=fa?FlowDirection.RightToLeft:FlowDirection.LeftToRight;
   TextElementFont(ff);
-  string style=mat+dark+hc+S(Obj(look,"glass"),"frost")+S(Obj(look,"glass"),"tint")+S(Obj(look,"glass"),"refraction")+S(Obj(look,"glass"),"saturation");
+  var glass=Obj(look,"glass");
+  string style=String.Join("|",mat,dark,hc,S(glass,"frost"),S(glass,"tint"),S(glass,"refraction"),S(glass,"saturation"));
   if(lastStyle!=style){lastStyle=style;SetMaterial(mat,dark,look);}
   UpdateWashes(glassRunning);
  }
@@ -166,8 +174,8 @@ public partial class View {
    if(applying){e.Cancel=true;return;}
    if(started&&(I(data,"count")>0||invalid.Count>0||waiting)){e.Cancel=true;ExitDialog();}
   };
-  StateChanged+=delegate{SyncResources();};
-  IsVisibleChanged+=delegate{SyncResources();};
+  StateChanged+=delegate{SyncResources();SyncGlassVisibility();};
+  IsVisibleChanged+=delegate{SyncResources();SyncGlassVisibility();};
   Closed+=delegate{quitting=true;StopResources();StopMeter();StopInternetChecks();StopUpdates();if(watch!=null)watch.Dispose();StopMaterial();work.CompleteAdding();if(worker!=null)worker.Join(3500);};
  }
  IntPtr WinEvent(IntPtr h,int id,IntPtr w,IntPtr l,ref bool handled){
@@ -179,6 +187,26 @@ public partial class View {
     Restart(refreshTimer);
    }
   }return IntPtr.Zero;
+ }
+ // Compare the actual rendered model, not an intermediate worker reply.
+ // Only the top-level transport sequence is irrelevant to the view.
+ static bool SameModel(object left,object right,bool envelope=false){
+  if(ReferenceEquals(left,right))return true;
+  var a=left as D;var b=right as D;
+  if(a!=null&&b!=null){
+   if(a.Count!=b.Count)return false;
+   foreach(var entry in a){
+    object value;
+    if(!b.TryGetValue(entry.Key,out value))return false;
+    if(!(envelope&&entry.Key=="seq")&&!SameModel(entry.Value,value))return false;
+   }
+   return true;
+  }
+  var x=left as System.Collections.IList;var y=right as System.Collections.IList;
+  if(x==null||y==null)return Object.Equals(left,right);
+  if(x.Count!=y.Count)return false;
+  for(int i=0;i<x.Count;i++)if(!SameModel(x[i],y[i]))return false;
+  return true;
  }
  void Send(string action,string val=""){
   if(quitting||applying)return;
@@ -209,11 +237,21 @@ public partial class View {
      else Alert(error);return;
     }
     started=true;
-    if(transient&&(Keyboard.FocusedElement is TextBox||overlay!=null)&&action!="look"&&action!="power"){return;}
+    // A notification queued behind a user action still owns the final render.
+    // Do not discard an edit or navigation just because the user still has focus.
+    if(!transient)actionNeedsRender=true;
+    if(!actionNeedsRender&&transient&&(Keyboard.FocusedElement is TextBox||overlay!=null||Mouse.Captured!=null||
+       Keyboard.FocusedElement is ComboBoxItem)&&action!="look"&&action!="power"){return;}
     if(!transient&&result.ContainsKey("error")&&Obj(result,"modal")==null)Dispatcher.BeginInvoke(DispatcherPriority.ContextIdle,new Action(()=>Alert(error)));
-    string oldPage=S(data,"page");bool oldReview=B(data,"review");
+    string oldPage=S(renderedModel,"page");bool oldReview=B(renderedModel,"review");
     data=result;
-    if(!waiting||action=="apply"||action=="start")Render(oldPage,oldReview);
+    if(!waiting||action=="apply"||action=="start"){
+     // Notifications often have no visible change. Keep the existing tree
+     // and its keyboard focus, scroll position and control lifetimes intact.
+     bool unchanged=!actionNeedsRender&&transient&&lastStyle!=""&&renderedError==error&&SameModel(renderedModel,result,true);
+     if(!unchanged)Render(oldPage,oldReview);
+     renderedModel=result;renderedError=error;actionNeedsRender=false;
+    }
     ScheduleUpdates();
    }));
   });

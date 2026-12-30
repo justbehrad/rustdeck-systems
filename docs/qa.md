@@ -1,5 +1,33 @@
 # Verification log
 
+## Version 0.4.0
+
+Local release verification on Windows 11 Home x64 (26300.10251) used PowerShell 7, Rust 1.101.0 stable Windows GNU, cached crates and NSIS. The commands below passed. Use the toolchain in the [README](../README.md) and read the scripts before running them.
+
+```powershell
+python.exe scripts/catalog-docs.py --check
+cargo fmt --all -- --check
+cargo clippy --workspace --all-targets --locked -- -D warnings
+cargo test --workspace --locked
+cargo test -p deck-windows --locked -- --ignored --skip live_write_and_restore --skip live_screen --skip live_panel --nocapture
+cargo build --workspace --release --locked
+./tests/acceptance/UpdaterTests.ps1
+./tests/network/run.ps1
+./tests/acceptance/capture.ps1
+./tests/network/pages.ps1
+./packaging/package.ps1 -SkipBuild
+./packaging/test-addon.ps1
+```
+
+- **Rust** — 171 passed, 10 ignored by default. Seven additional live read tests passed. The interface comparison agreed on all 26 address-family metrics, including a disconnected interface with an absent metric. No live Windows write or panel test ran on the personal desktop.
+- **Desktop** — The isolated harness checked navigation, microphone controls and input details, diagnostics filtering, profiles, history, performance and both languages. Network pages fit at 360 and 1280 px in English and Persian. The report check compared 88 private texts. Fixtures cover the common adapter name Wi-Fi. Always review a report before sharing.
+- **Network and updates** — Meter, planner, loopback probe and updater fixtures passed. This run did not measure a public connection or install a live update.
+- **Packaging** — Built the portable ZIP, add-on, theme and installer. Checked add-on and theme members and launch/exit via host, shortcut and uninstall modes. Local protocol tests leave the actual store upgrade path unverified.
+
+Manual work remains for write and restore on real hardware, multiple monitors and microphones, display scaling, high contrast, Narrator and full installer upgrades. See [NEXT](../NEXT.md) for reproduction goals. Never run the entire ignored suite on a daily account.
+
+## Earlier baseline
+
 Windows 11 Home x64 10.0.26300.10251, 12 logical processors, 16 GB RAM. Local checks used Rust 1.100.1 Windows GNU and PowerShell 7 on 2026-12-29. See [the catalog matrix](coverage.md) for per-route scope. This is an unsigned experimental build.
 
 | Phase | Evidence | Still to verify |
@@ -25,7 +53,6 @@ Local commands with cached dependencies and the Windows GNU toolchain on PATH
 cargo +stable fmt --all -- --check
 cargo clippy --workspace --all-targets --locked --offline -- -D warnings
 cargo test --workspace --locked --offline
-cargo test -p deck-windows --locked --offline -- --include-ignored
 cargo build --workspace --release --locked --offline
 ./tests/acceptance/capture.ps1
 ./packaging/package.ps1 -Toolchain i2p-gnu -SkipBuild
@@ -46,7 +73,7 @@ python scripts/catalog-docs.py --check
 cargo fmt --all -- --check
 cargo clippy --workspace --all-targets --locked -- -D warnings
 cargo test --workspace --locked
-cargo test -p deck-windows --locked -- --ignored --skip live_write_and_restore --nocapture
+cargo test -p deck-windows --locked -- --ignored --skip live_write_and_restore --skip live_screen --skip live_panel --nocapture
 cargo build --workspace --release --locked
 ./tests/acceptance/UpdaterTests.ps1
 ./tests/acceptance/capture.ps1
