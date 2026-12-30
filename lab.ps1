@@ -1,54 +1,46 @@
-# Lab only. Installs a WMI stand-in for a built-in panel in a namespace of its own: the class names, types and method
-# of the display driver (as printed by the lab) for the monitor of this machine. Then runs the opt-in checks.
-$ErrorActionPreference='Continue'
-$dir=Join-Path $env:RUNNER_TEMP 'panel'; New-Item -ItemType Directory -Force $dir | Out-Null
-$fx='C:\Windows\Microsoft.NET\Framework64\v4.0.30319'
-@'
-using System; using System.Collections; using System.ComponentModel; using System.IO; using System.Management.Instrumentation; using System.Threading;
-[assembly: WmiConfiguration(@"root\RustDeckLab", HostingModel = ManagementHostingModel.Decoupled)]
-namespace Lab {
- [RunInstaller(true)] public class Setup : DefaultManagementInstaller { }
- public static class Store { public static string Name; public static string Log; public static byte Value = 40; public static byte[] List; }
- [ManagementEntity(Name = "WmiMonitorBrightness")]
- public class Reading {
-  [ManagementKey] public string InstanceName { get { return Store.Name; } }
-  [ManagementProbe] public bool Active { get { return true; } }
-  [ManagementProbe] public byte CurrentBrightness { get { return Store.Value; } }
-  [ManagementProbe] public uint Levels { get { return (uint)Store.List.Length; } }
-  [ManagementProbe] public byte[] Level { get { return Store.List; } }
-  [ManagementEnumerator] public static IEnumerable All() { yield return new Reading(); }
-  [ManagementBind] public static Reading Bind([ManagementName("InstanceName")] string name) { return new Reading(); }
+# Which source tells the truth about DHCP and IPv6. Disposable lab machine, prints flags only.
+$global:ErrorActionPreference='Continue';$ErrorActionPreference='Continue'
+Add-Type -TypeDefinition @'
+using System;using System.Text;using System.Runtime.InteropServices;
+public static class Q {
+ [DllImport("iphlpapi.dll")] static extern int GetAdaptersAddresses(int f,int flags,IntPtr r,IntPtr b,ref int n);
+ [DllImport("iphlpapi.dll")] static extern int GetAdaptersInfo(IntPtr b,ref int n);
+ public static string Flags(int index){
+  int n=65536;IntPtr m=Marshal.AllocHGlobal(n);var o="no entry";
+  if(GetAdaptersAddresses(0,0x86,IntPtr.Zero,m,ref n)==0)for(IntPtr p=m;p!=IntPtr.Zero;p=Marshal.ReadIntPtr(p,8))if(Marshal.ReadInt32(p,4)==index||Marshal.ReadInt32(p,108)==index){int f=Marshal.ReadInt32(p,92);o="flags 0x"+f.ToString("x")+" dhcp "+((f&4)!=0)+" v4 "+((f&0x80)!=0)+" v6 "+((f&0x100)!=0);}
+  Marshal.FreeHGlobal(m);n=65536;m=Marshal.AllocHGlobal(n);
+  if(GetAdaptersInfo(m,ref n)==0)for(IntPtr p=m;p!=IntPtr.Zero;p=Marshal.ReadIntPtr(p,0))if(Marshal.ReadInt32(p,416)==index)o+=", GetAdaptersInfo DhcpEnabled "+Marshal.ReadInt32(p,424);
+  Marshal.FreeHGlobal(m);return o;
  }
- [ManagementEntity(Name = "WmiMonitorBrightnessMethods")]
- public class Methods {
-  [ManagementKey] public string InstanceName { get { return Store.Name; } }
-  [ManagementProbe] public bool Active { get { return true; } }
-  [ManagementEnumerator] public static IEnumerable All() { yield return new Methods(); }
-  [ManagementBind] public static Methods Bind([ManagementName("InstanceName")] string name) { return new Methods(); }
-  [ManagementTask] public void WmiSetBrightness(uint Timeout, byte Brightness) {
-   File.AppendAllText(Store.Log, "WmiSetBrightness(Timeout " + Timeout + ", Brightness " + Brightness + ")\r\n"); Store.Value = Brightness; }
+}
+public static class Loop {
+ [StructLayout(LayoutKind.Sequential)] struct DD{public int cb;public Guid cls;public int inst;public IntPtr r;}
+ [DllImport("setupapi.dll",SetLastError=true)] static extern IntPtr SetupDiCreateDeviceInfoList(ref Guid c,IntPtr h);
+ [DllImport("setupapi.dll",SetLastError=true,CharSet=CharSet.Unicode)] static extern bool SetupDiCreateDeviceInfoW(IntPtr s,string n,ref Guid c,string d,IntPtr h,int f,ref DD x);
+ [DllImport("setupapi.dll",SetLastError=true,CharSet=CharSet.Unicode)] static extern bool SetupDiSetDeviceRegistryPropertyW(IntPtr s,ref DD x,int p,byte[] b,int n);
+ [DllImport("setupapi.dll",SetLastError=true)] static extern bool SetupDiCallClassInstaller(int f,IntPtr s,ref DD x);
+ [DllImport("newdev.dll",SetLastError=true,CharSet=CharSet.Unicode)] static extern bool UpdateDriverForPlugAndPlayDevicesW(IntPtr h,string id,string inf,int f,out bool r);
+ public static string Add(){
+  var c=new Guid("4d36e972-e325-11ce-bfc1-08002be10318");IntPtr s=SetupDiCreateDeviceInfoList(ref c,IntPtr.Zero);var x=new DD();x.cb=Marshal.SizeOf(typeof(DD));
+  if(!SetupDiCreateDeviceInfoW(s,"NET",ref c,null,IntPtr.Zero,1,ref x))return "create "+Marshal.GetLastWin32Error();
+  var id=Encoding.Unicode.GetBytes("*MSLOOP\0\0");if(!SetupDiSetDeviceRegistryPropertyW(s,ref x,1,id,id.Length))return "property "+Marshal.GetLastWin32Error();
+  if(!SetupDiCallClassInstaller(0x19,s,ref x))return "register "+Marshal.GetLastWin32Error();
+  bool r;return UpdateDriverForPlugAndPlayDevicesW(IntPtr.Zero,"*MSLOOP",Environment.GetFolderPath(Environment.SpecialFolder.Windows)+"\\INF\\netloop.inf",1,out r)?"added":"driver "+Marshal.GetLastWin32Error();
  }
- public static class Program { public static void Main(string[] a) {
-  Store.Name = a[0]; Store.Log = a[1]; int step = int.Parse(a[2]); Store.List = new byte[100 / step + 1];
-  for (int i = 0; i < Store.List.Length; i++) Store.List[i] = (byte)(i * step);
-  InstrumentationManager.RegisterAssembly(typeof(Program).Assembly); Console.WriteLine("ready"); Thread.Sleep(600000); } }
 }
-'@ | Set-Content "$dir\panel.cs" -Encoding utf8
-& "$fx\csc.exe" /nologo /platform:x64 "/out:$dir\panel.exe" /r:System.Management.dll /r:System.Management.Instrumentation.dll /r:System.Configuration.Install.dll "$dir\panel.cs"
-"csc $LASTEXITCODE"
-New-CimInstance -Namespace root -ClassName __Namespace -Property @{Name='RustDeckLab'} -ErrorAction SilentlyContinue | Out-Null
-& "$fx\InstallUtil.exe" /LogFile= /ShowCallStack "$dir\panel.exe" 2>&1 | Select-Object -Last 12
-$name=(Get-PnpDevice -Class Monitor -PresentOnly | Select-Object -First 1).InstanceId+'_0'
-$env:RUSTDECK_PANEL='root\RustDeckLab'
-foreach($step in 1,10){
- "--- stand-in with steps of $step for $name"
- $p=Start-Process "$dir\panel.exe" -ArgumentList "`"$name`"","`"$dir\calls$step.txt`"",$step -PassThru -RedirectStandardOutput "$dir\out.txt" -RedirectStandardError "$dir\err.txt" -WindowStyle Hidden
- Start-Sleep 4; Get-Content "$dir\out.txt","$dir\err.txt"
- Get-CimInstance -Namespace root/RustDeckLab -ClassName WmiMonitorBrightness | Select-Object InstanceName,Active,CurrentBrightness,Levels | Format-List | Out-String -Stream | Where-Object { $_ }
- cargo test -p deck-windows --locked -- --ignored --nocapture --test-threads=1 live_panel 2>&1 | Select-String -NotMatch 'Compiling|Finished|Running|Doc-tests|^\s*$' | ForEach-Object { $_.Line }
- Get-Content "$dir\calls$step.txt"
- Stop-Process -Id $p.Id -Force; Start-Sleep 1
+'@
+function Show($what,$name){
+ $a=Get-NetAdapter $name;$k="HKLM:\SYSTEM\CurrentControlSet\Services\Tcpip\Parameters\Interfaces\$($a.InterfaceGuid)"
+ $ip=(Get-NetIPAddress -InterfaceIndex $a.ifIndex -AddressFamily IPv4 -ErrorAction SilentlyContinue|ForEach-Object{"$($_.PrefixOrigin)/$($_.SuffixOrigin)/$($_.AddressState)"}) -join ' '
+ "$what : $([Q]::Flags($a.ifIndex)), cmdlet $((Get-NetIPInterface -InterfaceIndex $a.ifIndex -AddressFamily IPv4 -ErrorAction SilentlyContinue).Dhcp), registry $((Get-ItemProperty $k -ErrorAction SilentlyContinue).EnableDHCP), netsh $("$(netsh interface ipv4 show addresses $a.ifIndex|Select-String 'DHCP enabled')" -replace '.*:\s*',''), wmi $((Get-CimInstance Win32_NetworkAdapterConfiguration -Filter "InterfaceIndex=$($a.ifIndex)").DHCPEnabled), addresses [$ip]"
 }
-'--- the real module'
-cargo test -p deck-windows --locked -- --ignored --nocapture --test-threads=1 live_screen live_display_text 2>&1 | Select-String -NotMatch 'Compiling|Finished|Running|Doc-tests|^\s*$' | ForEach-Object { $_.Line }
-& "$fx\InstallUtil.exe" /u /LogFile= "$dir\panel.exe" 2>&1 | Select-Object -Last 3
+Get-NetAdapter|ForEach-Object{$i=0}{$i++;Show "delivered $i $($_.Virtual)" $_.Name}
+$b=(Get-NetAdapter).InterfaceGuid;[void][Loop]::Add();for($n=0;$n -lt 20;$n++){Start-Sleep 1;$a=Get-NetAdapter|Where-Object{$b -notcontains $_.InterfaceGuid}|Select-Object -First 1;if($a){break}};Rename-NetAdapter -Name $a.Name -NewName lab-one
+Show 'new, at once' lab-one
+Start-Sleep 12;Show 'new, 12 s later' lab-one
+New-NetIPAddress -InterfaceAlias lab-one -IPAddress 2001:db8:1::10 -PrefixLength 64|Out-Null;Start-Sleep 2;Show 'after static IPv6' lab-one
+Set-NetIPInterface -InterfaceAlias lab-one -AddressFamily IPv4 -Dhcp Enabled;Start-Sleep 12;Show 'DHCP turned on again' lab-one
+Set-NetIPInterface -InterfaceAlias lab-one -AddressFamily IPv4 -Dhcp Disabled;Start-Sleep 5;Show 'DHCP turned off' lab-one
+New-NetIPAddress -InterfaceAlias lab-one -IPAddress 192.0.2.10 -PrefixLength 24|Out-Null;Start-Sleep 3;Show 'static IPv4' lab-one
+Disable-NetAdapterBinding -Name lab-one -ComponentID ms_tcpip6;Start-Sleep 3;Show 'IPv6 unbound' lab-one
+Disable-NetAdapterBinding -Name lab-one -ComponentID ms_tcpip;Start-Sleep 3;"both unbound : "+[Q]::Flags((Get-NetAdapter lab-one).ifIndex)

@@ -298,23 +298,23 @@ regionlanguage-chsime-pinyin-domainlexicon	link	language	language/regionlanguage
 regionlanguage-chsime-pinyin-keyconfig	link	language	language/regionlanguage-chsime-pinyin-keyconfig	regionlanguage-chsime-pinyin-keyconfig	ime	
 regionlanguage-chsime-pinyin-udp	link	language	language/regionlanguage-chsime-pinyin-udp	regionlanguage-chsime-pinyin-udp	ime	
 regionlanguage-chsime-wubi	link	language	language/regionlanguage-chsime-wubi	regionlanguage-chsime-wubi	ime	
-theme.appsDark	direct	personalization	personalization/theme		saved	
-theme.systemDark	direct	personalization	personalization/theme		saved	
-theme.transparent	direct	personalization	personalization/theme		saved	
-theme.titleAccent	direct	personalization	personalization/theme		saved	
-start.layout	direct	personalization	personalization/start		saved	
-start.recommendations	direct	personalization	personalization/start		saved	
-start.allPins	direct	personalization	personalization/start		saved	
-gaming.mode	direct	gaming	gaming/gaming		saved	
-gaming.controller	direct	gaming	gaming/gaming		saved	
-typing.capitalize	direct	language	language/typing		saved	
-typing.period	direct	language	language/typing		saved	
-typing.autocorrect	direct	language	language/typing		saved	
-typing.dictationKey	direct	language	language/typing		saved	
-typing.multilingual	direct	language	language/typing		saved	
-typing.keyBackground	direct	language	language/typing		saved	
-typing.keySize	direct	language	language/typing		saved	
-autoplay.media	direct	devices	devices/autoplay		saved	
+theme.appsDark	direct	personalization	personalization/theme			
+theme.systemDark	direct	personalization	personalization/theme			
+theme.transparent	direct	personalization	personalization/theme			
+theme.titleAccent	direct	personalization	personalization/theme			
+start.layout	direct	personalization	personalization/start			
+start.recommendations	direct	personalization	personalization/start			
+start.allPins	direct	personalization	personalization/start			
+gaming.mode	direct	gaming	gaming/gaming			
+gaming.controller	direct	gaming	gaming/gaming			
+typing.capitalize	direct	language	language/typing			
+typing.period	direct	language	language/typing			
+typing.autocorrect	direct	language	language/typing			
+typing.dictationKey	direct	language	language/typing			
+typing.multilingual	direct	language	language/typing			
+typing.keyBackground	direct	language	language/typing			
+typing.keySize	direct	language	language/typing			
+autoplay.media	direct	devices	devices/autoplay			
 power.lockDisplayPlugged	direct	system	system/power			
 power.lockDisplayBattery	direct	system	system/power		battery	
 power.dimAfterPlugged	direct	system	system/power			
@@ -389,86 +389,3 @@ power.brightnessPlugged	direct	display	display/brightness
 power.brightnessBattery	direct	display	display/brightness		battery	
 radio.wifi	direct	network	network/wifi		wifi	
 radio.bluetooth	direct	devices	devices/bluetooth		bluetooth	
-accessibility.caretBlink	direct	accessibility	accessibility/visual			
-accessibility.slowKeysTime	direct	accessibility	accessibility/timing			
-accessibility.repeatKeysDelay	direct	accessibility	accessibility/timing			
-accessibility.repeatKeysRate	direct	accessibility	accessibility/timing			
-accessibility.bounceKeysTime	direct	accessibility	accessibility/timing		bounce	
-accessibility.timeout	direct	accessibility	accessibility/timing			
-accessibility.timeoutMinutes	direct	accessibility	accessibility/timing			
-accessibility.timeoutSound	direct	accessibility	accessibility/timing			
-accessibility.visualAlert	direct	accessibility	accessibility/sound			
-accessibility.visualAlertStyle	direct	accessibility	accessibility/sound			
-accessibility.contrast	direct	accessibility	accessibility/contrast			
-accessibility.contrastShortcut	direct	accessibility	accessibility/contrast			
-accessibility.contrastConfirm	direct	accessibility	accessibility/contrast			
-accessibility.contrastSound	direct	accessibility	accessibility/contrast			
-accessibility.gestureFeedback	direct	accessibility	accessibility/touch		touch	
-keyboard.perWindowInput	direct	language	language/typing			
-keyboard.languageBar	direct	language	language/typing			
-pen.visualEffects	direct	devices	devices/pen		pen	
-pen.cursor	direct	devices	devices/pen		pen	
-system.focusProtection	direct	system	system/multitasking			
-system.borderWidth	direct	system	system/multitasking			
-system.hungAppTime	direct	system	system/unresponsive			
-system.closeAppTime	direct	system	system/unresponsive			
-system.screenSaver	direct	system	system/screensaver		saver	
-system.screenSaverLock	direct	system	system/screensaver			
-system.ignoreSimulatedInput	direct	system	system/screensaver			
-effects.iconSpacingX	direct	personalization	personalization/desktop			
-effects.iconSpacingY	direct	personalization	personalization/desktop			
-touchpad.feedbackStrength	direct	devices	devices/touchpad		haptic	26027
-touchpad.clickForce	direct	devices	devices/touchpad		haptic	26027
-touchpad.zoneWidth	direct	devices	devices/touchpad		touchpad	26027
-touchpad.zoneHeight	direct	devices	devices/touchpad		touchpad	26027
-theme.taskbarAccent	direct	personalization	personalization/theme		saved	
-theme.autoAccent	direct	personalization	personalization/theme		saved	
-start.recentApps	direct	personalization	personalization/start		saved	
-start.recentFiles	direct	personalization	personalization/start		saved	
-taskbar.alignment	direct	personalization	personalization/taskbar		signin	
-taskbar.combine	direct	personalization	personalization/taskbar		saved	
-taskbar.taskView	direct	personalization	personalization/taskbar		saved	
-taskbar.searchHover	direct	personalization	personalization/taskbar		saved	
-taskbar.badges	direct	personalization	personalization/taskbar		saved	
-taskbar.flashing	direct	personalization	personalization/taskbar		saved	
-taskbar.shareWindow	direct	personalization	personalization/taskbar		saved	
-taskbar.showDesktop	direct	personalization	personalization/taskbar		saved	
-taskbar.allDisplays	direct	personalization	personalization/taskbar		displays	
-taskbar.otherDisplays	direct	personalization	personalization/taskbar		displays	
-taskbar.combineOther	direct	personalization	personalization/taskbar		displays	
-desktop.wallpaperFit	direct	personalization	personalization/desktop			
-desktop.slideshowInterval	direct	personalization	personalization/desktop		slideshow	
-desktop.slideshowShuffle	direct	personalization	personalization/desktop		slideshow	
-explorer.showProtected	direct	apps	apps/explorer			
-explorer.singleClick	direct	apps	apps/explorer			
-devices.usbErrors	direct	devices	devices/usb		saved	
-devices.weakCharger	direct	devices	devices/usb		saved	
-region.calendar	direct	language	language/regionformatting			
-region.clock24	direct	language	language/regionformatting			
-region.decimalSymbol	direct	language	language/regionformatting			
-region.groupSymbol	direct	language	language/regionformatting			
-region.numberGrouping	direct	language	language/regionformatting			
-region.listSeparator	direct	language	language/regionformatting			
-region.currencyFormat	direct	language	language/regionformatting			
-region.negativeCurrency	direct	language	language/regionformatting			
-region.currencyDecimalSymbol	direct	language	language/regionformatting			
-region.currencyGroupSymbol	direct	language	language/regionformatting			
-region.currencyGrouping	direct	language	language/regionformatting			
-region.negativeSign	direct	language	language/regionformatting			
-power.modePlugged	direct	system	system/power			
-power.modeBattery	direct	system	system/power		battery	
-power.plan	direct	system	system/power			
-power.hybridSleepPlugged	direct	system	system/power			
-power.hybridSleepBattery	direct	system	system/power		battery	
-power.unattendedSleepPlugged	direct	system	system/power			
-power.unattendedSleepBattery	direct	system	system/power		battery	
-power.awayModePlugged	direct	system	system/power			
-power.awayModeBattery	direct	system	system/power		battery	
-power.lowLevelBattery	direct	system	system/power		battery	
-power.lowActionBattery	direct	system	system/power		battery	
-power.lowNoticeBattery	direct	system	system/power		battery	
-power.criticalLevelBattery	direct	system	system/power		battery	
-power.criticalActionBattery	direct	system	system/power		battery	
-power.coolingPlugged	direct	system	system/energy			
-power.coolingBattery	direct	system	system/energy		battery	
-screen.brightness	direct	display	display/screen			
