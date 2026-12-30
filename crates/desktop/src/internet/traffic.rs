@@ -1,6 +1,9 @@
 //! Counters of the selected adapter. The meter itself runs in view/NetTraffic.cs.
 use super::{facts, format_number, health};
-use crate::{pages::group, state::App};
+use crate::{
+    pages::{group, row},
+    state::App,
+};
 use serde_json::{Value, json};
 
 impl App {
@@ -24,15 +27,15 @@ impl App {
             };
             let r = format_number(&a[format!("rx_{field}")], unit) + &part("rx");
             let s = format_number(&a[format!("tx_{field}")], unit) + &part("tx");
-            usage.push(self.net_value(
-                field,
-                t(en, fa),
-                format!(
-                    "{}  {r}     ·     {}  {s}",
-                    t("Received", "دریافت"),
-                    t("Sent", "ارسال")
-                ),
-            ))
+            // Numbers keep their own reading direction inside a Persian line.
+            let text = format!(
+                "{} \u{2066}{r}\u{2069}  ·  {} \u{2066}{s}\u{2069}",
+                t("Received", "دریافت"),
+                t("Sent", "ارسال")
+            );
+            let plain = text.replace(['\u{2066}', '\u{2069}'], "");
+            let copy = json!({"label":t("Copy","کپی"),"icon":"\u{e8c8}","copy":plain});
+            usage.push(row(field, t(en, fa), text, vec![copy]));
         }
         cards.push(group(
             t(
