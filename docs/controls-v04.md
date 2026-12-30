@@ -114,3 +114,16 @@ RustDeck only checks that an address exists. It never shows, stores or changes i
 Changing several proxy switches in one draft works. Undoing that run restores the server and the script first and automatic detection with a second undo, because its history entry names the state of the other two, as it does since v0.3.0.
 
 Editing the address and the bypass list needs a text value, which the shared engine and profiles do not have yet. Changing the DNS servers needs administrator rights, which RustDeck never asks for. Both stay links to Windows.
+
+## Microphone
+
+| Task | Control | Microsoft page | Notes | Checked |
+|---|---|---|---|---|
+| Set how loud the microphone is | `microphone.volume` | [IAudioEndpointVolume](https://learn.microsoft.com/windows/win32/api/endpointvolume/nn-endpointvolume-iaudioendpointvolume) | Follows the default input and names it in the history. The exact level behind the percentage is kept, so an undo restores it exactly. | Rules tested, hardware needed |
+| See every connected input with its level, mute state and defaults | `rustdeck-console inputs` | the same | Windows can use another input for calls. Nothing is recorded. | Runner without audio devices, hardware needed |
+
+A draft for one microphone is refused after another one became the default. Nothing is ever written to a different device than the reviewed one.
+
+The control page reads one microphone setting by name today, so this control shows as unavailable there until the small change in the handoff notes is in. The console, profiles, history and undo work without it.
+
+Choosing a certain input or an app's own volume needs a list of targets next to the control. The shared engine and profiles only know outputs as targets. Until both teams agree on that contract, those stay with the volume mixer of Windows.

@@ -3,7 +3,7 @@
 
 use application::Engine;
 use clap::{Args, Parser, Subcommand};
-use deck_windows::{Output, WindowsProvider};
+use deck_windows::{Input, Output, WindowsProvider};
 use domain::{DraftChange, Profile, Setting, SettingsProvider};
 use serde_json::{Value, json};
 use std::io::{self, IsTerminal, Write};
@@ -42,6 +42,8 @@ enum Command {
     },
     /// List connected audio outputs and their exact endpoint IDs.
     Outputs,
+    /// List connected microphones with their level, mute state and defaults. Never records.
+    Inputs,
     /// Review one change. Enter true/false for a switch or page for full-page scrolling.
     Set {
         id: String,
@@ -132,6 +134,17 @@ fn setting_value(id: &str, text: &str) -> Result<Value> {
     Ok(value)
 }
 
+fn list_inputs(inputs: &[Input]) -> Value {
+    Value::Array(
+        inputs
+            .iter()
+            .map(|i| {
+                json!({"id":i.device.id,"name":i.device.name,"default":i.device.default,
+                    "calls":i.calls,"volume":i.volume,"mute":i.mute})
+            })
+            .collect(),
+    )
+}
 fn list_outputs(outputs: &[Output]) -> Value {
     Value::Array(
         outputs
@@ -496,6 +509,7 @@ fn dispatch(
             )?;
         }
         Command::Outputs => show(as_json, list_outputs(&WindowsProvider::new()?.outputs()?))?,
+        Command::Inputs => show(as_json, list_inputs(&WindowsProvider::new()?.inputs()?))?,
         Command::Get { id, output } => {
             let entry = catalog::find(&id).ok_or("2: Unknown setting.")?;
             let mut p = WindowsProvider::new()?;

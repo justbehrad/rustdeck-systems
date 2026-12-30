@@ -474,3 +474,4 @@ power.coolingBattery	System cooling policy on battery	syscoolpol,fan before thro
 screen.brightness	Main display brightness (%)	monitor brightness,backlight,dim screen,screen too bright,DDC/CI	Display / Screen
 proxy.server	Use the saved proxy server	manual proxy,turn proxy on or off,HTTP proxy,SOCKS	Network & internet / Proxy
 proxy.script	Use the saved proxy setup script	PAC file,automatic proxy configuration,setup script	Network & internet / Proxy
+microphone.volume	Default microphone volume (%)	mic gain,microphone level,input volume,mic too quiet	Audio / Input

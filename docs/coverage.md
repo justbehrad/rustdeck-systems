@@ -6,8 +6,8 @@
 
 | Catalog measure | Count | Meaning |
 |---|---:|---|
-| Entries with English and Persian labels | 475/475 | Includes 19 internal destinations |
-| Direct controls | 266/456 | Share of entries excluding internal navigation |
+| Entries with English and Persian labels | 476/476 | Includes 19 internal destinations |
+| Direct controls | 267/457 | Share of entries excluding internal navigation |
 | Information groups | 7 | Read-only system information |
 | Manual paths | 4 | Instructions for Windows dialogs |
 | Links to Windows Settings | 179 | Includes 69 additional routes |
@@ -537,5 +537,6 @@ The table describes checked-in routes. The suffix follows `ms-settings:` for Win
 | Main display brightness (%) | `display/screen` | `screen.brightness` | direct | — | — |
 | Use the saved proxy server | `network/proxy` | `proxy.server` | direct | — | Requires an address saved in the Windows proxy settings |
 | Use the saved proxy setup script | `network/proxy` | `proxy.script` | direct | — | Requires an address saved in the Windows proxy settings |
+| Default microphone volume (%) | `audio/input` | `microphone.volume` | direct | — | Requires a connected audio input |
 
 <!-- catalog:matrix:end -->
