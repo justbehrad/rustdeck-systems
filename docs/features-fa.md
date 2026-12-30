@@ -2,7 +2,7 @@
 
 # فهرست قابلیت‌های RustDeck Systems نسخهٔ ۰٫۳٫۰
 
-برای جست‌وجو در برنامه Ctrl+K را بزنید و نام فارسی یا انگلیسی را بنویسید. در صفحهٔ خانه، «همهٔ کنترل‌ها» فهرست ۲۳۵ تنظیم مستقیم را بر اساس گروه نشان می‌دهد. دسترسی هر گزینه به دستگاه، نسخهٔ ویندوز و سیاست‌های حساب بستگی دارد. تغییرها ابتدا به پیش‌نویس می‌روند. پیش از «اعمال» مقادیر را مرور کنید. اگر دستگاه یا مقدار عوض شده باشد ممکن است بازگردانی امکان‌پذیر نباشد.
+برای جست‌وجو در برنامه Ctrl+K را بزنید و نام فارسی یا انگلیسی را بنویسید. در صفحهٔ خانه، «همهٔ کنترل‌ها» فهرست ۲۴۷ تنظیم مستقیم را بر اساس گروه نشان می‌دهد. دسترسی هر گزینه به دستگاه، نسخهٔ ویندوز و سیاست‌های حساب بستگی دارد. تغییرها ابتدا به پیش‌نویس می‌روند. پیش از «اعمال» مقادیر را مرور کنید. اگر دستگاه یا مقدار عوض شده باشد ممکن است بازگردانی امکان‌پذیر نباشد.
 
 <!-- catalog:intro:end -->
 
@@ -42,9 +42,9 @@
 
 <!-- catalog:rows:begin -->
 
-هر کدام از ۴۴۴ ردیف زیر یک مدخل جست‌وجو است. بخش «پیوندها» صفحهٔ مربوط را در تنظیمات ویندوز باز می‌کند. مسیرهای دستی محل انجام کار را نشان می‌دهند. [گزارش آزمون‌ها](qa.md) و [جدول شرایط و مسیرها](coverage.md) جزئیات بیشتری دارند.
+هر کدام از ۴۵۶ ردیف زیر یک مدخل جست‌وجو است. بخش «پیوندها» صفحهٔ مربوط را در تنظیمات ویندوز باز می‌کند. مسیرهای دستی محل انجام کار را نشان می‌دهند. [گزارش آزمون‌ها](qa.md) و [جدول شرایط و مسیرها](coverage.md) جزئیات بیشتری دارند.
 
-## ۲۳۵ کنترل مستقیم
+## ۲۴۷ کنترل مستقیم
 
 | گروه | نام فارسی | نام انگلیسی | شناسه |
 |---|---|---|---|
@@ -180,6 +180,18 @@
 | زمان و زبان | جایگزینی شکل ارقام در برنامه‌های سازگار | Digit substitution in supported apps | `region.digitShape` |
 | زمان و زبان | زبان ورودی جداگانه برای پنجرهٔ هر برنامه | Separate input language for each app window | `keyboard.perWindowInput` |
 | زمان و زبان | استفاده از نوار زبان دسکتاپ | Use the desktop language bar | `keyboard.languageBar` |
+| زمان و زبان | نوع تقویم | Calendar type | `region.calendar` |
+| زمان و زبان | استفاده از ساعت ۲۴ساعته | Use the 24-hour clock | `region.clock24` |
+| زمان و زبان | نماد اعشار | Decimal symbol | `region.decimalSymbol` |
+| زمان و زبان | جداکنندهٔ هزارگان | Digit grouping symbol | `region.groupSymbol` |
+| زمان و زبان | گروه‌بندی ارقام اعداد | Digit grouping for numbers | `region.numberGrouping` |
+| زمان و زبان | جداکنندهٔ فهرست | List separator | `region.listSeparator` |
+| زمان و زبان | قالب مبلغ مثبت پول | Positive currency format | `region.currencyFormat` |
+| زمان و زبان | قالب مبلغ منفی پول | Negative currency format | `region.negativeCurrency` |
+| زمان و زبان | نماد اعشار مبالغ پولی | Currency decimal symbol | `region.currencyDecimalSymbol` |
+| زمان و زبان | جداکنندهٔ هزارگان مبالغ پولی | Currency digit grouping symbol | `region.currencyGroupSymbol` |
+| زمان و زبان | گروه‌بندی ارقام مبالغ پولی | Digit grouping for currency | `region.currencyGrouping` |
+| زمان و زبان | نماد منفی | Negative sign symbol | `region.negativeSign` |
 | شبکه و اینترنت | شناسایی خودکار پروکسی شبکهٔ محلی | Automatically detect LAN proxy settings | `proxy.autoDetect` |
 | شبکه و اینترنت | رادیوی وای‌فای | Wi-Fi radio | `radio.wifi` |
 | شخصی‌سازی | پویانمایی فهرست‌های کشویی | Animate drop-down lists | `effects.comboAnimation` |

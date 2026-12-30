@@ -6,8 +6,8 @@
 
 | Catalog measure | Count | Meaning |
 |---|---:|---|
-| Entries with English and Persian labels | 444/444 | Includes 19 internal destinations |
-| Direct controls | 235/425 | Share of entries excluding internal navigation |
+| Entries with English and Persian labels | 456/456 | Includes 19 internal destinations |
+| Direct controls | 247/437 | Share of entries excluding internal navigation |
 | Information groups | 7 | Read-only system information |
 | Manual paths | 4 | Instructions for Windows dialogs |
 | Links to Windows Settings | 179 | Includes 69 additional routes |
@@ -506,5 +506,17 @@ The table describes checked-in routes. The suffix follows `ms-settings:` for Win
 | Open items with a single click | `apps/explorer` | `explorer.singleClick` | direct | — | — |
 | Notify me about USB problems | `devices/usb` | `devices.usbErrors` | direct | — | Available once the option was changed in Windows |
 | Notify me when the PC charges slowly over USB | `devices/usb` | `devices.weakCharger` | direct | — | Available once the option was changed in Windows |
+| Calendar type | `language/regionformatting` | `region.calendar` | direct | — | — |
+| Use the 24-hour clock | `language/regionformatting` | `region.clock24` | direct | — | — |
+| Decimal symbol | `language/regionformatting` | `region.decimalSymbol` | direct | — | — |
+| Digit grouping symbol | `language/regionformatting` | `region.groupSymbol` | direct | — | — |
+| Digit grouping for numbers | `language/regionformatting` | `region.numberGrouping` | direct | — | — |
+| List separator | `language/regionformatting` | `region.listSeparator` | direct | — | — |
+| Positive currency format | `language/regionformatting` | `region.currencyFormat` | direct | — | — |
+| Negative currency format | `language/regionformatting` | `region.negativeCurrency` | direct | — | — |
+| Currency decimal symbol | `language/regionformatting` | `region.currencyDecimalSymbol` | direct | — | — |
+| Currency digit grouping symbol | `language/regionformatting` | `region.currencyGroupSymbol` | direct | — | — |
+| Digit grouping for currency | `language/regionformatting` | `region.currencyGrouping` | direct | — | — |
+| Negative sign symbol | `language/regionformatting` | `region.negativeSign` | direct | — | — |
 
 <!-- catalog:matrix:end -->

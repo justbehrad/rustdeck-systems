@@ -443,3 +443,15 @@ explorer.showProtected	Show protected operating system files	super hidden files,
 explorer.singleClick	Open items with a single click	single-click to open,point to select,double click to open	Apps / File Explorer
 devices.usbErrors	Notify me about USB problems	usb connection notifications,usb error message	Devices / USB
 devices.weakCharger	Notify me when the PC charges slowly over USB	weak charger notification,slow charging warning	Devices / USB
+region.calendar	Calendar type	persian calendar,solar hijri,jalali,shamsi,hijri,um al-qura	Time & language / Language & region / Regional format
+region.clock24	Use the 24-hour clock	military time,12 hour clock,AM PM,time format	Time & language / Language & region / Regional format
+region.decimalSymbol	Decimal symbol	decimal separator,decimal point,decimal comma	Time & language / Language & region / Regional format
+region.groupSymbol	Digit grouping symbol	thousands separator,thousand comma	Time & language / Language & region / Regional format
+region.numberGrouping	Digit grouping for numbers	lakh,crore,indian numbering,group thousands	Time & language / Language & region / Regional format
+region.listSeparator	List separator	CSV delimiter,excel separator,semicolon	Time & language / Language & region / Regional format
+region.currencyFormat	Positive currency format	currency symbol position,money format	Time & language / Language & region / Regional format
+region.negativeCurrency	Negative currency format	negative money,accounting format	Time & language / Language & region / Regional format
+region.currencyDecimalSymbol	Currency decimal symbol	monetary decimal separator,money decimal point	Time & language / Language & region / Regional format
+region.currencyGroupSymbol	Currency digit grouping symbol	monetary thousands separator,money comma	Time & language / Language & region / Regional format
+region.currencyGrouping	Digit grouping for currency	money grouping,lakh rupees	Time & language / Language & region / Regional format
+region.negativeSign	Negative sign symbol	minus character,hyphen minus	Time & language / Language & region / Regional format

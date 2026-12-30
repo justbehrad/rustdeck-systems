@@ -1,6 +1,32 @@
-//! Independent numeric locale overrides. Keep pattern-dependent values such
-//! as short date, time and currency symbol placement in Windows Settings.
-use super::{Spec, choice, number, switch};
+//! Overrides of the current user's regional format. The short date pattern
+//! stays in Windows Settings because reordering it cannot be undone exactly.
+use super::{Label, Spec, choice, number, switch};
+
+// Positions match the lists of the Windows adapter.
+const SYMBOLS: &[Label] = &[
+    ("Point (.)", "نقطه (.)"),
+    ("Comma (,)", "ویرگول انگلیسی (,)"),
+    (
+        "Arabic decimal separator (٫)",
+        "نماد اعشار فارسی و عربی (٫)",
+    ),
+    (
+        "Arabic thousands separator (٬)",
+        "جداکنندهٔ هزارگان فارسی و عربی (٬)",
+    ),
+    ("Space", "فاصله"),
+    ("No-break space", "فاصلهٔ نشکن"),
+    ("Narrow no-break space", "فاصلهٔ نشکن باریک"),
+    ("Apostrophe (')", "آپاستروف (')"),
+    ("Right single quotation mark (’)", "آپاستروف خمیده (’)"),
+    ("Slash (/)", "خط مورب (/)"),
+];
+const GROUPING: &[Label] = &[
+    ("123,456,789", "۱۲۳٬۴۵۶٬۷۸۹"),
+    ("12,34,56,789", "۱۲٬۳۴٬۵۶٬۷۸۹"),
+    ("123456789", "۱۲۳۴۵۶۷۸۹ (بدون گروه‌بندی)"),
+    ("123456,789", "۱۲۳۴۵۶٬۷۸۹"),
+];
 
 pub(super) const SETTINGS: &[Spec] = &[
     choice(
@@ -29,6 +55,36 @@ pub(super) const SETTINGS: &[Spec] = &[
     )
     .scoped(),
     choice(
+        "region.calendar",
+        &[
+            ("Gregorian", "میلادی"),
+            ("Gregorian (US English)", "میلادی (انگلیسی آمریکا)"),
+            ("Japanese era", "تقویم دوره‌ای ژاپنی"),
+            ("Taiwan", "تقویم تایوانی"),
+            ("Korean Tangun era", "تقویم کره‌ای (تانگون)"),
+            ("Hijri (lunar)", "هجری قمری"),
+            ("Thai Buddhist", "بودایی تایلندی"),
+            ("Hebrew (lunar)", "عبری"),
+            (
+                "Gregorian (Middle East French)",
+                "میلادی (فرانسوی خاورمیانه)",
+            ),
+            ("Gregorian (Arabic)", "میلادی (عربی)"),
+            (
+                "Gregorian (transliterated English)",
+                "میلادی (آوانویسی انگلیسی)",
+            ),
+            (
+                "Gregorian (transliterated French)",
+                "میلادی (آوانویسی فرانسوی)",
+            ),
+            ("Persian (solar Hijri)", "هجری شمسی"),
+            ("Um al-Qura", "ام‌القری"),
+        ],
+    )
+    .scoped(),
+    switch("region.clock24").scoped(),
+    choice(
         "region.measurement",
         &[("Metric", "متریک"), ("US customary", "رایج در آمریکا")],
     )
@@ -43,7 +99,55 @@ pub(super) const SETTINGS: &[Spec] = &[
         ],
     )
     .scoped(),
+    choice("region.decimalSymbol", SYMBOLS).scoped(),
+    choice("region.groupSymbol", SYMBOLS).scoped(),
+    choice("region.numberGrouping", GROUPING).scoped(),
+    choice(
+        "region.listSeparator",
+        &[
+            ("Comma (,)", "ویرگول انگلیسی (,)"),
+            ("Semicolon (;)", "نقطه‌ویرگول انگلیسی (;)"),
+            ("Arabic comma (،)", "ویرگول فارسی و عربی (،)"),
+            ("Arabic semicolon (؛)", "نقطه‌ویرگول فارسی و عربی (؛)"),
+        ],
+    )
+    .scoped(),
     number("region.numberDigits", 0, 9).scoped(),
+    choice(
+        "region.currencyFormat",
+        &[
+            ("¤1.1", "\u{200E}¤۱.۱\u{200E}"),
+            ("1.1¤", "\u{200E}۱.۱¤\u{200E}"),
+            ("¤ 1.1", "\u{200E}¤ ۱.۱\u{200E}"),
+            ("1.1 ¤", "\u{200E}۱.۱ ¤\u{200E}"),
+        ],
+    )
+    .scoped(),
+    choice(
+        "region.negativeCurrency",
+        &[
+            ("(¤1.1)", "\u{200E}(¤۱.۱)\u{200E}"),
+            ("-¤1.1", "\u{200E}-¤۱.۱\u{200E}"),
+            ("¤-1.1", "\u{200E}¤-۱.۱\u{200E}"),
+            ("¤1.1-", "\u{200E}¤۱.۱-\u{200E}"),
+            ("(1.1¤)", "\u{200E}(۱.۱¤)\u{200E}"),
+            ("-1.1¤", "\u{200E}-۱.۱¤\u{200E}"),
+            ("1.1-¤", "\u{200E}۱.۱-¤\u{200E}"),
+            ("1.1¤-", "\u{200E}۱.۱¤-\u{200E}"),
+            ("-1.1 ¤", "\u{200E}-۱.۱ ¤\u{200E}"),
+            ("-¤ 1.1", "\u{200E}-¤ ۱.۱\u{200E}"),
+            ("1.1 ¤-", "\u{200E}۱.۱ ¤-\u{200E}"),
+            ("¤ 1.1-", "\u{200E}¤ ۱.۱-\u{200E}"),
+            ("¤ -1.1", "\u{200E}¤ -۱.۱\u{200E}"),
+            ("1.1- ¤", "\u{200E}۱.۱- ¤\u{200E}"),
+            ("(¤ 1.1)", "\u{200E}(¤ ۱.۱)\u{200E}"),
+            ("(1.1 ¤)", "\u{200E}(۱.۱ ¤)\u{200E}"),
+        ],
+    )
+    .scoped(),
+    choice("region.currencyDecimalSymbol", SYMBOLS).scoped(),
+    choice("region.currencyGroupSymbol", SYMBOLS).scoped(),
+    choice("region.currencyGrouping", GROUPING).scoped(),
     number("region.currencyDigits", 0, 9).scoped(),
     switch("region.leadingZero").scoped(),
     choice(
@@ -54,6 +158,14 @@ pub(super) const SETTINGS: &[Spec] = &[
             ("Sign and space before number", "علامت و فاصله پیش از عدد"),
             ("Sign after number", "علامت پس از عدد"),
             ("Space and sign after number", "فاصله و علامت پس از عدد"),
+        ],
+    )
+    .scoped(),
+    choice(
+        "region.negativeSign",
+        &[
+            ("Hyphen-minus (-)", "خط تیره (-)"),
+            ("Minus sign (−)", "علامت منها (−)"),
         ],
     )
     .scoped(),

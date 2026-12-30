@@ -68,3 +68,21 @@ Fifteen existing rows for colors, Start, typing and AutoPlay had raw registry na
 | Default AutoPlay action for drives and memory cards | The descriptions of the two values contradict their lists of actions, and the runner has no removable drive to find out. |
 | Open each folder in its own window, full path in the title (`WriteCabinetState`) | Microsoft may remove the function, and a missing export would stop the app from starting. |
 | Touch keyboard size (`UserKeyboardScalingFactor`) | The reference gives a range from 1 to 1000 without a unit. |
+
+## Regional format
+
+All values belong to the current user's regional format and to one locale: a draft for one format is refused after the person switches to another. They are read with [GetLocaleInfoEx](https://learn.microsoft.com/windows/win32/api/winnls/nf-winnls-getlocaleinfoex) including the person's own changes and written with [SetLocaleInfoW](https://learn.microsoft.com/windows/win32/api/winnls/nf-winnls-setlocaleinfow). Open apps are told about the change; some read it only when they start again. Anything that is not in the lists is a custom value: it is shown as such and never overwritten.
+
+| Task | Control | Microsoft page | Notes | Checked |
+|---|---|---|---|---|
+| Use the Persian, Hijri or another calendar | `region.calendar` | [LOCALE_ICALENDARTYPE](https://learn.microsoft.com/windows/win32/intl/locale-icalendartype) | Only calendars that the current format offers, otherwise a clear refusal. | Runner, 8 formats |
+| 12 or 24 hours | `region.clock24` | [LOCALE_STIMEFORMAT](https://learn.microsoft.com/windows/win32/intl/locale-stime-constants), [LOCALE_SSHORTTIME](https://learn.microsoft.com/windows/win32/intl/locale-sshorttime) | Changes the long and the short format together, only if the change can be undone exactly. A format without AM and PM names cannot use 12 hours. | Runner, 8 formats |
+| Decimal and grouping symbols | `region.decimalSymbol`, `region.groupSymbol` | [LOCALE_SDECIMAL](https://learn.microsoft.com/windows/win32/intl/locale-sdecimal), [LOCALE_STHOUSAND](https://learn.microsoft.com/windows/win32/intl/locale-sthousand) | The two can never be equal, which would make numbers ambiguous. | Runner, 8 formats |
+| The same for money | `region.currencyDecimalSymbol`, `region.currencyGroupSymbol` | [LOCALE_SMONDECIMALSEP, LOCALE_SMONTHOUSANDSEP](https://learn.microsoft.com/windows/win32/intl/locale-smon-constants) | Same rule. | Runner, 8 formats |
+| Group digits, also as lakh and crore | `region.numberGrouping`, `region.currencyGrouping` | [LOCALE_SGROUPING](https://learn.microsoft.com/windows/win32/intl/locale-sgrouping), [LOCALE_SMONGROUPING](https://learn.microsoft.com/windows/win32/intl/locale-smon-constants) | | Runner, 8 formats |
+| Where the currency symbol and the minus sign go | `region.currencyFormat`, `region.negativeCurrency`, `region.negativeSign` | [LOCALE_ICURRENCY](https://learn.microsoft.com/windows/win32/intl/locale-icurrency), [LOCALE_INEGCURR](https://learn.microsoft.com/windows/win32/intl/locale-ineg-constants), [LOCALE_SNEGATIVESIGN](https://learn.microsoft.com/windows/win32/intl/locale-snegativesign) | | Runner, 8 formats |
+| Separator in CSV files and formulas | `region.listSeparator` | [LOCALE_SLIST](https://learn.microsoft.com/windows/win32/intl/locale-slist) | Four documented symbols. | Runner, 8 formats |
+
+The runner was switched to eight formats: English (US and UK), German, French, Persian, Arabic, Korean and Hindi. For each one the person's regional settings were identical before and after. A program started after the change saw the new values.
+
+Swapping both symbols of a pair takes three steps, because each single change would make them equal for a moment: move one to a space first. The order of day, month and year stays in Windows, because it cannot be put back exactly from the text of the pattern alone.
