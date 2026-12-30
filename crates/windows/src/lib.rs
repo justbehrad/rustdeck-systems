@@ -4,6 +4,7 @@
 //! documents. `adapter` maps an identifier to its module by the part before the dot.
 mod account;
 mod audio;
+pub mod dns;
 mod events;
 mod explorer;
 mod glass;
