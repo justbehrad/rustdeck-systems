@@ -14,11 +14,9 @@ mod power;
 mod proxy;
 mod radio;
 mod region;
-mod registry;
 pub mod resources;
 mod spi;
 mod touchpad;
-mod wallpaper;
 
 pub use events::{Subscription, subscribe};
 pub use glass::{glass, glass_starting};
@@ -110,9 +108,6 @@ fn adapter(id: &str) -> (Read, Write) {
     // The Shell owns one taskbar option. The account stores the others.
     if id == "taskbar.autoHide" {
         return (explorer::read, explorer::write);
-    }
-    if id.starts_with("desktop.wallpaper") || id.starts_with("desktop.slideshow") {
-        return (wallpaper::read, wallpaper::write);
     }
     match id.split('.').next().unwrap_or_default() {
         "theme" | "taskbar" | "start" | "typing" | "gaming" | "autoplay" | "devices"

@@ -1,9 +1,5 @@
 //! SystemParametersInfoW actions have different conventions even for scalars.
 //! See https://learn.microsoft.com/windows/win32/api/winuser/nf-winuser-systemparametersinfow
-mod caret;
-mod contrast;
-mod sentry;
-
 use crate::{Reading, custom, switch, word};
 use serde_json::{Value, json};
 use windows::Win32::UI::Accessibility::*;
@@ -27,18 +23,8 @@ enum Encoding {
     // SPI_GETMOUSE and SPI_SETMOUSE exchange both thresholds and acceleration.
     Acceleration,
     Record(Record),
-    /// A numeric field of such a structure, by DWORD position, in multiples of a unit.
-    Field {
-        record: Record,
-        position: usize,
-        unit: u32,
-    },
-    /// All of these bits of a shared pvParam value. The others stay as they are.
-    Bits(u32),
-    /// Structures with pointers and the blink time have modules of their own.
-    Contrast(HIGHCONTRASTW_FLAGS),
-    Sentry(sentry::Part),
-    Caret,
+    /// A numeric field, by DWORD position, of the structure SPI_GETMOUSEKEYS returns.
+    MouseKeysField(usize),
 }
 
 /// One switch inside a structure that Windows reads and writes as a whole. Every
@@ -61,7 +47,6 @@ const _: () = {
     assert!(size_of::<FILTERKEYS>() == 6 * 4);
     assert!(size_of::<MOUSEKEYS>() == RECORD_WORDS * 4);
     assert!(size_of::<AUDIODESCRIPTION>() == 3 * 4);
-    assert!(size_of::<ACCESSTIMEOUT>() == 3 * 4);
 };
 
 const fn sticky(bit: STICKYKEYS_FLAGS) -> Encoding {
@@ -82,32 +67,12 @@ const fn toggle(bit: u32) -> Encoding {
     })
 }
 const fn filter(bit: u32) -> Encoding {
-    Encoding::Record(filter_record(bit))
-}
-const fn filter_record(bit: u32) -> Record {
-    Record {
+    Encoding::Record(Record {
         words: 6,
         bit,
         stored: 0x7f,
         available: FKF_AVAILABLE,
-    }
-}
-const fn filter_time(position: usize) -> Encoding {
-    Encoding::Field {
-        record: filter_record(0),
-        position,
-        unit: 1,
-    }
-}
-const FILTER_BOUNCE: usize = 5;
-const fn timeout_record(bit: u32) -> Record {
-    // ACCESSTIMEOUT reports no availability bit.
-    Record {
-        words: 3,
-        bit,
-        stored: 3,
-        available: 0,
-    }
+    })
 }
 const fn mouse_keys(bit: u32) -> Encoding {
     Encoding::Record(mouse_record(bit))
@@ -119,14 +84,6 @@ const fn mouse_record(bit: u32) -> Record {
         bit,
         stored: 0xff,
         available: MKF_AVAILABLE,
-    }
-}
-
-const fn mouse_keys_field(position: usize) -> Encoding {
-    Encoding::Field {
-        record: mouse_record(0),
-        position,
-        unit: 1,
     }
 }
 
@@ -145,7 +102,6 @@ enum Source {
     Parameter(u32),
     DoubleClickTime,
     Metric(i32),
-    Caret,
 }
 
 struct Action {
@@ -309,8 +265,8 @@ fn action(id: &str) -> Result<Action, String> {
             SPI_SETMOUSEKEYS,
             mouse_keys(MKF_REPLACENUMBERS),
         ),
-        "accessibility.mouseKeysSpeed" => (SPI_GETMOUSEKEYS, SPI_SETMOUSEKEYS, mouse_keys_field(2)),
-        "accessibility.mouseKeysRamp" => (SPI_GETMOUSEKEYS, SPI_SETMOUSEKEYS, mouse_keys_field(3)),
+        "accessibility.mouseKeysSpeed" => (SPI_GETMOUSEKEYS, SPI_SETMOUSEKEYS, MouseKeysField(2)),
+        "accessibility.mouseKeysRamp" => (SPI_GETMOUSEKEYS, SPI_SETMOUSEKEYS, MouseKeysField(3)),
         "accessibility.touchFeedback" => {
             (SPI_GETCONTACTVISUALIZATION, SPI_SETCONTACTVISUALIZATION, Pv)
         }
@@ -364,113 +320,6 @@ fn action(id: &str) -> Result<Action, String> {
         "effects.rightMenus" => (SPI_GETMENUDROPALIGNMENT, SPI_SETMENUDROPALIGNMENT, UiBool),
         "effects.hotTracking" => (SPI_GETHOTTRACKING, SPI_SETHOTTRACKING, Bool),
         "effects.gradientTitles" => (SPI_GETGRADIENTCAPTIONS, SPI_SETGRADIENTCAPTIONS, Bool),
-        // One action reads and writes the size of an icon cell.
-        "effects.iconSpacingX" => (SPI_ICONHORIZONTALSPACING, SPI_ICONHORIZONTALSPACING, Ui),
-        "effects.iconSpacingY" => (SPI_ICONVERTICALSPACING, SPI_ICONVERTICALSPACING, Ui),
-        "system.screenSaver" => (SPI_GETSCREENSAVEACTIVE, SPI_SETSCREENSAVEACTIVE, UiBool),
-        "system.screenSaverLock" => (SPI_GETSCREENSAVESECURE, SPI_SETSCREENSAVESECURE, UiBool),
-        "system.ignoreSimulatedInput" => (
-            SPI_GETBLOCKSENDINPUTRESETS,
-            SPI_SETBLOCKSENDINPUTRESETS,
-            UiBool,
-        ),
-        "system.hungAppTime" => (SPI_GETHUNGAPPTIMEOUT, SPI_SETHUNGAPPTIMEOUT, Ui),
-        "system.closeAppTime" => (SPI_GETWAITTOKILLTIMEOUT, SPI_SETWAITTOKILLTIMEOUT, Ui),
-        "system.focusProtection" => (
-            SPI_GETFOREGROUNDLOCKTIMEOUT,
-            SPI_SETFOREGROUNDLOCKTIMEOUT,
-            Pv,
-        ),
-        "system.borderWidth" => (SPI_GETBORDER, SPI_SETBORDER, Ui),
-        "keyboard.perWindowInput" => (
-            SPI_GETTHREADLOCALINPUTSETTINGS,
-            SPI_SETTHREADLOCALINPUTSETTINGS,
-            Bool,
-        ),
-        "keyboard.languageBar" => (SPI_GETSYSTEMLANGUAGEBAR, SPI_SETSYSTEMLANGUAGEBAR, Bool),
-        "pen.visualEffects" => (
-            SPI_GETPENVISUALIZATION,
-            SPI_SETPENVISUALIZATION,
-            Bits(PENVISUALIZATION_TAP | PENVISUALIZATION_DOUBLETAP),
-        ),
-        "pen.cursor" => (
-            SPI_GETPENVISUALIZATION,
-            SPI_SETPENVISUALIZATION,
-            Bits(PENVISUALIZATION_CURSOR),
-        ),
-        "accessibility.gestureFeedback" => (
-            SPI_GETGESTUREVISUALIZATION,
-            SPI_SETGESTUREVISUALIZATION,
-            Bits(GESTUREVISUALIZATION_ON),
-        ),
-        "accessibility.slowKeysTime" => (SPI_GETFILTERKEYS, SPI_SETFILTERKEYS, filter_time(2)),
-        "accessibility.repeatKeysDelay" => (SPI_GETFILTERKEYS, SPI_SETFILTERKEYS, filter_time(3)),
-        "accessibility.repeatKeysRate" => (SPI_GETFILTERKEYS, SPI_SETFILTERKEYS, filter_time(4)),
-        "accessibility.bounceKeysTime" => (
-            SPI_GETFILTERKEYS,
-            SPI_SETFILTERKEYS,
-            filter_time(FILTER_BOUNCE),
-        ),
-        "accessibility.timeout" => (
-            SPI_GETACCESSTIMEOUT,
-            SPI_SETACCESSTIMEOUT,
-            Record(timeout_record(
-                windows::Win32::System::SystemServices::ATF_TIMEOUTON.0,
-            )),
-        ),
-        "accessibility.timeoutSound" => (
-            SPI_GETACCESSTIMEOUT,
-            SPI_SETACCESSTIMEOUT,
-            Record(timeout_record(
-                windows::Win32::System::SystemServices::ATF_ONOFFFEEDBACK.0,
-            )),
-        ),
-        "accessibility.timeoutMinutes" => (
-            SPI_GETACCESSTIMEOUT,
-            SPI_SETACCESSTIMEOUT,
-            Field {
-                record: timeout_record(0),
-                position: 2,
-                unit: 60_000,
-            },
-        ),
-        "accessibility.visualAlert" => (
-            SPI_GETSOUNDSENTRY,
-            SPI_SETSOUNDSENTRY,
-            Sentry(sentry::Part::On),
-        ),
-        "accessibility.visualAlertStyle" => (
-            SPI_GETSOUNDSENTRY,
-            SPI_SETSOUNDSENTRY,
-            Sentry(sentry::Part::Style),
-        ),
-        "accessibility.contrast" => (
-            SPI_GETHIGHCONTRAST,
-            SPI_SETHIGHCONTRAST,
-            Contrast(HCF_HIGHCONTRASTON),
-        ),
-        "accessibility.contrastShortcut" => (
-            SPI_GETHIGHCONTRAST,
-            SPI_SETHIGHCONTRAST,
-            Contrast(HCF_HOTKEYACTIVE),
-        ),
-        "accessibility.contrastConfirm" => (
-            SPI_GETHIGHCONTRAST,
-            SPI_SETHIGHCONTRAST,
-            Contrast(HCF_CONFIRMHOTKEY),
-        ),
-        "accessibility.contrastSound" => (
-            SPI_GETHIGHCONTRAST,
-            SPI_SETHIGHCONTRAST,
-            Contrast(HCF_HOTKEYSOUND),
-        ),
-        "accessibility.caretBlink" => {
-            return Ok(Action {
-                get: Source::Caret,
-                set: SYSTEM_PARAMETERS_INFO_ACTION(0),
-                encoding: Caret,
-            });
-        }
         _ => return Err("3: Unknown SPI action".into()),
     };
     Ok(Action {
@@ -533,24 +382,6 @@ fn mouse(
     unsafe { SystemParametersInfoW(op, 0, Some(values.as_mut_ptr().cast()), flags) }
 }
 
-/// Bounce keys and the slow and repeat keys exclude each other. Windows rejects a mixture,
-/// so a time that is not in use cannot be read or changed here.
-fn in_use(op: SYSTEM_PARAMETERS_INFO_ACTION, words: &[u32], position: usize) -> Result<(), String> {
-    if op != SPI_GETFILTERKEYS {
-        return Ok(());
-    }
-    match (words[FILTER_BOUNCE] != 0, position == FILTER_BOUNCE) {
-        (true, false) => Err(
-            "3: Bounce keys is in use instead of slow and repeat keys, so Windows ignores this time."
-                .into(),
-        ),
-        (false, true) => {
-            Err("3: Slow and repeat keys are in use. Turn on bounce keys in Windows first.".into())
-        }
-        _ => Ok(()),
-    }
-}
-
 impl Action {
     fn decode(&self, bits: u32) -> Result<Value, String> {
         Ok(match self.encoding {
@@ -563,15 +394,8 @@ impl Action {
             Encoding::Lines if bits == u32::MAX => json!({"mode":"page"}),
             Encoding::Lines => json!({"mode":"lines","count":bits}),
             Encoding::Record(record) => json!(record.get(bits)?),
-            Encoding::Ui | Encoding::Pv => json!(bits),
-            // A shared value can hold a part of the bits. That is not one of our states.
-            Encoding::Bits(mask) if bits & mask == mask => json!(true),
-            Encoding::Bits(mask) if bits & mask == 0 => json!(false),
-            Encoding::Bits(_) => return Err(custom()),
-            // Another program may store a time that is no whole number of units.
-            Encoding::Field { unit, .. } if bits.is_multiple_of(unit) => json!(bits / unit),
-            Encoding::Field { .. } => return Err(custom()),
-            _ => return Err("3: Not a scalar parameter".into()),
+            Encoding::Ui | Encoding::Pv | Encoding::MouseKeysField(_) => json!(bits),
+            Encoding::Acceleration => return Err("3: Not a scalar parameter".into()),
         })
     }
 
@@ -580,11 +404,13 @@ impl Action {
             Encoding::Pair { off, on } => (0, if switch(value)? { on } else { off }),
             Encoding::Bool | Encoding::Animation => (0, u32::from(switch(value)?)),
             Encoding::UiBool => (u32::from(switch(value)?), 0),
+            Encoding::Record(_) | Encoding::MouseKeysField(_) | Encoding::Acceleration => {
+                return Err("3: Not a scalar parameter".into());
+            }
             Encoding::Pv => (0, word(value)?),
             Encoding::Ui => (word(value)?, 0),
             Encoding::Lines if value["mode"] == "page" => (u32::MAX, 0),
             Encoding::Lines => (word(&value["count"])?, 0),
-            _ => return Err("3: Not a scalar parameter".into()),
         })
     }
 }
@@ -616,7 +442,6 @@ fn value(id: &str) -> Result<Value, String> {
         Source::Parameter(get) => SYSTEM_PARAMETERS_INFO_ACTION(get),
         // SAFETY: the documented getter has no parameters or resource lifetimes.
         Source::DoubleClickTime => return Ok(json!(unsafe { GetDoubleClickTime() })),
-        Source::Caret => return caret::read(),
         Source::Metric(index) => {
             // The setters take unscaled pixels. Ask at 96 DPI to compare the same unit.
             // SAFETY: a documented metric index and DPI, without pointers.
@@ -632,31 +457,17 @@ fn value(id: &str) -> Result<Value, String> {
             return acceleration(values).map(Value::Bool);
         }
         Encoding::Record(record) => return action.decode(record.load(get)?[1]),
-        Encoding::Field {
-            record, position, ..
-        } => {
+        Encoding::MouseKeysField(field) => {
+            let record = mouse_record(0);
             let words = record.load(get)?;
             record.get(words[1])?;
-            in_use(get, &words, position)?;
-            return action.decode(words[position]);
+            return action.decode(words[field]);
         }
-        Encoding::Contrast(flag) => return contrast::read(flag).map(Value::Bool),
-        Encoding::Sentry(part) => return sentry::read(part),
         _ => {}
     }
-    let bits = scalar(get)?;
-    if get == SPI_GETSCREENSAVEACTIVE && scalar(SPI_GETSCREENSAVETIMEOUT)? == 0 {
-        // Without a wait time Windows accepts the switch and stays inactive.
-        return Err("3: Set a screen saver wait time first.".into());
-    }
-    action.decode(bits)
-}
-
-/// One four-byte INT, UINT or BOOL. Animation effects use a structure for the same purpose.
-fn scalar(get: SYSTEM_PARAMETERS_INFO_ACTION) -> Result<u32, String> {
-    if get == SPI_GETANIMATION {
+    if matches!(action.encoding, Encoding::Animation) {
         return animation(get, false, SYSTEM_PARAMETERS_INFO_UPDATE_FLAGS(0))
-            .map(u32::from)
+            .map(Value::Bool)
             .map_err(|e| super::error("SPI_GETANIMATION", e));
     }
     let mut bits = 0_u32;
@@ -671,24 +482,7 @@ fn scalar(get: SYSTEM_PARAMETERS_INFO_ACTION) -> Result<u32, String> {
         )
     }
     .map_err(|e| super::error("SPI_GET", e))?;
-    Ok(bits)
-}
-
-/// Windows does not place icons closer than their own size.
-fn smallest(id: &str, spacing: u32) -> Result<(), String> {
-    let size = match id {
-        "effects.iconSpacingX" => SM_CXICON,
-        "effects.iconSpacingY" => SM_CYICON,
-        _ => return Ok(()),
-    };
-    // SAFETY: a documented metric index without pointers.
-    let size = unsafe { GetSystemMetrics(size) };
-    if i64::from(spacing) < i64::from(size) {
-        return Err(format!(
-            "3: Icons are {size} pixels wide at this scale. Choose at least that much."
-        ));
-    }
-    Ok(())
+    action.decode(bits)
 }
 
 pub(super) fn write(id: &str, value: &Value) -> Result<(), String> {
@@ -707,19 +501,19 @@ pub(super) fn write(id: &str, value: &Value) -> Result<(), String> {
             )
             .map_err(|e| super::write_error("SPI_SETMOUSE", e));
         }
-        Encoding::Record(record) | Encoding::Field { record, .. } => {
+        Encoding::Record(_) | Encoding::MouseKeysField(_) => {
             let Source::Parameter(get) = action.get else {
                 return Err("3: Structure without a getter".into());
             };
-            let get = SYSTEM_PARAMETERS_INFO_ACTION(get);
-            let mut words = record.load(get)?;
+            let record = match action.encoding {
+                Encoding::Record(record) => record,
+                _ => mouse_record(0),
+            };
+            let mut words = record.load(SYSTEM_PARAMETERS_INFO_ACTION(get))?;
             record.get(words[1])?;
             words[1] &= record.stored;
-            if let Encoding::Field { position, unit, .. } = action.encoding {
-                in_use(get, &words, position)?;
-                words[position] = word(value)?
-                    .checked_mul(unit)
-                    .ok_or("2: The time is too long.")?;
+            if let Encoding::MouseKeysField(field) = action.encoding {
+                words[field] = word(value)?;
             } else {
                 words[1] = record.put(words[1], switch(value)?);
             }
@@ -727,26 +521,9 @@ pub(super) fn write(id: &str, value: &Value) -> Result<(), String> {
                 .call(action.set, &mut words, SPIF_UPDATEINIFILE | SPIF_SENDCHANGE)
                 .map_err(|e| super::write_error("SPI_SET structure", e));
         }
-        Encoding::Contrast(flag) => return contrast::write(flag, switch(value)?),
-        Encoding::Sentry(part) => return sentry::write(part, value),
-        Encoding::Caret => return caret::write(value),
         _ => {}
     }
-    let (ui, pv) =
-        if let (Encoding::Bits(mask), Source::Parameter(get)) = (&action.encoding, action.get) {
-            let others = scalar(SYSTEM_PARAMETERS_INFO_ACTION(get))? & !mask;
-            (
-                0,
-                if switch(value)? {
-                    others | mask
-                } else {
-                    others
-                },
-            )
-        } else {
-            action.params(value)?
-        };
-    smallest(id, ui)?;
+    let (ui, pv) = action.params(value)?;
     if matches!(action.encoding, Encoding::Animation) {
         return animation(action.set, pv != 0, SPIF_UPDATEINIFILE | SPIF_SENDCHANGE)
             .map(|_| ())
@@ -790,24 +567,14 @@ mod tests {
             // Switches within one structure share a getter and a setter, never a bit.
             let bit = match act.encoding {
                 Encoding::Record(record) => record.bit,
-                Encoding::Field { position, .. } => 1 << (16 + position),
-                Encoding::Bits(mask) => mask,
-                Encoding::Contrast(flag) => flag.0,
-                Encoding::Sentry(sentry::Part::On) => 1,
-                Encoding::Sentry(sentry::Part::Style) => 2,
+                Encoding::MouseKeysField(field) => 1 << (16 + field),
                 _ => 0,
             };
             assert!(getters.insert((act.get, bit)), "shared getter for {id}");
             assert!(setters.insert((act.set.0, bit)), "shared setter for {id}");
-            if !matches!(
+            if matches!(
                 act.encoding,
-                Encoding::Ui
-                    | Encoding::Pv
-                    | Encoding::Bool
-                    | Encoding::UiBool
-                    | Encoding::Lines
-                    | Encoding::Animation
-                    | Encoding::Pair { .. }
+                Encoding::Record(_) | Encoding::MouseKeysField(_) | Encoding::Acceleration
             ) {
                 assert!(act.params(&json!(true)).is_err(), "{id} is not a scalar");
                 continue;
@@ -840,13 +607,7 @@ mod tests {
                 _ => None,
             })
             .collect();
-        // Icon spacing is the only documented action that reads and writes.
-        let both = [SPI_ICONHORIZONTALSPACING.0, SPI_ICONVERTICALSPACING.0];
-        assert!(
-            setters
-                .iter()
-                .all(|(set, _)| !getters.contains(set) || both.contains(set))
-        );
+        assert!(setters.iter().all(|(set, _)| !getters.contains(set)));
     }
 
     #[test]
@@ -871,8 +632,6 @@ mod tests {
             ("accessibility.mouseKeysModifiers", 0x40, 2, 0xb300_0000),
             ("accessibility.mouseKeysNumLock", 0x80, 2, 0xb300_0000),
             ("accessibility.audioDescription", 1, 0, 0),
-            ("accessibility.timeout", 1, 0, 0),
-            ("accessibility.timeoutSound", 2, 0, 0),
         ] {
             let Encoding::Record(record) = action(id).unwrap().encoding else {
                 panic!("{id} is not a structure");
@@ -889,35 +648,6 @@ mod tests {
                 assert!(record.get(all & !available).is_err(), "{id}");
             }
         }
-    }
-
-    #[test]
-    fn key_times_are_only_offered_while_windows_uses_them() {
-        // Size, flags, wait, delay, repeat, bounce.
-        let slow = [24, 126, 1000, 1000, 500, 0];
-        let bounce = [24, 126, 0, 0, 0, 700];
-        for position in [2, 3, 4] {
-            assert!(in_use(SPI_GETFILTERKEYS, &slow, position).is_ok());
-            assert!(in_use(SPI_GETFILTERKEYS, &bounce, position).is_err());
-        }
-        assert!(in_use(SPI_GETFILTERKEYS, &slow, FILTER_BOUNCE).is_err());
-        assert!(in_use(SPI_GETFILTERKEYS, &bounce, FILTER_BOUNCE).is_ok());
-        assert!(in_use(SPI_GETMOUSEKEYS, &[28, 2, 80, 3000, 0, 0, 0], 2).is_ok());
-    }
-
-    #[test]
-    fn shared_bits_and_partial_units_are_never_rounded() {
-        let pen = action("pen.visualEffects").unwrap();
-        assert_eq!(pen.decode(0x23), Ok(json!(true)));
-        assert_eq!(pen.decode(0x20), Ok(json!(false)));
-        assert!(pen.decode(0x21).is_err(), "only one of two effects");
-        assert_eq!(action("pen.cursor").unwrap().decode(1), Ok(json!(false)));
-        let gestures = action("accessibility.gestureFeedback").unwrap();
-        assert_eq!(gestures.decode(31), Ok(json!(true)));
-        assert!(gestures.decode(15).is_err());
-        let minutes = action("accessibility.timeoutMinutes").unwrap();
-        assert_eq!(minutes.decode(300_000), Ok(json!(5)));
-        assert!(minutes.decode(90_000).is_err());
     }
 
     #[test]
@@ -1021,18 +751,6 @@ mod tests {
             ("display.subpixelRgb", json!(true), 0, 1),
             ("system.screenSaverDelay", json!(900), 900, 0),
             ("accessibility.touchFeedback", json!(2), 0, 2),
-            // Tried both ways on Windows build 26100. The other place is ignored or refused.
-            ("effects.iconSpacingX", json!(90), 90, 0),
-            ("effects.iconSpacingY", json!(95), 95, 0),
-            ("system.screenSaver", json!(true), 1, 0),
-            ("system.screenSaverLock", json!(true), 1, 0),
-            ("system.ignoreSimulatedInput", json!(true), 1, 0),
-            ("system.hungAppTime", json!(6000), 6000, 0),
-            ("system.closeAppTime", json!(15000), 15000, 0),
-            ("system.focusProtection", json!(1234), 0, 1234),
-            ("system.borderWidth", json!(3), 3, 0),
-            ("keyboard.perWindowInput", json!(true), 0, 1),
-            ("keyboard.languageBar", json!(true), 0, 1),
         ] {
             let action = action(id).unwrap();
             assert_eq!(action.params(&value).unwrap(), (ui, pv), "{id}");
