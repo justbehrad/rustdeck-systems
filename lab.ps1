@@ -1,5 +1,5 @@
 # Which source tells the truth about DHCP and IPv6. Disposable lab machine, prints flags only.
-$ErrorActionPreference='Continue'
+$global:ErrorActionPreference='Continue';$ErrorActionPreference='Continue'
 Add-Type -TypeDefinition @'
 using System;using System.Text;using System.Runtime.InteropServices;
 public static class Q {
@@ -32,7 +32,7 @@ public static class Loop {
 function Show($what,$name){
  $a=Get-NetAdapter $name;$k="HKLM:\SYSTEM\CurrentControlSet\Services\Tcpip\Parameters\Interfaces\$($a.InterfaceGuid)"
  $ip=(Get-NetIPAddress -InterfaceIndex $a.ifIndex -AddressFamily IPv4 -ErrorAction SilentlyContinue|ForEach-Object{"$($_.PrefixOrigin)/$($_.SuffixOrigin)/$($_.AddressState)"}) -join ' '
- "$what : $([Q]::Flags($a.ifIndex)), cmdlet $((Get-NetIPInterface -InterfaceIndex $a.ifIndex -AddressFamily IPv4).Dhcp), registry $((Get-ItemProperty $k -ErrorAction SilentlyContinue).EnableDHCP), netsh $((netsh interface ipv4 show addresses $a.ifIndex|Select-String 'DHCP enabled').ToString().Split(':')[1].Trim()), wmi $((Get-CimInstance Win32_NetworkAdapterConfiguration -Filter "InterfaceIndex=$($a.ifIndex)").DHCPEnabled), addresses [$ip]"
+ "$what : $([Q]::Flags($a.ifIndex)), cmdlet $((Get-NetIPInterface -InterfaceIndex $a.ifIndex -AddressFamily IPv4 -ErrorAction SilentlyContinue).Dhcp), registry $((Get-ItemProperty $k -ErrorAction SilentlyContinue).EnableDHCP), netsh $("$(netsh interface ipv4 show addresses $a.ifIndex|Select-String 'DHCP enabled')" -replace '.*:\s*',''), wmi $((Get-CimInstance Win32_NetworkAdapterConfiguration -Filter "InterfaceIndex=$($a.ifIndex)").DHCPEnabled), addresses [$ip]"
 }
 Get-NetAdapter|ForEach-Object{$i=0}{$i++;Show "delivered $i $($_.Virtual)" $_.Name}
 $b=(Get-NetAdapter).InterfaceGuid;[void][Loop]::Add();for($n=0;$n -lt 20;$n++){Start-Sleep 1;$a=Get-NetAdapter|Where-Object{$b -notcontains $_.InterfaceGuid}|Select-Object -First 1;if($a){break}};Rename-NetAdapter -Name $a.Name -NewName lab-one
