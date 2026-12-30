@@ -76,7 +76,7 @@
 | دسترس‌پذیری | استفاده از کلیدهای ماوس هنگام روشن بودن Num Lock | Use Mouse keys when Num Lock is on | `accessibility.mouseKeysNumLock` |
 | دسترس‌پذیری | بیشترین سرعت کلیدهای ماوس | Mouse keys top speed | `accessibility.mouseKeysSpeed` |
 | دسترس‌پذیری | زمان رسیدن کلیدهای ماوس به بیشترین سرعت (میلی‌ثانیه) | Mouse keys time to top speed (ms) | `accessibility.mouseKeysRamp` |
-| دسترس‌پذیری | نمایش محل لمس (۰ خاموش، ۱ روشن، ۲ بزرگ‌تر) | Touch feedback (0 off, 1 on, 2 larger) | `accessibility.touchFeedback` |
+| دسترس‌پذیری | نمایش محل لمس | Touch feedback | `accessibility.touchFeedback` |
 | دسترس‌پذیری | فاصلهٔ چشمک‌زدن نشانگر متن (میلی‌ثانیه، ۰ یعنی بدون چشمک) | Text cursor blink time (ms, 0 never) | `accessibility.caretBlink` |
 | دسترس‌پذیری | مدت نگه داشتن کلید تا پذیرفته شدن (میلی‌ثانیه) | Time to hold a key before it counts (ms) | `accessibility.slowKeysTime` |
 | دسترس‌پذیری | تأخیر فیلتر کلیدها پیش از تکرار کلید (میلی‌ثانیه) | Filter keys delay before a held key repeats (ms) | `accessibility.repeatKeysDelay` |

@@ -11,6 +11,21 @@ Evidence for every control Team B adds after v0.3.0 (`24be15e`, 181 direct contr
 - **Undo** · The previous value is written back through the same function. Structures are read in full and returned with one field changed.
 - **Tests** · Unit tests cover ranges, unknown data and field isolation. The opt-in test `write_and_restore` changes and restores each control on a disposable GitHub Windows runner (Server 2025, build 26100). "Runner" in the last column means it passed there. "Hardware" means the runner has no such device and somebody must confirm it.
 
+## Count
+
+Only new settings with a reading, a change and an undo of their own are counted. [Coverage](coverage.md) counts them from the source.
+
+| Group | New controls |
+|---|---:|
+| Accessibility 15, windows 7, touchpad 4, typing 2, pen 2, icons 2 | 32 |
+| Taskbar 11, desktop 3, Start 2, colors 2, File Explorer 2, USB 2 | 22 |
+| Regional format | 12 |
+| Power | 16 |
+| Display | 1 |
+| Proxy | 2 |
+
+No control of v0.3.0 was removed or renamed, and no identifier, unit or meaning changed. Seventeen older ones got search words people type and one a clearer title. A number outside the range that RustDeck offers now reads as a custom value (error 3) for every control. It used to look like a wrong command (error 2). One information card, the display, shows more. Links to Windows are the same 179.
+
 ## Accessibility, windows, typing and pen
 
 | Task | Control | Microsoft page | Notes | Checked |
@@ -57,7 +72,7 @@ Account values come from Microsoft's published settings reference for [Windows 1
 | Open with one click, see protected files | `explorer.singleClick`, `explorer.showProtected` | [SHELLSTATE](https://learn.microsoft.com/windows/win32/api/shlobj_core/ns-shlobj_core-shellstatew) | Showing protected files needs a separate confirmation. | Runner |
 | USB messages | `devices.usbErrors`, `devices.weakCharger` | [NotifyOnUsbErrors, NotifyOnWeakCharger](https://learn.microsoft.com/windows/apps/develop/settings/settings-common) | Effect needs a faulty device or a weak charger. | Runner stores it, hardware |
 
-Fifteen existing rows for colors, Start, typing and AutoPlay had raw registry names as search words. They now have the words people type, such as dark theme or auto correct, in both languages, and the coverage table names their condition.
+Seventeen existing rows for colors, Start, typing, games and AutoPlay had raw registry names as search words. They now have the words people type, such as dark theme or auto correct, in both languages, and the coverage table names their condition.
 
 ### Left out after a test or by the rules
 
