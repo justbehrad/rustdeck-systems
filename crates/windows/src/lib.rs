@@ -260,6 +260,9 @@ impl SettingsProvider for WindowsProvider {
             let raw = reading.raw();
             (reading.value, raw)
         };
+        // Windows can hold a number that is not offered here. It stays visible as custom and is
+        // no mistake of the person who asked for it.
+        domain::validate(id, &value).map_err(|_| custom())?;
         let time = SystemTime::now()
             .duration_since(UNIX_EPOCH)
             .map_err(|_| "3: System time unavailable")?

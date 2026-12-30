@@ -166,7 +166,7 @@ The table describes checked-in routes. The suffix follows `ms-settings:` for Win
 | Use Mouse keys when Num Lock is on | `accessibility/keys` | `accessibility.mouseKeysNumLock` | direct | — | — |
 | Mouse keys top speed | `accessibility/keys` | `accessibility.mouseKeysSpeed` | direct | — | — |
 | Mouse keys time to top speed (ms) | `accessibility/keys` | `accessibility.mouseKeysRamp` | direct | — | — |
-| Touch feedback (0 off, 1 on, 2 larger) | `accessibility/touch` | `accessibility.touchFeedback` | direct | — | Requires a touchscreen |
+| Touch feedback | `accessibility/touch` | `accessibility.touchFeedback` | direct | — | Requires a touchscreen |
 | Turn off screen when plugged in (seconds, 0 never) | `system/power` | `power.screenOffPlugged` | direct | — | — |
 | Turn off screen on battery (seconds, 0 never) | `system/power` | `power.screenOffBattery` | direct | — | Requires a battery |
 | Sleep when plugged in (seconds, 0 never) | `system/power` | `power.sleepPlugged` | direct | — | — |
