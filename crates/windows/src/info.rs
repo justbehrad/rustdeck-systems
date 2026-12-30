@@ -1,11 +1,14 @@
 //! Read-only probes. A failed probe does not replace adjacent results.
-use super::error;
+use super::{error, screen};
+use std::collections::BTreeSet;
 use windows::{
     Networking::Connectivity::NetworkInformation,
     System::Profile::AnalyticsInfo,
     Win32::{
         Devices::Display::*,
-        Foundation::{ERROR_INSUFFICIENT_BUFFER, ERROR_SUCCESS},
+        Graphics::Gdi::{
+            DEVMODEW, ENUM_CURRENT_SETTINGS, ENUM_DISPLAY_SETTINGS_MODE, EnumDisplaySettingsW,
+        },
         Storage::FileSystem::GetDiskFreeSpaceExW,
         System::{
             Power::{GetSystemPowerStatus, SYSTEM_POWER_STATUS},
@@ -161,95 +164,223 @@ fn network(fa: bool) -> Result<String, String> {
 }
 
 fn display_name(target: &DISPLAYCONFIG_PATH_TARGET_INFO, index: usize, fa: bool) -> String {
-    let mut name = DISPLAYCONFIG_TARGET_DEVICE_NAME {
-        header: DISPLAYCONFIG_DEVICE_INFO_HEADER {
-            r#type: DISPLAYCONFIG_DEVICE_INFO_GET_TARGET_NAME,
-            size: size_of::<DISPLAYCONFIG_TARGET_DEVICE_NAME>() as u32,
-            adapterId: target.adapterId,
-            id: target.id,
-        },
-        ..Default::default()
+    screen::target(target)
+        .map(|name| screen::text(&name.monitorFriendlyDeviceName))
+        .filter(|name| !name.is_empty())
+        .unwrap_or_else(|| format!("{} {}", if fa { "نمایشگر" } else { "Display" }, index + 1))
+}
+
+/// Refresh rates Windows offers for the current resolution of a display, and the current one.
+fn rates(area: &str) -> Option<(BTreeSet<u32>, u32)> {
+    // Far more than any driver lists. It only bounds the loop.
+    const MODES: u32 = 4096;
+    let area: Vec<u16> = area.encode_utf16().chain([0]).collect();
+    let mode = |index| {
+        let mut mode = DEVMODEW {
+            dmSize: size_of::<DEVMODEW>() as u16,
+            ..Default::default()
+        };
+        // SAFETY: the name is NUL terminated. dmSize is the size of the writable structure, and
+        // no room for private driver data is announced.
+        unsafe { EnumDisplaySettingsW(PCWSTR(area.as_ptr()), index, &mut mode) }
+            .as_bool()
+            .then_some(mode)
     };
-    // SAFETY: repr(C) header is the first field of the packet, which is writable
-    // for the entire advertised size. Use the full packet pointer for provenance.
-    if unsafe { DisplayConfigGetDeviceInfo((&raw mut name).cast()) } == 0 {
-        let buf = &name.monitorFriendlyDeviceName;
-        let n = buf.iter().position(|v| *v == 0).unwrap_or(buf.len());
-        if n > 0 {
-            return String::from_utf16_lossy(&buf[..n]);
+    // SAFETY: for a display this member of the union holds the flags, such as interlaced.
+    let kind = |mode: &DEVMODEW| {
+        let flags = unsafe { mode.Anonymous2.dmDisplayFlags };
+        (
+            mode.dmPelsWidth,
+            mode.dmPelsHeight,
+            mode.dmBitsPerPel,
+            flags,
+        )
+    };
+    let current = mode(ENUM_CURRENT_SETTINGS)?;
+    let rates = (0..MODES)
+        .map_while(|index| mode(ENUM_DISPLAY_SETTINGS_MODE(index)))
+        .filter(|mode| kind(mode) == kind(&current))
+        .map(|mode| mode.dmDisplayFrequency)
+        .collect();
+    Some((rates, current.dmDisplayFrequency))
+}
+
+/// 0 and 1 stand for the default of the hardware, so they are no rate to show.
+fn rate_text(rates: &BTreeSet<u32>, current: u32, fa: bool) -> Option<String> {
+    let list: Vec<_> = rates
+        .iter()
+        .filter(|rate| **rate > 1)
+        .map(|rate| match (*rate == current, fa) {
+            (false, _) => format!("{rate} Hz"),
+            (true, false) => format!("{rate} Hz (current)"),
+            (true, true) => format!("{rate} Hz (فعلی)"),
+        })
+        .collect();
+    (!list.is_empty()).then(|| {
+        if fa {
+            format!("نرخ‌های ممکن: {}", list.join("، "))
+        } else {
+            format!("Available rates: {}", list.join(", "))
         }
+    })
+}
+
+/// High dynamic range through Windows.Graphics.Display. The windows crate has it behind features
+/// this crate does not enable, so the interfaces are declared here. Each one extends
+/// IInspectable, whose three methods follow those of IUnknown.
+mod color {
+    // Names are those of the documented interfaces.
+    #![allow(non_snake_case)]
+    use std::{ffi::c_void, ptr::null_mut};
+    use windows::Win32::{Graphics::Gdi::HMONITOR, System::WinRT::RoGetActivationFactory};
+    use windows_core::{Error, GUID, HRESULT, HSTRING, Interface};
+
+    /// For desktop apps since Windows 11, build 22621.
+    #[windows_core::interface("7449121c-382b-4705-8da7-a795ba482013")]
+    unsafe trait IDisplayInformationStaticsInterop: windows_core::IUnknown {
+        fn GetIids(&self, count: *mut u32, ids: *mut *mut GUID) -> HRESULT;
+        fn GetRuntimeClassName(&self, name: *mut *mut c_void) -> HRESULT;
+        fn GetTrustLevel(&self, level: *mut i32) -> HRESULT;
+        fn GetForWindow(
+            &self,
+            window: *mut c_void,
+            id: *const GUID,
+            display: *mut *mut c_void,
+        ) -> HRESULT;
+        fn GetForMonitor(
+            &self,
+            monitor: HMONITOR,
+            id: *const GUID,
+            display: *mut *mut c_void,
+        ) -> HRESULT;
     }
-    format!("{} {}", if fa { "نمایشگر" } else { "Display" }, index + 1)
+    #[windows_core::interface("3a5442dc-2cde-4a8d-80d1-21dc5adcc1aa")]
+    unsafe trait IDisplayInformation5: windows_core::IUnknown {
+        fn GetIids(&self, count: *mut u32, ids: *mut *mut GUID) -> HRESULT;
+        fn GetRuntimeClassName(&self, name: *mut *mut c_void) -> HRESULT;
+        fn GetTrustLevel(&self, level: *mut i32) -> HRESULT;
+        fn GetAdvancedColorInfo(&self, info: *mut *mut c_void) -> HRESULT;
+    }
+    #[windows_core::interface("8797dcfb-b229-4081-ae9a-2cc85e34ad6a")]
+    unsafe trait IAdvancedColorInfo: windows_core::IUnknown {
+        fn GetIids(&self, count: *mut u32, ids: *mut *mut GUID) -> HRESULT;
+        fn GetRuntimeClassName(&self, name: *mut *mut c_void) -> HRESULT;
+        fn GetTrustLevel(&self, level: *mut i32) -> HRESULT;
+        fn CurrentAdvancedColorKind(&self, kind: *mut i32) -> HRESULT;
+        fn RedPrimary(&self, point: *mut c_void) -> HRESULT;
+        fn GreenPrimary(&self, point: *mut c_void) -> HRESULT;
+        fn BluePrimary(&self, point: *mut c_void) -> HRESULT;
+        fn WhitePoint(&self, point: *mut c_void) -> HRESULT;
+        fn MaxLuminanceInNits(&self, nits: *mut f32) -> HRESULT;
+        fn MinLuminanceInNits(&self, nits: *mut f32) -> HRESULT;
+        fn MaxAverageFullFrameLuminanceInNits(&self, nits: *mut f32) -> HRESULT;
+        fn SdrWhiteLevelInNits(&self, nits: *mut f32) -> HRESULT;
+        fn IsHdrMetadataFormatCurrentlySupported(&self, format: i32, known: *mut bool) -> HRESULT;
+        fn IsAdvancedColorKindAvailable(&self, kind: i32, available: *mut bool) -> HRESULT;
+    }
+
+    /// AdvancedColorKind
+    pub const WIDE: i32 = 1;
+    pub const HIGH: i32 = 2;
+
+    fn owned<T: Interface>(pointer: *mut c_void) -> windows_core::Result<T> {
+        if pointer.is_null() {
+            return Err(Error::empty());
+        }
+        // SAFETY: a successful call below returned this pointer to the interface T with a
+        // reference for its caller.
+        Ok(unsafe { T::from_raw(pointer) })
+    }
+
+    /// What Windows uses on the display now, and whether it can use high dynamic range.
+    pub fn read(monitor: HMONITOR) -> windows_core::Result<(i32, bool)> {
+        let class = HSTRING::from("Windows.Graphics.Display.DisplayInformation");
+        let (mut display, mut info) = (null_mut(), null_mut());
+        let (mut kind, mut available) = (0, false);
+        // SAFETY: WindowsProvider keeps the apartment alive. Every result has its own writable
+        // variable of the documented type, and `owned` releases the returned objects.
+        unsafe {
+            let factory: IDisplayInformationStaticsInterop = RoGetActivationFactory(&class)?;
+            factory
+                .GetForMonitor(monitor, &IDisplayInformation5::IID, &mut display)
+                .ok()?;
+            let display: IDisplayInformation5 = owned(display)?;
+            display.GetAdvancedColorInfo(&mut info).ok()?;
+            let info: IAdvancedColorInfo = owned(info)?;
+            info.CurrentAdvancedColorKind(&mut kind).ok()?;
+            info.IsAdvancedColorKindAvailable(HIGH, &mut available)
+                .ok()?;
+        }
+        Ok((kind, available))
+    }
+}
+
+fn color_text(kind: i32, available: bool, fa: bool) -> &'static str {
+    match (kind, available, fa) {
+        (color::HIGH, _, false) => "HDR on",
+        (color::HIGH, _, true) => "HDR روشن",
+        (color::WIDE, true, false) => "HDR supported, off · Wide color on",
+        (color::WIDE, true, true) => "HDR پشتیبانی می‌شود، خاموش · رنگ گسترده روشن",
+        (color::WIDE, false, false) => "No HDR · Wide color on",
+        (color::WIDE, false, true) => "بدون HDR · رنگ گسترده روشن",
+        (_, true, false) => "HDR supported, off",
+        (_, true, true) => "HDR پشتیبانی می‌شود، خاموش",
+        (_, false, false) => "No HDR",
+        (_, false, true) => "بدون HDR",
+    }
 }
 
 fn displays(fa: bool) -> Result<String, String> {
-    let flags = QDC_ONLY_ACTIVE_PATHS;
-    // Buffer sizes can change during hot-plug. Bound retries to avoid
-    // starving other reads during repeated topology changes.
-    for _ in 0..3 {
-        let (mut np, mut nm) = (0, 0);
-        // SAFETY: each count has its own writable UINT. Returned lengths
-        // are used as capacities for the immediately following query.
-        unsafe { GetDisplayConfigBufferSizes(flags, &mut np, &mut nm) }
-            .ok()
-            .map_err(|e| error("GetDisplayConfigBufferSizes", e))?;
-        if np == 0 || nm == 0 {
-            return Err("3: No active displays".into());
-        }
-        let mut paths = vec![DISPLAYCONFIG_PATH_INFO::default(); np as usize];
-        let mut modes = vec![DISPLAYCONFIG_MODE_INFO::default(); nm as usize];
-        // SAFETY: buffers match both input counts. The topology ID must be
-        // null when requesting active paths.
-        let result = unsafe {
-            QueryDisplayConfig(
-                flags,
-                &mut np,
-                paths.as_mut_ptr(),
-                &mut nm,
-                modes.as_mut_ptr(),
-                None,
-            )
-        };
-        if result == ERROR_INSUFFICIENT_BUFFER {
-            continue;
-        }
-        if result != ERROR_SUCCESS {
-            return Err(format!("3: QueryDisplayConfig ({})", result.0));
-        }
-        modes.truncate(nm as usize);
-        let mut list = Vec::new();
-        for (index, path) in paths.iter().take(np as usize).enumerate() {
-            let mut line = display_name(&path.targetInfo, index, fa);
-            // SAFETY: QDC_VIRTUAL_MODE_AWARE is absent, selecting modeInfoIdx.
-            let i = unsafe { path.sourceInfo.Anonymous.modeInfoIdx } as usize;
-            if let Some(mode) = modes
-                .get(i)
-                .filter(|m| m.infoType == DISPLAYCONFIG_MODE_INFO_TYPE_SOURCE)
-            {
-                // SAFETY: the sourceMode union member is selected by infoType.
-                let source = unsafe { mode.Anonymous.sourceMode };
-                line.push_str(&format!(" · {} × {}", source.width, source.height));
-                let rate = path.targetInfo.refreshRate;
-                if rate.Denominator != 0 && rate.Numerator != 0 {
-                    line.push_str(&format!(
-                        " · {:.2} Hz",
-                        f64::from(rate.Numerator) / f64::from(rate.Denominator)
-                    ));
-                }
-                if source.position.x == 0 && source.position.y == 0 {
-                    line.push_str(if fa { " · اصلی" } else { " · Primary" });
-                }
-            } else {
-                line.push_str(&format!(" · {}", unknown(fa)));
+    let (paths, modes) = screen::active()?;
+    let names: Vec<_> = paths
+        .iter()
+        .map(|path| screen::area(&path.sourceInfo))
+        .collect();
+    let areas = screen::areas();
+    let mut list = Vec::new();
+    for (index, path) in paths.iter().enumerate() {
+        let mut line = vec![display_name(&path.targetInfo, index, fa)];
+        // SAFETY: QDC_VIRTUAL_MODE_AWARE is absent, selecting modeInfoIdx.
+        let i = unsafe { path.sourceInfo.Anonymous.modeInfoIdx } as usize;
+        if let Some(mode) = modes
+            .get(i)
+            .filter(|m| m.infoType == DISPLAYCONFIG_MODE_INFO_TYPE_SOURCE)
+        {
+            // SAFETY: the sourceMode union member is selected by infoType.
+            let source = unsafe { mode.Anonymous.sourceMode };
+            line.push(format!("{} × {}", source.width, source.height));
+            let rate = path.targetInfo.refreshRate;
+            if rate.Denominator != 0 && rate.Numerator != 0 {
+                line.push(format!(
+                    "{:.2} Hz",
+                    f64::from(rate.Numerator) / f64::from(rate.Denominator)
+                ));
             }
-            list.push(line)
+            if source.position.x == 0 && source.position.y == 0 {
+                line.push(if fa { "اصلی" } else { "Primary" }.into());
+            }
+        } else {
+            line.push(unknown(fa).into());
         }
-        if list.is_empty() {
-            return Err("3: No active displays".into());
+        // What cannot be read is left out. Nothing here is a guess.
+        if let Some(name) = &names[index] {
+            line.extend(rates(name).and_then(|(rates, now)| rate_text(&rates, now, fa)));
+            // Duplicated displays share one area, whose color says nothing about a single one.
+            let alone = names.iter().filter(|other| *other == &names[index]).count() == 1;
+            line.extend(
+                areas
+                    .iter()
+                    .find(|area| alone && area.name == *name)
+                    .and_then(|area| color::read(area.monitor).ok())
+                    .map(|(kind, available)| color_text(kind, available, fa).into()),
+            );
         }
-        return Ok(list.join("\n"));
+        list.push(line.join(" · "))
     }
-    Err("3: Display configuration is changing. Refresh again.".into())
+    if list.is_empty() {
+        return Err("3: No active displays".into());
+    }
+    Ok(list.join("\n"))
 }
 
 pub(super) fn all(fa: bool) -> Vec<(String, Result<String, String>)> {
@@ -300,5 +431,53 @@ mod tests {
         assert_eq!(source(&s).unwrap(), Some(false));
         s.ACLineStatus = 255;
         assert!(source(&s).is_err());
+    }
+
+    #[test]
+    fn refresh_rates_mark_the_current_one_and_hide_placeholders() {
+        let rates = BTreeSet::from([144, 60, 50, 1, 0]);
+        assert_eq!(
+            rate_text(&rates, 60, false).unwrap(),
+            "Available rates: 50 Hz, 60 Hz (current), 144 Hz"
+        );
+        assert_eq!(
+            rate_text(&rates, 60, true).unwrap(),
+            "نرخ‌های ممکن: 50 Hz، 60 Hz (فعلی)، 144 Hz"
+        );
+        // Windows can use a rate that it does not list, then none is marked.
+        assert!(!rate_text(&rates, 59, false).unwrap().contains("current"));
+        assert_eq!(rate_text(&BTreeSet::from([0, 1]), 1, false), None);
+        assert_eq!(rate_text(&BTreeSet::new(), 60, false), None);
+    }
+
+    #[test]
+    fn color_text_separates_support_from_state() {
+        assert_eq!(color_text(0, false, false), "No HDR");
+        assert_eq!(color_text(0, true, false), "HDR supported, off");
+        assert_eq!(color_text(color::HIGH, true, false), "HDR on");
+        for (kind, available) in [(0, false), (0, true), (1, false), (1, true), (2, true)] {
+            let [en, fa] = [false, true].map(|fa| color_text(kind, available, fa));
+            assert!(en.is_ascii() || en.contains('·'), "{en}");
+            assert!(fa.chars().any(|c| ('\u{0600}'..='\u{06ff}').contains(&c)));
+        }
+    }
+
+    #[test]
+    #[ignore = "prints the display text and its cost on an interactive Windows desktop"]
+    fn live_display_text() {
+        let _provider = crate::WindowsProvider::new().unwrap();
+        for area in screen::areas() {
+            let begin = std::time::Instant::now();
+            let found = rates(&area.name);
+            println!("{} {found:?} [{:.1?}]", area.name, begin.elapsed());
+            let begin = std::time::Instant::now();
+            let found = color::read(area.monitor);
+            println!("{} {found:?} [{:.1?}]", area.name, begin.elapsed());
+        }
+        for fa in [false, true, false] {
+            let begin = std::time::Instant::now();
+            let text = displays(fa);
+            println!("{text:?} [{:.1?}]", begin.elapsed());
+        }
     }
 }

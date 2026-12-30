@@ -3,44 +3,59 @@
 //! sensor or PCIe state). Verification covers the stored policy, not hardware behavior.
 //! https://learn.microsoft.com/windows/win32/api/powersetting/
 //! https://learn.microsoft.com/windows-hardware/customize/power-settings/
+//!
+//! The power mode and the choice of a plan are not part of a plan. They name a constant
+//! owner, so a reviewed change or an undo of them does not depend on the active plan.
+//! https://learn.microsoft.com/windows/win32/api/powrprof/nf-powrprof-powersetuserconfiguredacpowermode
+//! https://learn.microsoft.com/windows/win32/power/power-policy-settings
 use crate::Reading;
 use domain::settings::Kind;
 use serde_json::{Value, json};
+use std::{ffi::c_void, sync::LazyLock};
 use windows::{
     Win32::{
-        Foundation::{HLOCAL, LocalFree, WIN32_ERROR},
+        Foundation::{E_ACCESSDENIED, ERROR_NO_MORE_ITEMS, HLOCAL, LocalFree, WIN32_ERROR},
         System::{
             Power::{
-                ACCESS_AC_POWER_SETTING_INDEX, ACCESS_DC_POWER_SETTING_INDEX, PowerGetActiveScheme,
+                ACCESS_AC_POWER_SETTING_INDEX, ACCESS_ACTIVE_SCHEME, ACCESS_DC_POWER_SETTING_INDEX,
+                ACCESS_SCHEME, GetSystemPowerStatus, PowerEnumerate, PowerGetActiveScheme,
                 PowerReadACValueIndex, PowerReadDCValueIndex, PowerReadPossibleValue,
                 PowerSetActiveScheme, PowerSettingAccessCheck, PowerWriteACValueIndex,
-                PowerWriteDCValueIndex,
+                PowerWriteDCValueIndex, SYSTEM_POWER_STATUS,
             },
             SystemServices::{
-                GUID_ALLOW_RTC_WAKE, GUID_DEVICE_POWER_POLICY_VIDEO_BRIGHTNESS,
+                GUID_ALLOW_AWAYMODE, GUID_ALLOW_RTC_WAKE, GUID_BATTERY_DISCHARGE_ACTION_0,
+                GUID_BATTERY_DISCHARGE_ACTION_1, GUID_BATTERY_DISCHARGE_FLAGS_1,
+                GUID_BATTERY_DISCHARGE_LEVEL_0, GUID_BATTERY_DISCHARGE_LEVEL_1,
+                GUID_BATTERY_SUBGROUP, GUID_DEVICE_POWER_POLICY_VIDEO_BRIGHTNESS,
                 GUID_DEVICE_POWER_POLICY_VIDEO_DIM_BRIGHTNESS, GUID_DISK_POWERDOWN_TIMEOUT,
                 GUID_DISK_SUBGROUP, GUID_ENERGY_SAVER_BATTERY_THRESHOLD,
-                GUID_ENERGY_SAVER_BRIGHTNESS, GUID_ENERGY_SAVER_SUBGROUP, GUID_HIBERNATE_TIMEOUT,
-                GUID_LIDCLOSE_ACTION, GUID_PCIEXPRESS_ASPM_POLICY,
+                GUID_ENERGY_SAVER_BRIGHTNESS, GUID_ENERGY_SAVER_SUBGROUP,
+                GUID_HIBERNATE_FASTS4_POLICY, GUID_HIBERNATE_TIMEOUT, GUID_LIDCLOSE_ACTION,
+                GUID_MAX_POWER_SAVINGS, GUID_MIN_POWER_SAVINGS, GUID_PCIEXPRESS_ASPM_POLICY,
                 GUID_PCIEXPRESS_SETTINGS_SUBGROUP, GUID_POWERBUTTON_ACTION,
                 GUID_PROCESSOR_PERF_BOOST_MODE, GUID_PROCESSOR_PERF_ENERGY_PERFORMANCE_PREFERENCE,
                 GUID_PROCESSOR_SETTINGS_SUBGROUP, GUID_PROCESSOR_THROTTLE_MAXIMUM,
                 GUID_PROCESSOR_THROTTLE_MINIMUM, GUID_SLEEP_SUBGROUP, GUID_SLEEPBUTTON_ACTION,
-                GUID_STANDBY_TIMEOUT, GUID_SYSTEM_BUTTON_SUBGROUP,
+                GUID_STANDBY_TIMEOUT, GUID_SYSTEM_BUTTON_SUBGROUP, GUID_SYSTEM_COOLING_POLICY,
+                GUID_TYPICAL_POWER_SAVINGS, GUID_UNATTEND_SLEEP_TIMEOUT,
                 GUID_VIDEO_ADAPTIVE_DISPLAY_BRIGHTNESS, GUID_VIDEO_ADAPTIVE_POWERDOWN,
                 GUID_VIDEO_CONSOLE_LOCK_TIMEOUT, GUID_VIDEO_DIM_TIMEOUT,
                 GUID_VIDEO_POWERDOWN_TIMEOUT, GUID_VIDEO_SUBGROUP,
             },
         },
     },
-    core::GUID,
+    core::{Error, GUID, PCSTR, PCWSTR, s, w},
 };
 
+#[derive(Clone, Copy)]
 struct Policy {
     group: GUID,
     setting: GUID,
     battery: bool,
     kind: Kind,
+    /// Windows index of the first choice. An earlier index is a custom value.
+    first: u32,
 }
 
 fn policy(id: &str) -> Result<Policy, String> {
@@ -97,6 +112,17 @@ fn policy(id: &str) -> Result<Policy, String> {
             GUID_ENERGY_SAVER_SUBGROUP,
             GUID_ENERGY_SAVER_BATTERY_THRESHOLD,
         ),
+        "power.hybridSleep" => (GUID_SLEEP_SUBGROUP, GUID_HIBERNATE_FASTS4_POLICY),
+        "power.unattendedSleep" => (GUID_SLEEP_SUBGROUP, GUID_UNATTEND_SLEEP_TIMEOUT),
+        "power.awayMode" => (GUID_SLEEP_SUBGROUP, GUID_ALLOW_AWAYMODE),
+        "power.cooling" => (GUID_PROCESSOR_SETTINGS_SUBGROUP, GUID_SYSTEM_COOLING_POLICY),
+        // Alarm 0 is DISCHARGE_POLICY_CRITICAL and alarm 1 is DISCHARGE_POLICY_LOW.
+        // https://learn.microsoft.com/windows/win32/power/discharge-policy-constants
+        "power.lowLevel" => (GUID_BATTERY_SUBGROUP, GUID_BATTERY_DISCHARGE_LEVEL_1),
+        "power.lowAction" => (GUID_BATTERY_SUBGROUP, GUID_BATTERY_DISCHARGE_ACTION_1),
+        "power.lowNotice" => (GUID_BATTERY_SUBGROUP, GUID_BATTERY_DISCHARGE_FLAGS_1),
+        "power.criticalLevel" => (GUID_BATTERY_SUBGROUP, GUID_BATTERY_DISCHARGE_LEVEL_0),
+        "power.criticalAction" => (GUID_BATTERY_SUBGROUP, GUID_BATTERY_DISCHARGE_ACTION_0),
         _ => return Err(unknown()),
     };
     Ok(Policy {
@@ -104,7 +130,86 @@ fn policy(id: &str) -> Result<Policy, String> {
         setting,
         battery,
         kind: spec.kind,
+        first: u32::from(setting == GUID_BATTERY_DISCHARGE_ACTION_0),
     })
+}
+
+const LOW_LEVEL: &str = "power.lowLevelBattery";
+const CRITICAL_LEVEL: &str = "power.criticalLevelBattery";
+
+fn other_level(id: &str) -> Option<&'static str> {
+    match id {
+        LOW_LEVEL => Some(CRITICAL_LEVEL),
+        CRITICAL_LEVEL => Some(LOW_LEVEL),
+        _ => None,
+    }
+}
+
+/// Windows stores a critical battery level above the low one, so that has to be refused
+/// here. `other` is the present value of the other level.
+fn check_levels(id: &str, before: u32, after: u32, other: u32) -> Result<(), String> {
+    let is_critical = id == CRITICAL_LEVEL;
+    let pair = |own| {
+        if is_critical {
+            (own, other)
+        } else {
+            (other, own)
+        }
+    };
+    let (critical, low) = pair(before);
+    if critical > low {
+        // Undo could not put this back, so it is treated like any other custom value.
+        return Err(format!(
+            "3: The critical battery level ({critical}%) is already above the low battery level ({low}%). That cannot be restored here. Correct it in the Windows power options first."
+        ));
+    }
+    let (critical, low) = pair(after);
+    if critical > low {
+        let first = if is_critical {
+            "Raise the low battery level"
+        } else {
+            "Lower the critical battery level"
+        };
+        return Err(format!(
+            "3: The critical battery level ({critical}%) cannot be above the low battery level ({low}%). {first} first."
+        ));
+    }
+    Ok(())
+}
+
+/// The access check reports missing rights and Group Policy alike. Microsoft documents
+/// write access for every signed-in user, but Windows Server 2025 reserved it for
+/// administrators in our tests.
+/// https://learn.microsoft.com/windows/win32/power/administrator-overrides
+fn refused(e: Error) -> String {
+    let reason = if e.code() == E_ACCESSDENIED {
+        "Windows lets only an administrator change this here"
+    } else {
+        "Power setting blocked by Windows policy"
+    };
+    super::error(reason, e)
+}
+
+/// A clean refusal names the missing rights. Anything else may have changed something.
+fn write_error(operation: &str, e: Error) -> String {
+    if e.code() == E_ACCESSDENIED {
+        return refused(e);
+    }
+    super::write_error(operation, e)
+}
+
+/// The charge in percent while the computer runs on its battery.
+fn discharging() -> Option<u32> {
+    let mut status = SYSTEM_POWER_STATUS::default();
+    // SAFETY: `status` is a writable structure for this synchronous call.
+    unsafe { GetSystemPowerStatus(&mut status) }.ok()?;
+    let charge = u32::from(status.BatteryLifePercent);
+    (status.ACLineStatus == 0 && charge <= 100).then_some(charge)
+}
+
+/// Whether a battery alarm would act on this charge right away. Index 0 does nothing.
+fn acts_now(charge: u32, level: u32, action: u32) -> bool {
+    action != 0 && charge <= level
 }
 
 fn active_plan() -> Result<GUID, String> {
@@ -157,7 +262,7 @@ impl Policy {
         let value = match self.kind {
             Kind::Switch if index <= 1 => json!(index == 1),
             Kind::Switch => return Err(super::custom()),
-            _ => json!(index),
+            _ => json!(index.checked_sub(self.first).ok_or_else(super::custom)?),
         };
         domain::validate(id, &value).map_err(|_| super::custom())?;
         Ok(value)
@@ -167,7 +272,38 @@ impl Policy {
         domain::validate_write(id, value)?;
         match self.kind {
             Kind::Switch => Ok(u32::from(super::switch(value)?)),
-            _ => super::word(value),
+            _ => Ok(super::word(value)? + self.first),
+        }
+    }
+
+    /// Windows acts once the charge is below an alarm. A new level or action must not put
+    /// the computer to sleep or shut it down the moment it is saved.
+    /// https://learn.microsoft.com/windows/win32/api/winnt/ns-winnt-system_power_level
+    fn check_charge(&self, plan: &GUID, index: u32) -> Result<(), String> {
+        let (level, action) = match self.setting {
+            GUID_BATTERY_DISCHARGE_LEVEL_0 | GUID_BATTERY_DISCHARGE_ACTION_0 => (
+                GUID_BATTERY_DISCHARGE_LEVEL_0,
+                GUID_BATTERY_DISCHARGE_ACTION_0,
+            ),
+            GUID_BATTERY_DISCHARGE_LEVEL_1 | GUID_BATTERY_DISCHARGE_ACTION_1 => (
+                GUID_BATTERY_DISCHARGE_LEVEL_1,
+                GUID_BATTERY_DISCHARGE_ACTION_1,
+            ),
+            _ => return Ok(()),
+        };
+        let after = |setting| {
+            if setting == self.setting {
+                Ok(index)
+            } else {
+                Self { setting, ..*self }.read_index(plan)
+            }
+        };
+        let (level, action) = (after(level)?, after(action)?);
+        match discharging() {
+            Some(charge) if acts_now(charge, level, action) => Err(format!(
+                "3: The battery is at {charge}%, so Windows could act on this at once. Connect the charger first."
+            )),
+            _ => Ok(()),
         }
     }
 
@@ -183,7 +319,7 @@ impl Policy {
         unsafe {
             PowerSettingAccessCheck(access, Some(&self.setting))
                 .ok()
-                .map_err(|e| super::error("Power setting blocked by Windows policy", e))?;
+                .map_err(refused)?;
             if matches!(self.kind, Kind::Choice(_)) {
                 let mut size = 0;
                 PowerReadPossibleValue(
@@ -220,7 +356,7 @@ impl Policy {
         };
         result
             .ok()
-            .map_err(|e| super::write_error("PowerWriteValueIndex", e))?;
+            .map_err(|e| write_error("PowerWriteValueIndex", e))?;
         // Never knowingly reactivate an old plan after Windows moved to a different
         // one. Failure after storage is uncertain, not a clean rejection.
         if active_plan().as_ref() != Ok(plan) {
@@ -238,8 +374,183 @@ impl Policy {
     }
 }
 
+/// Settings outside of every plan. Their constant owner keeps an undo possible after the
+/// plan changed, while a plan policy stays bound to the plan it was reviewed for.
+fn owner(id: &str) -> Option<&'static str> {
+    match id {
+        "power.modePlugged" | "power.modeBattery" => Some("power mode"),
+        "power.plan" => Some("power plan"),
+        _ => None,
+    }
+}
+
+/// The only modes Microsoft documents, in the order of the choice.
+const MODES: [GUID; 3] = [
+    GUID::from_u128(0x961cc777_2547_4f9d_8174_7d86181b8a7a),
+    GUID::from_u128(0),
+    GUID::from_u128(0xded574b5_45a0_4f42_8737_46345c09c238),
+];
+/// The standard plans, in the order of the choice. "Minimum savings" is High performance.
+const PLANS: [GUID; 3] = [
+    GUID_MAX_POWER_SAVINGS,
+    GUID_TYPICAL_POWER_SAVINGS,
+    GUID_MIN_POWER_SAVINGS,
+];
+
+fn position(known: &[GUID; 3], current: &GUID) -> Result<usize, String> {
+    known
+        .iter()
+        .position(|guid| guid == current)
+        .ok_or_else(super::custom)
+}
+
+type Export = unsafe extern "system" fn() -> isize;
+
+#[link(name = "kernel32")]
+unsafe extern "system" {
+    fn LoadLibraryExW(name: PCWSTR, reserved: *mut c_void, flags: u32) -> *mut c_void;
+    fn GetProcAddress(module: *mut c_void, name: PCSTR) -> Option<Export>;
+}
+
+/// The system copy of powrprof.dll as an address. It is never unloaded, so its functions
+/// stay valid until the process ends.
+static POWRPROF: LazyLock<usize> = LazyLock::new(|| {
+    const LOAD_LIBRARY_SEARCH_SYSTEM32: u32 = 0x800;
+    // SAFETY: the name is a NUL-terminated literal, the reserved handle is null as required
+    // and the flag limits the search to the system directory.
+    unsafe {
+        LoadLibraryExW(
+            w!("powrprof.dll"),
+            std::ptr::null_mut(),
+            LOAD_LIBRARY_SEARCH_SYSTEM32,
+        ) as usize
+    }
+});
+
+/// An early Windows 11 build can lack the mode functions. Importing them the usual way
+/// would keep the whole app from starting there.
+fn export(name: PCSTR) -> Result<Export, String> {
+    let module = *POWRPROF as *mut c_void;
+    let found = if module.is_null() {
+        None
+    } else {
+        // SAFETY: the module stays loaded and every caller passes a NUL-terminated literal.
+        unsafe { GetProcAddress(module, name) }
+    };
+    found.ok_or_else(|| {
+        "3: The power mode needs a newer Windows 11 version. Install the latest updates or use Windows Settings.".into()
+    })
+}
+
+fn read_mode(id: &str) -> Result<usize, String> {
+    type Get = unsafe extern "system" fn(*mut GUID) -> WIN32_ERROR;
+    let get = export(if id.ends_with("Battery") {
+        s!("PowerGetUserConfiguredDCPowerMode")
+    } else {
+        s!("PowerGetUserConfiguredACPowerMode")
+    })?;
+    // All zeros mean "Balanced", so start from a value Windows never reports.
+    let mut mode = GUID::from_u128(u128::MAX);
+    // SAFETY: `Get` is the documented signature of both functions, and `mode` is a writable
+    // GUID for this synchronous call.
+    unsafe { std::mem::transmute::<Export, Get>(get)(&mut mode) }
+        .ok()
+        .map_err(|e| super::error("PowerGetUserConfiguredPowerMode", e))?;
+    position(&MODES, &mode)
+}
+
+fn write_mode(id: &str, wanted: usize) -> Result<(), String> {
+    type Set = unsafe extern "system" fn(*const GUID) -> WIN32_ERROR;
+    let set = export(if id.ends_with("Battery") {
+        s!("PowerSetUserConfiguredDCPowerMode")
+    } else {
+        s!("PowerSetUserConfiguredACPowerMode")
+    })?;
+    // A mode outside the list could not be restored, so reading it already ends here.
+    if read_mode(id)? == wanted {
+        return Ok(());
+    }
+    // SAFETY: `Set` is the documented signature of both functions, and the GUID outlives
+    // this synchronous call.
+    unsafe { std::mem::transmute::<Export, Set>(set)(&MODES[wanted]) }
+        .ok()
+        .map_err(|e| write_error("PowerSetUserConfiguredPowerMode", e))
+}
+
+/// All plans on this computer, including custom ones.
+fn installed_plans() -> Result<Vec<GUID>, String> {
+    let mut plans = Vec::new();
+    // Windows ends the list itself. The bound only rules out an endless one.
+    for index in 0..1000 {
+        let mut plan = GUID::zeroed();
+        let mut size = size_of::<GUID>() as u32;
+        // SAFETY: the buffer is one writable GUID and `size` is its exact length.
+        let result = unsafe {
+            PowerEnumerate(
+                None,
+                None,
+                None,
+                ACCESS_SCHEME,
+                index,
+                Some((&raw mut plan).cast()),
+                &mut size,
+            )
+        };
+        if result == ERROR_NO_MORE_ITEMS {
+            return Ok(plans);
+        }
+        result.ok().map_err(|e| super::error("PowerEnumerate", e))?;
+        plans.push(plan);
+    }
+    Err("3: Windows lists too many power plans".into())
+}
+
+/// A vendor or custom plan is a custom value. A computer with Modern Standby often has
+/// Balanced only, and then there is nothing to choose.
+fn read_plan() -> Result<usize, String> {
+    let plan = active_plan()?;
+    let current = position(&PLANS, &plan)?;
+    if !installed_plans()?
+        .iter()
+        .any(|other| *other != plan && PLANS.contains(other))
+    {
+        return Err("3: No other standard power plan is installed on this computer.".into());
+    }
+    Ok(current)
+}
+
+fn write_plan(wanted: usize) -> Result<(), String> {
+    if read_plan()? == wanted {
+        return Ok(());
+    }
+    let plan = PLANS[wanted];
+    if !installed_plans()?.contains(&plan) {
+        return Err("3: This power plan is not installed on this computer.".into());
+    }
+    check_plan_access()?;
+    // SAFETY: `plan` outlives this synchronous call.
+    unsafe { PowerSetActiveScheme(None, Some(&plan)) }
+        .ok()
+        .map_err(|e| write_error("PowerSetActiveScheme", e))
+}
+
+fn check_plan_access() -> Result<(), String> {
+    // SAFETY: asking about the choice of the active plan takes no GUID.
+    unsafe { PowerSettingAccessCheck(ACCESS_ACTIVE_SCHEME, None) }
+        .ok()
+        .map_err(refused)
+}
+
 /// The raw reading names the power plan, so switching plans blocks an undo.
 pub(super) fn read(id: &str) -> Result<Reading, String> {
+    if let Some(owner) = owner(id) {
+        let current = if id == "power.plan" {
+            read_plan()
+        } else {
+            read_mode(id)
+        }?;
+        return Ok(Reading::of(owner, json!(current)));
+    }
     let p = policy(id)?;
     let plan = active_plan()?;
     let value = p.decode(id, p.read_index(&plan)?)?;
@@ -257,6 +568,20 @@ fn ensure_plan(plan: &GUID, scope: &str) -> Result<(), String> {
 }
 
 pub(super) fn write_checked(id: &str, value: &Value, scope: &str) -> Result<(), String> {
+    if let Some(owner) = owner(id) {
+        domain::validate_write(id, value)?;
+        let wanted = super::word(value)? as usize;
+        if scope != owner {
+            return Err(format!(
+                "4: This reading does not belong to the {owner}. Review it again."
+            ));
+        }
+        return if id == "power.plan" {
+            write_plan(wanted)
+        } else {
+            write_mode(id, wanted)
+        };
+    }
     let p = policy(id)?;
     let index = p.encode(id, value)?;
     let plan = active_plan()?;
@@ -267,6 +592,10 @@ pub(super) fn write_checked(id: &str, value: &Value, scope: &str) -> Result<(), 
     if before == index {
         return Ok(());
     }
+    if let Some(other) = other_level(id) {
+        check_levels(id, before, index, policy(other)?.read_index(&plan)?)?;
+    }
+    p.check_charge(&plan, index)?;
     p.check_access(index)?;
     if matches!(p.kind, Kind::Choice(_)) {
         p.check_access(before)?;
@@ -276,14 +605,22 @@ pub(super) fn write_checked(id: &str, value: &Value, scope: &str) -> Result<(), 
 }
 
 pub(super) fn write(id: &str, value: &Value) -> Result<(), String> {
+    if let Some(owner) = owner(id) {
+        return write_checked(id, value, owner);
+    }
     let plan = active_plan()?;
     write_checked(id, value, &format!("{plan:?}"))
 }
 
-/// Never try one-second timeouts, an extreme CPU cap, a shutdown button action
+/// Never try one-second timeouts, an extreme CPU cap or battery level, a shutdown action
 /// or PCIe link transitions on an unattended runner.
 #[cfg(test)]
 pub(super) fn test_alternatives(id: &str, before: &Value) -> Vec<Value> {
+    if owner(id).is_some() {
+        // Balanced, or the option beside it that saves energy.
+        let other = json!(u32::from(*before != json!(1)));
+        return vec![other];
+    }
     let Ok(p) = policy(id) else { return vec![] };
     let samples: &[u32] = match p.setting {
         GUID_VIDEO_POWERDOWN_TIMEOUT
@@ -291,12 +628,22 @@ pub(super) fn test_alternatives(id: &str, before: &Value) -> Vec<Value> {
         | GUID_VIDEO_DIM_TIMEOUT
         | GUID_DISK_POWERDOWN_TIMEOUT
         | GUID_STANDBY_TIMEOUT
+        | GUID_UNATTEND_SLEEP_TIMEOUT
         | GUID_HIBERNATE_TIMEOUT => &[1800, 3600],
+        GUID_BATTERY_DISCHARGE_LEVEL_0 => &[6, 7],
+        GUID_BATTERY_DISCHARGE_LEVEL_1 => &[15, 20],
+        // Nothing or sleep for a low battery, sleep or hibernation for a critical one.
+        GUID_BATTERY_DISCHARGE_ACTION_1 => &[0, 1],
+        GUID_BATTERY_DISCHARGE_ACTION_0 => &[1, 2],
         GUID_DEVICE_POWER_POLICY_VIDEO_DIM_BRIGHTNESS | GUID_ENERGY_SAVER_BRIGHTNESS => &[75, 80],
         GUID_ENERGY_SAVER_BATTERY_THRESHOLD => &[15, 20],
         GUID_PROCESSOR_PERF_ENERGY_PERFORMANCE_PREFERENCE => &[40, 50],
         GUID_ALLOW_RTC_WAKE => &[1, 2],
-        GUID_VIDEO_ADAPTIVE_POWERDOWN => &[0, 1],
+        GUID_VIDEO_ADAPTIVE_POWERDOWN
+        | GUID_BATTERY_DISCHARGE_FLAGS_1
+        | GUID_HIBERNATE_FASTS4_POLICY
+        | GUID_ALLOW_AWAYMODE
+        | GUID_SYSTEM_COOLING_POLICY => &[0, 1],
         _ => &[],
     };
     samples
@@ -323,9 +670,16 @@ mod tests {
             };
             readable += 1;
             assert!(reading.scope.is_some());
-            let p = policy(id).unwrap();
-            let index = p.encode(id, &reading.value).unwrap();
-            match p.check_access(index) {
+            let access = if id == "power.plan" {
+                check_plan_access()
+            } else if owner(id).is_some() {
+                println!("{id}: Windows has no access check for the power mode");
+                continue;
+            } else {
+                let p = policy(id).unwrap();
+                p.check_access(p.encode(id, &reading.value).unwrap())
+            };
+            match access {
                 Ok(()) => allowed += 1,
                 Err(error) => println!("{id}: {error}"),
             }
@@ -337,14 +691,22 @@ mod tests {
     #[test]
     fn every_power_entry_has_a_distinct_index_and_roundtrips() {
         let mut seen = Vec::new();
+        let mut outside = Vec::new();
         for entry in domain::settings::all().filter(|spec| spec.id.starts_with("power.")) {
             let id = entry.id;
+            assert!(entry.scoped, "{id}");
+            if owner(id).is_some() {
+                assert!(policy(id).is_err(), "{id} is not part of a plan");
+                outside.push(id);
+                continue;
+            }
             let p = policy(id).unwrap();
             let key = (p.group, p.setting, p.battery);
-            assert!(entry.scoped && !seen.contains(&key), "{id}");
+            assert!(!seen.contains(&key), "{id}");
             seen.push(key);
-            let max = domain::numeric_bounds(id).map_or(1, |(_, max)| max);
-            for index in [0, 1, max] {
+            let (min, max) = domain::numeric_bounds(id).unwrap_or((0, 1));
+            let (min, max) = (min + p.first, max + p.first);
+            for index in [min, min + 1, max] {
                 let decoded = p.decode(id, index).unwrap();
                 assert_eq!(p.encode(id, &decoded), Ok(index));
                 for alternative in test_alternatives(id, &decoded) {
@@ -352,11 +714,16 @@ mod tests {
                     p.encode(id, &alternative).unwrap();
                 }
             }
+            assert!(min == 0 || p.decode(id, min - 1).is_err(), "{id}");
             assert!(p.decode(id, max + 1).is_err());
             assert!(p.encode(id, &json!(-1)).is_err());
             assert!(p.encode(id, &json!(1.5)).is_err());
         }
-        assert_eq!(seen.len(), 41);
+        assert_eq!(seen.len(), 54);
+        assert_eq!(
+            outside,
+            ["power.modePlugged", "power.modeBattery", "power.plan"]
+        );
         assert!(policy("power.other").is_err());
         assert!(policy("power.saverThresholdPlugged").is_err());
     }
@@ -379,5 +746,114 @@ mod tests {
         assert!(lid.battery);
         assert!(lid.decode("power.lidCloseBattery", 4).is_err());
         assert!(test_alternatives("power.lidCloseBattery", &json!(1)).is_empty());
+    }
+
+    #[test]
+    fn a_critical_battery_action_skips_doing_nothing() {
+        let id = "power.criticalActionBattery";
+        let action = policy(id).unwrap();
+        assert!(action.battery);
+        assert!(action.decode(id, 0).unwrap_err().starts_with("3:"));
+        for (value, index) in [(0, 1), (1, 2), (2, 3)] {
+            assert_eq!(action.encode(id, &json!(value)), Ok(index));
+            assert_eq!(action.decode(id, index), Ok(json!(value)));
+            // Shutting down is never a sample.
+            assert!(!test_alternatives(id, &json!(value)).contains(&json!(2)));
+        }
+        let low = policy("power.lowActionBattery").unwrap();
+        assert_eq!(low.decode("power.lowActionBattery", 0), Ok(json!(0)));
+    }
+
+    #[test]
+    fn a_critical_level_above_the_low_one_is_refused_with_the_next_step() {
+        assert_eq!(check_levels(CRITICAL_LEVEL, 5, 10, 10), Ok(()));
+        assert_eq!(check_levels(LOW_LEVEL, 10, 5, 5), Ok(()));
+        assert_eq!(
+            check_levels(CRITICAL_LEVEL, 5, 11, 10).unwrap_err(),
+            "3: The critical battery level (11%) cannot be above the low battery level (10%). Raise the low battery level first."
+        );
+        assert!(
+            check_levels(LOW_LEVEL, 10, 4, 5)
+                .unwrap_err()
+                .ends_with("Lower the critical battery level first.")
+        );
+        // A contradiction made elsewhere stays as it is, since undo could not restore it.
+        for (id, before, after, other) in [(LOW_LEVEL, 4, 10, 5), (CRITICAL_LEVEL, 11, 5, 10)] {
+            let kept = check_levels(id, before, after, other).unwrap_err();
+            assert!(kept.starts_with("3:") && kept.contains("already above"));
+        }
+        for id in [LOW_LEVEL, CRITICAL_LEVEL] {
+            assert_eq!(other_level(other_level(id).unwrap()), Some(id));
+            assert!(policy(id).is_ok());
+        }
+        // Processor limits keep accepting any pair, such as a maximum of 99 with a minimum of 100.
+        assert_eq!(other_level("power.cpuMaxPlugged"), None);
+    }
+
+    #[test]
+    fn a_battery_change_waits_if_windows_would_act_on_it_now() {
+        assert!(acts_now(22, 25, 2));
+        assert!(acts_now(25, 25, 3));
+        assert!(!acts_now(26, 25, 2));
+        assert!(
+            !acts_now(3, 25, 0),
+            "Doing nothing is harmless at any charge"
+        );
+    }
+
+    #[test]
+    fn mode_and_plan_are_independent_of_the_active_plan() {
+        let guid = |text: &str| GUID::from_u128(u128::from_str_radix(text, 16).unwrap());
+        assert_eq!(position(&MODES, &GUID::zeroed()), Ok(1));
+        assert_eq!(
+            position(&MODES, &guid("ded574b545a04f42873746345c09c238")),
+            Ok(2)
+        );
+        assert_eq!(
+            position(&PLANS, &guid("381b4222f69441f09685ff5bb260df2e")),
+            Ok(1)
+        );
+        assert_eq!(
+            position(&PLANS, &guid("8c5e7fdae8bf4a969a85a6e23a8c635c")),
+            Ok(2)
+        );
+        // Vendor plans, unknown modes and a buffer Windows did not fill are custom values.
+        for unknown in [GUID::from_u128(7), GUID::from_u128(u128::MAX)] {
+            assert_eq!(position(&MODES, &unknown), Err(crate::custom()));
+            assert_eq!(position(&PLANS, &unknown), Err(crate::custom()));
+        }
+        let plan = format!("{GUID_TYPICAL_POWER_SAVINGS:?}");
+        for (id, scope) in [
+            ("power.modePlugged", plan.as_str()),
+            ("power.modeBattery", "power plan"),
+            ("power.plan", "power mode"),
+            ("power.plan", plan.as_str()),
+        ] {
+            let refused = write_checked(id, &json!(1), scope).unwrap_err();
+            assert!(refused.starts_with("4:"), "{id}: {refused}");
+            let invalid = write_checked(id, &json!(3), owner(id).unwrap()).unwrap_err();
+            assert!(invalid.starts_with("2:"), "{id}: {invalid}");
+            assert_eq!(test_alternatives(id, &json!(1)), [json!(0)]);
+            assert_eq!(test_alternatives(id, &json!(2)), [json!(1)]);
+        }
+    }
+
+    #[test]
+    fn missing_rights_are_not_blamed_on_a_policy() {
+        let error = |code| Error::from_hresult(WIN32_ERROR(code).to_hresult());
+        let rights = refused(error(5));
+        assert!(rights.starts_with("3:") && rights.contains("administrator"));
+        assert_eq!(write_error("Write", error(5)), rights);
+        let policy = refused(error(1260));
+        assert!(policy.starts_with("3:") && policy.contains("policy"));
+        // Anything else may have reached the plan before it failed.
+        assert!(write_error("Write", error(31)).starts_with("5:"));
+    }
+
+    #[test]
+    fn a_missing_mode_function_is_unavailable_and_never_a_state() {
+        assert!(export(s!("PowerGetActiveScheme")).is_ok());
+        let missing = export(s!("PowerModeOfTheFuture")).unwrap_err();
+        assert!(missing.starts_with("3:"), "{missing}");
     }
 }
