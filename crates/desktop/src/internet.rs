@@ -58,7 +58,7 @@ const TABS: [(&str, &str, &str); 8] = [
     (
         "Tests",
         "آزمون‌ها",
-        "speed test download internet test dns latency https اتصال تست سرعت اینترنت تأخیر پینگ تاخیر سرعت سنج",
+        "speed test download internet test dns latency ping jitter tls certificate proxy https اتصال تست سرعت اینترنت تأخیر پینگ تاخیر جیتر نوسان گواهی سرعت سنج",
     ),
     (
         "Settings",
