@@ -1,7 +1,19 @@
-//! Active plan values. Choices correspond to Windows power setting indexes,
-//! not the underlying POWER_ACTION enum. Seconds are limited to one day.
+//! Active plan values, plus the power mode and the plan itself. Choices correspond to
+//! Windows power setting indexes, not the underlying POWER_ACTION enum. Seconds are
+//! limited to one day.
 use super::{Label, Spec, choice, number, switch};
 
+/// Ordered from saving to speed, like Windows Settings.
+const MODE: &[Label] = &[
+    ("Best power efficiency", "بهترین بازدهی انرژی"),
+    ("Balanced", "متعادل"),
+    ("Best performance", "بهترین عملکرد"),
+];
+const PLAN: &[Label] = &[
+    ("Power saver", "صرفه‌جویی در مصرف برق"),
+    ("Balanced", "متعادل"),
+    ("High performance", "عملکرد بالا"),
+];
 const TIMERS: &[Label] = &[
     ("Disabled", "غیرفعال"),
     ("Enabled", "فعال"),
@@ -27,6 +39,16 @@ const BOOST: &[Label] = &[
         "تهاجمی و کم‌مصرف در سطح عملکرد تضمین‌شده",
     ),
 ];
+const COOLING: &[Label] = &[
+    (
+        "Slow the processor first (passive)",
+        "ابتدا کاهش سرعت پردازنده (غیرفعال)",
+    ),
+    (
+        "Speed up the fan first (active)",
+        "ابتدا افزایش سرعت فن (فعال)",
+    ),
+];
 const LID: &[Label] = &[
     ("Do nothing", "بدون تغییر"),
     ("Sleep", "خواب"),
@@ -40,8 +62,14 @@ const BUTTON: &[Label] = &[
     LID[3],
     ("Turn off the display", "خاموش کردن نمایشگر"),
 ];
+/// Doing nothing would let an empty battery cut the power, so it is not offered. Every
+/// position is therefore one below its Windows index.
+const CRITICAL: &[Label] = &[LID[1], LID[2], LID[3]];
 
 pub(super) const SETTINGS: &[Spec] = &[
+    choice("power.modePlugged", MODE).scoped(),
+    choice("power.modeBattery", MODE).scoped(),
+    choice("power.plan", PLAN).scoped(),
     number("power.screenOffPlugged", 0, 86_400).scoped(),
     number("power.screenOffBattery", 0, 86_400).scoped(),
     number("power.sleepPlugged", 0, 86_400).scoped(),
@@ -60,8 +88,14 @@ pub(super) const SETTINGS: &[Spec] = &[
     number("power.diskIdleBattery", 0, 86_400).scoped(),
     number("power.hibernateAfterPlugged", 0, 86_400).scoped(),
     number("power.hibernateAfterBattery", 0, 86_400).scoped(),
+    switch("power.hybridSleepPlugged").scoped(),
+    switch("power.hybridSleepBattery").scoped(),
     choice("power.wakeTimersPlugged", TIMERS).scoped(),
     choice("power.wakeTimersBattery", TIMERS).scoped(),
+    number("power.unattendedSleepPlugged", 0, 86_400).scoped(),
+    number("power.unattendedSleepBattery", 0, 86_400).scoped(),
+    switch("power.awayModePlugged").scoped(),
+    switch("power.awayModeBattery").scoped(),
     choice("power.pcieSavingsPlugged", PCIE).scoped(),
     choice("power.pcieSavingsBattery", PCIE).scoped(),
     number("power.cpuMinPlugged", 0, 100).scoped(),
@@ -72,13 +106,41 @@ pub(super) const SETTINGS: &[Spec] = &[
     number("power.cpuEnergyBattery", 0, 100).scoped(),
     choice("power.cpuBoostPlugged", BOOST).scoped(),
     choice("power.cpuBoostBattery", BOOST).scoped(),
+    choice("power.coolingPlugged", COOLING).scoped(),
+    choice("power.coolingBattery", COOLING).scoped(),
     choice("power.lidClosePlugged", LID).scoped(),
     choice("power.lidCloseBattery", LID).scoped(),
     choice("power.powerButtonPlugged", BUTTON).scoped(),
     choice("power.powerButtonBattery", BUTTON).scoped(),
     choice("power.sleepButtonPlugged", BUTTON).scoped(),
     choice("power.sleepButtonBattery", BUTTON).scoped(),
+    number("power.lowLevelBattery", 3, 60).scoped(),
+    choice("power.lowActionBattery", LID).scoped(),
+    switch("power.lowNoticeBattery").scoped(),
+    number("power.criticalLevelBattery", 2, 40).scoped(),
+    choice("power.criticalActionBattery", CRITICAL).scoped(),
     number("power.saverBrightnessPlugged", 0, 100).scoped(),
     number("power.saverBrightnessBattery", 0, 100).scoped(),
     number("power.saverThresholdBattery", 0, 100).scoped(),
 ];
+
+#[cfg(test)]
+mod tests {
+    use crate::{choices, numeric_bounds};
+
+    /// The usual Windows defaults are 10 and 5 percent.
+    #[test]
+    fn battery_levels_leave_room_for_the_critical_one_below_the_low_one() {
+        let (low_min, low_max) = numeric_bounds("power.lowLevelBattery").unwrap();
+        let (critical_min, critical_max) = numeric_bounds("power.criticalLevelBattery").unwrap();
+        assert!((low_min..=low_max).contains(&10) && (critical_min..=critical_max).contains(&5));
+        assert!(critical_min > 0 && critical_min < low_min && critical_max < low_max);
+    }
+
+    #[test]
+    fn a_critical_battery_always_leads_to_an_action() {
+        let offered = |id| choices(id).unwrap().iter().any(|l| l.0 == "Do nothing");
+        assert!(offered("power.lowActionBattery"));
+        assert!(!offered("power.criticalActionBattery"));
+    }
+}

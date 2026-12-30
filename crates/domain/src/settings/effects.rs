@@ -13,8 +13,6 @@ pub(super) const SETTINGS: &[Spec] = &[
     switch("effects.dropShadow"),
     switch("effects.windowAnimation"),
     switch("effects.iconWrap"),
-    number("effects.iconSpacingX", 32, 400),
-    number("effects.iconSpacingY", 32, 400),
     switch("effects.flatMenus"),
     switch("effects.rightMenus"),
     switch("effects.hotTracking"),
