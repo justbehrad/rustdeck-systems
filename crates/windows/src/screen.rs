@@ -1764,37 +1764,32 @@ mod tests {
         }
     }
 
-    /// Runs the code for a built-in panel against a stand-in: another WMI namespace with the
-    /// classes, types and method of the display driver for the monitor of this computer.
+    /// Runs the code for a built-in panel against tests/direct/panel.ps1: a WMI namespace of its
+    /// own that holds the classes of the display driver and one stored panel. No driver is behind
+    /// it, so a change has to be refused and must leave the value alone.
     #[test]
-    #[ignore = "needs a WMI stand-in for a built-in panel, named by RUSTDECK_PANEL"]
+    #[ignore = "needs the WMI stand-in of tests/direct/panel.ps1"]
     fn live_panel() {
         let Ok(namespace) = std::env::var("RUSTDECK_PANEL") else {
             return println!("Skipped. RUSTDECK_PANEL names no WMI namespace.");
         };
         let _apartment = Sta::new().unwrap();
         let owner = current().unwrap().main[0].owner.clone();
+        let begin = Instant::now();
         let panel = Panel::open(&namespace, &owner).unwrap();
         let before = panel.level().unwrap();
-        println!("{before:?}");
-        let Scale::Levels(levels) = &before.scale else {
-            panic!("a panel has levels")
-        };
-        let other = *levels
-            .iter()
-            .find(|level| **level != before.native)
-            .unwrap();
-        for percent in [other, before.native] {
-            let begin = Instant::now();
-            let result = change(&panel, percent, &|| true, &Gate::default());
-            println!("{percent}: {result:?} [{:.1?}]", begin.elapsed());
-            assert_eq!(result, (Some(Ok(percent)), Ok(())));
-        }
-        assert_eq!(panel.level().unwrap(), before);
-        if let Some(missing) = (0..=100).find(|n| !levels.contains(n)) {
-            let result = change(&panel, missing, &|| true, &Gate::default());
-            println!("{missing}: {result:?}");
-            assert!(matches!(result, (None, Err(Reason::Missing(..)))));
-        }
+        println!("read in {:.1?}: {before:?}", begin.elapsed());
+        assert_eq!(
+            before.scale,
+            Scale::Levels((0..=10).map(|n| n * 10).collect())
+        );
+        assert_eq!(before.percent(), Ok(40));
+        let (seen, result) = change(&panel, 70, &|| true, &Gate::default());
+        println!("70: {seen:?} {result:?}");
+        assert_eq!(seen, Some(Ok(40)));
+        assert!(matches!(result, Err(Reason::Refused(_))));
+        let missing = change(&panel, 55, &|| true, &Gate::default());
+        assert_eq!(missing, (None, Err(Reason::Missing(55, vec![50, 60]))));
+        assert!(Panel::open(&namespace, "another monitor").is_err());
     }
 }
