@@ -1,10 +1,5 @@
-# Everything the network slices need on real Windows: view with the app's compiler, offline tests, pages, acceptance.
-$global:ErrorActionPreference='Continue';$ErrorActionPreference='Continue'
-$clr=Join-Path $env:WINDIR 'Microsoft.NET/Framework64/v4.0.30319'
-$refs='PresentationCore','PresentationFramework','WindowsBase','UIAutomationTypes','UIAutomationProvider'|ForEach-Object{"/r:$clr/WPF/$_.dll"}
-& "$clr/csc.exe" /nologo /optimize+ /warnaserror- /target:library /platform:x64 /codepage:65001 /r:System.Xaml.dll /r:System.Web.Extensions.dll /r:Accessibility.dll /r:System.Drawing.dll @refs "/out:$env:RUNNER_TEMP\V.dll" (Get-ChildItem crates/desktop/view/*.cs).FullName
-"view compiler exit $LASTEXITCODE"
-"--- offline network tests"; try{./tests/network/run.ps1}catch{"FAILED: $_"}
-"--- pages"; try{./tests/network/pages.ps1 -Pictures lab-out}catch{"FAILED: $_"}
-"--- acceptance"; try{./tests/acceptance/capture.ps1}catch{"FAILED: $_"}
-"pictures: $((Get-ChildItem lab-out -Filter *.png -ErrorAction SilentlyContinue).Count)"
+$exe=(Get-ChildItem target\release\*.exe | Where-Object { $_.Name -match 'console' } | Select-Object -First 1).FullName
+foreach($a in @('inputs','--json'),@('outputs','--json'),@('get','microphone.volume','--json'),@('set','microphone.volume','50','--json'),@('set','microphone.volume','101','--json'),@('get','proxy.server','--json'),@('get','screen.brightness','--json'),@('get','region.clock24','--json'),@('set','region.clock24','on','--json'),@('set','power.plan','balanced','--json')){ $o=(& $exe @a 2>&1|Out-String).Trim(); "$($a -join ' ') => exit $LASTEXITCODE $($o.Substring(0,[Math]::Min(420,$o.Length)))" }
+$c=(& $exe controls --json|ConvertFrom-Json); "controls: $($c.Count), duplicates: $(($c|Group-Object id|Where-Object Count -gt 1).Count), without title: $(($c|Where-Object{!$_.title}).Count)"
+$fa=(& $exe controls --json --fa|ConvertFrom-Json); "Persian titles missing: $(($fa|Where-Object{$_.title -notmatch '[\u0600-\u06FF]'}).Count)"
+$read=0;$none=@{};foreach($x in $c){ $o=(& $exe get $x.id --json 2>&1|Out-String); if($LASTEXITCODE -eq 0){$read++}else{$none[$LASTEXITCODE]=1+$none[$LASTEXITCODE]} }; "readable by the console: $read, others by exit code: $(($none.GetEnumerator()|ForEach-Object{"$($_.Key)=$($_.Value)"}) -join ' ')"

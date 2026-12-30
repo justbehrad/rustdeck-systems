@@ -1,4 +1,4 @@
-//! Mouse and keyboard, through SystemParametersInfo.
+//! Mouse, keyboard, input languages and pen, through SystemParametersInfo.
 use super::{Caution, Kind, Spec, choice, number, spec, switch};
 
 pub(super) const SETTINGS: &[Spec] = &[
@@ -35,4 +35,8 @@ pub(super) const SETTINGS: &[Spec] = &[
     number("keyboard.rate", 0, 31),
     switch("keyboard.cues"),
     switch("keyboard.preference"),
+    switch("keyboard.perWindowInput"),
+    switch("keyboard.languageBar"),
+    switch("pen.visualEffects"),
+    switch("pen.cursor"),
 ];

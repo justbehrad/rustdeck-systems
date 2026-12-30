@@ -39,30 +39,34 @@ impl ObservedValue {
     pub fn unchanged(&self, other: &Self) -> bool {
         self.same_key(other) && self.raw == other.raw && self.value == other.value
     }
-    /// The value to request when restoring this reading. Volume keeps its exact scalar.
-    pub fn original(&self) -> Value {
-        if self.id == "audio.volume" {
-            self.raw.clone()
-        } else {
-            self.value.clone()
+    /// The exact level behind a volume percentage. An input also names its device.
+    fn level(&self) -> Option<&Value> {
+        match self.id.as_str() {
+            "audio.volume" => Some(&self.raw),
+            "microphone.volume" => Some(&self.raw["value"]),
+            _ => None,
         }
+    }
+    /// The value to request when restoring this reading. A volume keeps its exact scalar.
+    pub fn original(&self) -> Value {
+        self.level().unwrap_or(&self.value).clone()
     }
     pub fn check(&self, id: &str, target: &str) -> Result<(), String> {
         if self.id != id || self.target != target {
             return Err("4: The observed target changed. Refresh and review again.".into());
         }
         validate(id, &self.value)?;
-        if id == "audio.volume" {
-            if !self.raw.is_f64() || !self.raw.as_f64().is_some_and(|v| (0.0..=1.0).contains(&v)) {
-                return Err("3: Missing raw audio reading.".into());
-            }
-        } else if settings::find(id).is_some_and(|spec| spec.scoped) {
+        let level = self.level();
+        if level.is_some_and(|level| !is_scalar(level)) {
+            return Err("3: Missing raw audio reading.".into());
+        }
+        if settings::find(id).is_some_and(|spec| spec.scoped) {
             // A power plan or device owns the value. Switching it is a conflict.
             let scope = self.raw["scope"].as_str().unwrap_or_default();
-            if scope.is_empty() || self.raw["value"] != self.value {
+            if scope.is_empty() || level.is_none() && self.raw["value"] != self.value {
                 return Err("3: The reading does not name its owner.".into());
             }
-        } else if self.raw != self.value {
+        } else if level.is_none() && self.raw != self.value {
             return Err("3: Inconsistent setting reading.".into());
         }
         Ok(())
@@ -76,10 +80,9 @@ pub struct DraftChange {
 }
 impl DraftChange {
     pub fn is_noop(&self) -> bool {
-        if self.before.id == "audio.volume" && self.value.is_f64() {
-            self.value == self.before.raw
-        } else {
-            self.value == self.before.value
+        match self.before.level() {
+            Some(level) if self.value.is_f64() => self.value == *level,
+            _ => self.value == self.before.value,
         }
     }
 }
@@ -134,8 +137,7 @@ pub trait SettingsProvider {
     }
     /// Providers may use documented device-specific quantization for volume.
     fn verified(&mut self, observed: &ObservedValue, requested: &Value) -> bool {
-        observed.value == *requested
-            || (observed.id == "audio.volume" && requested.is_f64() && observed.raw == *requested)
+        observed.value == *requested || (requested.is_f64() && observed.level() == Some(requested))
     }
 }
 
@@ -173,18 +175,23 @@ pub fn validate(id: &str, value: &Value) -> Result<(), String> {
     }
 }
 
+/// Settings that Windows keeps as an exact scalar and people see as a percentage.
+fn is_level(id: &str) -> bool {
+    matches!(id, "audio.volume" | "microphone.volume")
+}
+fn is_scalar(value: &Value) -> bool {
+    value.is_f64() && value.as_f64().is_some_and(|x| (0.0..=1.0).contains(&x))
+}
+
 pub fn validate_write(id: &str, value: &Value) -> Result<(), String> {
-    if id == "audio.volume"
-        && value.is_f64()
-        && value.as_f64().is_some_and(|x| (0.0..=1.0).contains(&x))
-    {
+    if is_level(id) && is_scalar(value) {
         return Ok(());
     }
     validate(id, value)
 }
 
 pub fn display_value(id: &str, value: &Value) -> Value {
-    if id == "audio.volume" && value.is_f64() {
+    if is_level(id) && value.is_f64() {
         json!((value.as_f64().unwrap_or_default() * 100.0).round() as u32)
     } else {
         value.clone()
@@ -211,15 +218,22 @@ pub fn caution(change: &DraftChange) -> Option<Caution> {
     (change.value == when && change.before.value != when).then_some(reason)
 }
 
-/// Sort key ensures mute, then volume, then unmute on every endpoint.
+/// Sort key ensures mute, then volume, then unmute on every endpoint. The two battery
+/// levels move apart before they move closer, so the critical one never passes the low one
+/// on the way. A new power plan comes after the changes reviewed for the present plan.
 pub fn order(change: &DraftChange) -> (u8, &str, &str) {
-    let priority = match change.before.id.as_str() {
+    let id = change.before.id.as_str();
+    let raised = change.value.as_u64() > change.before.value.as_u64();
+    let priority = match id {
         "audio.mute" if change.value == true => 0,
         "audio.volume" => 1,
-        "audio.mute" => 3,
+        "power.criticalLevelBattery" if raised => 3,
+        "power.lowLevelBattery" if !raised => 3,
+        "audio.mute" => 4,
+        "power.plan" => 5,
         _ => 2,
     };
-    (priority, &change.before.id, &change.before.target)
+    (priority, id, &change.before.target)
 }
 
 pub fn normalize(name: &str) -> String {
@@ -324,6 +338,39 @@ mod tests {
         assert!(stale.check("power.sleepPlugged", "user").is_err());
     }
     #[test]
+    fn battery_levels_move_apart_first_and_a_new_plan_comes_last() {
+        let (critical, low) = ("power.criticalLevelBattery", "power.lowLevelBattery");
+        let change = |id: &str, from: u32, to: u32| DraftChange {
+            before: ObservedValue {
+                id: id.into(),
+                target: "user".into(),
+                value: json!(from),
+                raw: json!({"scope":"plan","value":from}),
+                time: 1,
+            },
+            value: json!(to),
+        };
+        for ((from, to), (low_from, low_to)) in [((5, 15), (10, 20)), ((15, 5), (20, 10))] {
+            let mut changes = [
+                change("power.plan", 1, 2),
+                change(critical, from, to),
+                change(low, low_from, low_to),
+                change("power.wakeTimersPlugged", 0, 1),
+            ];
+            changes.sort_by(|a, b| order(a).cmp(&order(b)));
+            assert_eq!(changes[3].before.id, "power.plan");
+            let (mut now_critical, mut now_low) = (from, low_from);
+            for step in &changes {
+                match step.before.id.as_str() {
+                    id if id == critical => now_critical = to,
+                    id if id == low => now_low = low_to,
+                    _ => {}
+                }
+                assert!(now_critical <= now_low);
+            }
+        }
+    }
+    #[test]
     fn special_scroll_values() {
         for value in [
             json!({"mode":"lines","count":0}),
@@ -343,6 +390,35 @@ mod tests {
         assert!(validate_write("audio.volume", &json!(0.5)).is_ok());
         assert!(validate("audio.volume", &json!(0.5)).is_err());
         assert!(validate_write("audio.volume", &json!(1.3)).is_err());
+    }
+    #[test]
+    fn an_input_level_keeps_its_scalar_and_its_device() {
+        let id = "microphone.volume";
+        let mut before = ObservedValue {
+            id: id.into(),
+            target: "user".into(),
+            value: json!(32),
+            raw: json!({"scope":"device","value":0.319}),
+            time: 1,
+        };
+        assert_eq!(before.check(id, "user"), Ok(()));
+        assert_eq!(before.original(), json!(0.319));
+        assert!(
+            validate_write(id, &before.original()).is_ok() && validate(id, &json!(0.3)).is_err()
+        );
+        assert_eq!(display_value(id, &json!(0.319)), json!(32));
+        let change = |value| DraftChange {
+            before: before.clone(),
+            value,
+        };
+        assert!(change(json!(32)).is_noop() && change(json!(0.319)).is_noop());
+        assert!(!change(json!(0.32)).is_noop() && !change(json!(33)).is_noop());
+        assert!(!needs_confirmation(&change(json!(90))));
+        // The rounded percentage alone could not restore the device.
+        before.raw["value"] = json!(32);
+        assert!(before.check(id, "user").is_err());
+        before.raw = json!({"value":0.319});
+        assert!(before.check(id, "user").is_err());
     }
     #[test]
     fn normalized_names_and_target_ids() {
