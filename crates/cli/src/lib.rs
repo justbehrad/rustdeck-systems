@@ -260,7 +260,7 @@ fn caution_text(reason: domain::Caution) -> &'static str {
         domain::Caution::Connection => "Wireless devices or the network can disconnect.",
         domain::Caution::Microphone => "Unmuting can expose sound to apps with microphone access.",
         domain::Caution::Proxy => {
-            "Changes LAN proxy discovery. It may affect access or route traffic through a network-provided proxy."
+            "Changes which proxy Windows uses. It may cut access or send traffic through another server."
         }
         domain::Caution::Protection => "This makes your account less protected.",
     }

@@ -34,3 +34,4 @@ saved	Available once the option was changed in Windows	پس از یک بار ت�
 signin	Available once changed in Windows, may show after the next sign-in	پس از یک بار تغییر در ویندوز در دسترس است و شاید پس از ورود بعدی دیده شود
 displays	Available once changed in Windows, needs several displays	پس از یک بار تغییر در ویندوز در دسترس است و به چند نمایشگر نیاز دارد
 slideshow	Requires a slide show as the desktop background	پس‌زمینهٔ دسکتاپ باید نمایش اسلاید باشد
+proxy	Requires an address saved in the Windows proxy settings	نشانی باید در تنظیمات پروکسی ویندوز ذخیره شده باشد

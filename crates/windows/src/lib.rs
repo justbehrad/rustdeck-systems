@@ -382,10 +382,10 @@ mod tests {
                     continue;
                 }
             };
-            let options = if id.starts_with("microphone.")
-                || id.starts_with("proxy.")
-                || id.starts_with("radio.")
-            {
+            // These can open the microphone or cut the connection. They only run by their full name.
+            let named = only.split(',').any(|p| p == id);
+            let sensitive = ["microphone.", "proxy.", "radio."];
+            let options = if !named && sensitive.iter().any(|p| id.starts_with(p)) {
                 Vec::new()
             } else if id.starts_with("power.") {
                 power::test_alternatives(id, &before.value)

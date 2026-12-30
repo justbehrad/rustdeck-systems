@@ -6,8 +6,8 @@
 
 | Catalog measure | Count | Meaning |
 |---|---:|---|
-| Entries with English and Persian labels | 473/473 | Includes 19 internal destinations |
-| Direct controls | 264/454 | Share of entries excluding internal navigation |
+| Entries with English and Persian labels | 475/475 | Includes 19 internal destinations |
+| Direct controls | 266/456 | Share of entries excluding internal navigation |
 | Information groups | 7 | Read-only system information |
 | Manual paths | 4 | Instructions for Windows dialogs |
 | Links to Windows Settings | 179 | Includes 69 additional routes |
@@ -535,5 +535,7 @@ The table describes checked-in routes. The suffix follows `ms-settings:` for Win
 | System cooling policy when plugged in | `system/energy` | `power.coolingPlugged` | direct | — | — |
 | System cooling policy on battery | `system/energy` | `power.coolingBattery` | direct | — | Requires a battery |
 | Main display brightness (%) | `display/screen` | `screen.brightness` | direct | — | — |
+| Use the saved proxy server | `network/proxy` | `proxy.server` | direct | — | Requires an address saved in the Windows proxy settings |
+| Use the saved proxy setup script | `network/proxy` | `proxy.script` | direct | — | Requires an address saved in the Windows proxy settings |
 
 <!-- catalog:matrix:end -->

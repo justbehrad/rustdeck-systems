@@ -472,3 +472,5 @@ power.criticalActionBattery	direct	system	system/power		battery
 power.coolingPlugged	direct	system	system/energy			
 power.coolingBattery	direct	system	system/energy		battery	
 screen.brightness	direct	display	display/screen			
+proxy.server	direct	network	network/proxy		proxy	
+proxy.script	direct	network	network/proxy		proxy	

@@ -472,3 +472,5 @@ power.criticalActionBattery	Critical battery action	batactioncrit,what to do whe
 power.coolingPlugged	System cooling policy when plugged in	syscoolpol,fan before throttling,ac cooling policy	System / Energy use
 power.coolingBattery	System cooling policy on battery	syscoolpol,fan before throttling,dc cooling policy	System / Energy use
 screen.brightness	Main display brightness (%)	monitor brightness,backlight,dim screen,screen too bright,DDC/CI	Display / Screen
+proxy.server	Use the saved proxy server	manual proxy,turn proxy on or off,HTTP proxy,SOCKS	Network & internet / Proxy
+proxy.script	Use the saved proxy setup script	PAC file,automatic proxy configuration,setup script	Network & internet / Proxy

@@ -101,3 +101,16 @@ Swapping both symbols of a pair takes three steps, because each single change wo
 - A monitor can take seconds or never answer. Every question runs on a helper thread, a caller waits at most 0.7 seconds, and a monitor that keeps missing that limit is left alone for a while. A change is sent once and confirmed by reading it again. If its result is unknown, it is reported as uncertain and never repeated.
 
 The display card of the System page now also lists the refresh rates Windows offers for the current resolution and says whether HDR is supported and on. Changing the resolution or the refresh rate stays in Windows Settings: it needs a revert that also works when the picture is gone, which is a timed hook in the shared engine.
+
+## Proxy
+
+| Task | Control | Microsoft page | Notes | Checked |
+|---|---|---|---|---|
+| Turn the saved proxy server on or off | `proxy.server` | [INTERNET_PER_CONN_OPTION](https://learn.microsoft.com/windows/win32/api/wininet/ns-wininet-internet_per_conn_optionw) | Available once a server is saved in Windows. | Runner, loopback address |
+| The same for a setup script | `proxy.script` | the same | The script is never downloaded or read by RustDeck. | Runner, loopback address |
+
+RustDeck only checks that an address exists. It never shows, stores or changes it. Each switch flips its own flag and keeps the two others, the server, the bypass list and the script address: they were identical before and after every change. Like automatic detection, both directions need a separate confirmation, because the connection can be cut or take another route.
+
+Changing several proxy switches in one draft works. Undoing that run restores the server and the script first and automatic detection with a second undo, because its history entry names the state of the other two, as it does since v0.3.0.
+
+Editing the address and the bypass list needs a text value, which the shared engine and profiles do not have yet. Changing the DNS servers needs administrator rights, which RustDeck never asks for. Both stay links to Windows.
