@@ -73,12 +73,12 @@ const TABS: [(&str, &str, &str); 8] = [
     (
         "Calculator",
         "ماشین حساب",
-        "download upload transfer time estimate speed file size bandwidth calculator محاسبه زمان دانلود آپلود سرعت حجم فایل",
+        "download upload transfer time estimate speed file size bandwidth allowance overhead calculator محاسبه زمان دانلود آپلود سرعت حجم فایل سهمیه سقف سربار",
     ),
     (
         "Subnet",
         "زیرشبکه",
-        "cidr subnet calculator ip ipv4 ipv6 address range hosts prefix mask broadcast network محاسبه زیر شبکه بازه نشانی ماسک پیشوند آدرس",
+        "cidr subnet calculator ip ipv4 ipv6 address range hosts prefix mask broadcast network split summarize supernet overlap contains wildcard reverse dns محاسبه زیر شبکه بازه نشانی ماسک وارونه پیشوند آدرس تقسیم خلاصه هم پوشانی",
     ),
 ];
 
