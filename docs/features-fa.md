@@ -2,7 +2,7 @@
 
 # فهرست قابلیت‌های RustDeck Systems نسخهٔ ۰٫۳٫۰
 
-برای جست‌وجو در برنامه Ctrl+K را بزنید و نام فارسی یا انگلیسی را بنویسید. در صفحهٔ خانه، «همهٔ کنترل‌ها» فهرست ۲۴۷ تنظیم مستقیم را بر اساس گروه نشان می‌دهد. دسترسی هر گزینه به دستگاه، نسخهٔ ویندوز و سیاست‌های حساب بستگی دارد. تغییرها ابتدا به پیش‌نویس می‌روند. پیش از «اعمال» مقادیر را مرور کنید. اگر دستگاه یا مقدار عوض شده باشد ممکن است بازگردانی امکان‌پذیر نباشد.
+برای جست‌وجو در برنامه Ctrl+K را بزنید و نام فارسی یا انگلیسی را بنویسید. در صفحهٔ خانه، «همهٔ کنترل‌ها» فهرست ۲۶۳ تنظیم مستقیم را بر اساس گروه نشان می‌دهد. دسترسی هر گزینه به دستگاه، نسخهٔ ویندوز و سیاست‌های حساب بستگی دارد. تغییرها ابتدا به پیش‌نویس می‌روند. پیش از «اعمال» مقادیر را مرور کنید. اگر دستگاه یا مقدار عوض شده باشد ممکن است بازگردانی امکان‌پذیر نباشد.
 
 <!-- catalog:intro:end -->
 
@@ -42,9 +42,9 @@
 
 <!-- catalog:rows:begin -->
 
-هر کدام از ۴۵۶ ردیف زیر یک مدخل جست‌وجو است. بخش «پیوندها» صفحهٔ مربوط را در تنظیمات ویندوز باز می‌کند. مسیرهای دستی محل انجام کار را نشان می‌دهند. [گزارش آزمون‌ها](qa.md) و [جدول شرایط و مسیرها](coverage.md) جزئیات بیشتری دارند.
+هر کدام از ۴۷۲ ردیف زیر یک مدخل جست‌وجو است. بخش «پیوندها» صفحهٔ مربوط را در تنظیمات ویندوز باز می‌کند. مسیرهای دستی محل انجام کار را نشان می‌دهند. [گزارش آزمون‌ها](qa.md) و [جدول شرایط و مسیرها](coverage.md) جزئیات بیشتری دارند.
 
-## ۲۴۷ کنترل مستقیم
+## ۲۶۳ کنترل مستقیم
 
 | گروه | نام فارسی | نام انگلیسی | شناسه |
 |---|---|---|---|
@@ -295,6 +295,22 @@
 | سیستم | روشن بودن محافظ صفحه | Turn on the screen saver | `system.screenSaver` |
 | سیستم | درخواست ورود پس از پایان محافظ صفحه | Ask for sign-in when the screen saver ends | `system.screenSaverLock` |
 | سیستم | نادیده گرفتن ورودی شبیه‌سازی‌شده در زمان‌سنج محافظ صفحه | Ignore simulated input for the screen saver timer | `system.ignoreSimulatedInput` |
+| سیستم | حالت نیرو هنگام اتصال به برق | Power mode when plugged in | `power.modePlugged` |
+| سیستم | حالت نیرو با باتری | Power mode on battery | `power.modeBattery` |
+| سیستم | طرح برق فعال | Active power plan | `power.plan` |
+| سیستم | اجازهٔ خواب ترکیبی هنگام اتصال به برق | Allow hybrid sleep when plugged in | `power.hybridSleepPlugged` |
+| سیستم | اجازهٔ خواب ترکیبی با باتری | Allow hybrid sleep on battery | `power.hybridSleepBattery` |
+| سیستم | خواب دوباره پس از بیدار شدن خودکار هنگام اتصال به برق (ثانیه) | Sleep again after an automatic wake when plugged in (seconds) | `power.unattendedSleepPlugged` |
+| سیستم | خواب دوباره پس از بیدار شدن خودکار با باتری (ثانیه) | Sleep again after an automatic wake on battery (seconds) | `power.unattendedSleepBattery` |
+| سیستم | اجازهٔ حالت Away برای برنامه‌های رسانه‌ای هنگام اتصال به برق | Let media apps use away mode when plugged in | `power.awayModePlugged` |
+| سیستم | اجازهٔ حالت Away برای برنامه‌های رسانه‌ای با باتری | Let media apps use away mode on battery | `power.awayModeBattery` |
+| سیستم | سطح کم باتری (درصد) | Low battery level (%) | `power.lowLevelBattery` |
+| سیستم | رفتار هنگام کم شدن باتری | Low battery action | `power.lowActionBattery` |
+| سیستم | اعلان هنگام کم شدن باتری | Notify when the battery is low | `power.lowNoticeBattery` |
+| سیستم | سطح بحرانی باتری (درصد) | Critical battery level (%) | `power.criticalLevelBattery` |
+| سیستم | رفتار هنگام بحرانی شدن باتری | Critical battery action | `power.criticalActionBattery` |
+| سیستم | روش خنک‌سازی سیستم هنگام اتصال به برق | System cooling policy when plugged in | `power.coolingPlugged` |
+| سیستم | روش خنک‌سازی سیستم با باتری | System cooling policy on battery | `power.coolingBattery` |
 
 ## ۷ گروه اطلاعات خواندنی
 

@@ -211,15 +211,22 @@ pub fn caution(change: &DraftChange) -> Option<Caution> {
     (change.value == when && change.before.value != when).then_some(reason)
 }
 
-/// Sort key ensures mute, then volume, then unmute on every endpoint.
+/// Sort key ensures mute, then volume, then unmute on every endpoint. The two battery
+/// levels move apart before they move closer, so the critical one never passes the low one
+/// on the way. A new power plan comes after the changes reviewed for the present plan.
 pub fn order(change: &DraftChange) -> (u8, &str, &str) {
-    let priority = match change.before.id.as_str() {
+    let id = change.before.id.as_str();
+    let raised = change.value.as_u64() > change.before.value.as_u64();
+    let priority = match id {
         "audio.mute" if change.value == true => 0,
         "audio.volume" => 1,
-        "audio.mute" => 3,
+        "power.criticalLevelBattery" if raised => 3,
+        "power.lowLevelBattery" if !raised => 3,
+        "audio.mute" => 4,
+        "power.plan" => 5,
         _ => 2,
     };
-    (priority, &change.before.id, &change.before.target)
+    (priority, id, &change.before.target)
 }
 
 pub fn normalize(name: &str) -> String {
@@ -322,6 +329,39 @@ mod tests {
         assert!(stale.check("power.sleepPlugged", "user").is_err());
         stale.raw = json!(900);
         assert!(stale.check("power.sleepPlugged", "user").is_err());
+    }
+    #[test]
+    fn battery_levels_move_apart_first_and_a_new_plan_comes_last() {
+        let (critical, low) = ("power.criticalLevelBattery", "power.lowLevelBattery");
+        let change = |id: &str, from: u32, to: u32| DraftChange {
+            before: ObservedValue {
+                id: id.into(),
+                target: "user".into(),
+                value: json!(from),
+                raw: json!({"scope":"plan","value":from}),
+                time: 1,
+            },
+            value: json!(to),
+        };
+        for ((from, to), (low_from, low_to)) in [((5, 15), (10, 20)), ((15, 5), (20, 10))] {
+            let mut changes = [
+                change("power.plan", 1, 2),
+                change(critical, from, to),
+                change(low, low_from, low_to),
+                change("power.wakeTimersPlugged", 0, 1),
+            ];
+            changes.sort_by(|a, b| order(a).cmp(&order(b)));
+            assert_eq!(changes[3].before.id, "power.plan");
+            let (mut now_critical, mut now_low) = (from, low_from);
+            for step in &changes {
+                match step.before.id.as_str() {
+                    id if id == critical => now_critical = to,
+                    id if id == low => now_low = low_to,
+                    _ => {}
+                }
+                assert!(now_critical <= now_low);
+            }
+        }
     }
     #[test]
     fn special_scroll_values() {
