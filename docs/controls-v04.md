@@ -86,3 +86,18 @@ All values belong to the current user's regional format and to one locale: a dra
 The runner was switched to eight formats: English (US and UK), German, French, Persian, Arabic, Korean and Hindi. For each one the person's regional settings were identical before and after. A program started after the change saw the new values.
 
 Swapping both symbols of a pair takes three steps, because each single change would make them equal for a moment: move one to a space first. The order of day, month and year stays in Windows, because it cannot be put back exactly from the text of the pattern alone.
+
+## Real brightness of the main display
+
+`screen.brightness` sets the brightness of the display itself. The existing `power.brightness…` controls stay what they are: a value a power plan applies.
+
+| Display | Microsoft page | Conditions | Checked |
+|---|---|---|---|
+| External monitor | [GetMonitorBrightness](https://learn.microsoft.com/windows/win32/api/highlevelmonitorconfigurationapi/nf-highlevelmonitorconfigurationapi-getmonitorbrightness), [SetMonitorBrightness](https://learn.microsoft.com/windows/win32/api/highlevelmonitorconfigurationapi/nf-highlevelmonitorconfigurationapi-setmonitorbrightness), [GetMonitorCapabilities](https://learn.microsoft.com/windows/win32/api/highlevelmonitorconfigurationapi/nf-highlevelmonitorconfigurationapi-getmonitorcapabilities) | The monitor supports DDC/CI and has a step for every percentage. | Rules tested, hardware needed |
+| Built-in panel | [WmiMonitorBrightness](https://learn.microsoft.com/windows/win32/wmicoreprov/wmimonitorbrightness), [WmiSetBrightness](https://learn.microsoft.com/windows/win32/wmicoreprov/wmisetbrightness-method-in-class-wmimonitorbrightnessmethods) | Only levels that the panel lists. The older brightness requests to the driver were removed from Windows, says [their page](https://learn.microsoft.com/windows/win32/power/ioctl-video-query-display-brightness). | Stand-in for the panel on the runner, hardware needed |
+
+- The value belongs to the monitor's device path, never to its position or its name. Another main display, a duplicated desktop or a monitor without an identity makes the control unavailable or refuses the draft.
+- The number shown always restores the display's own value exactly. A value between two percentages is custom and stays read-only.
+- A monitor can take seconds or never answer. Every question runs on a helper thread, a caller waits at most 0.7 seconds, and a monitor that keeps missing that limit is left alone for a while. A change is sent once and confirmed by reading it again. If its result is unknown, it is reported as uncertain and never repeated.
+
+The display card of the System page now also lists the refresh rates Windows offers for the current resolution and says whether HDR is supported and on. Changing the resolution or the refresh rate stays in Windows Settings: it needs a revert that also works when the picture is gone, which is a timed hook in the shared engine.
