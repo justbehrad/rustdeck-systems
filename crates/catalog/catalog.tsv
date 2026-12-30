@@ -471,3 +471,4 @@ power.criticalLevelBattery	direct	system	system/power		battery
 power.criticalActionBattery	direct	system	system/power		battery	
 power.coolingPlugged	direct	system	system/energy			
 power.coolingBattery	direct	system	system/energy		battery	
+screen.brightness	direct	display	display/screen			

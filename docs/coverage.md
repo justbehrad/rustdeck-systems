@@ -6,8 +6,8 @@
 
 | Catalog measure | Count | Meaning |
 |---|---:|---|
-| Entries with English and Persian labels | 472/472 | Includes 19 internal destinations |
-| Direct controls | 263/453 | Share of entries excluding internal navigation |
+| Entries with English and Persian labels | 473/473 | Includes 19 internal destinations |
+| Direct controls | 264/454 | Share of entries excluding internal navigation |
 | Information groups | 7 | Read-only system information |
 | Manual paths | 4 | Instructions for Windows dialogs |
 | Links to Windows Settings | 179 | Includes 69 additional routes |
@@ -534,5 +534,6 @@ The table describes checked-in routes. The suffix follows `ms-settings:` for Win
 | Critical battery action | `system/power` | `power.criticalActionBattery` | direct | — | Requires a battery |
 | System cooling policy when plugged in | `system/energy` | `power.coolingPlugged` | direct | — | — |
 | System cooling policy on battery | `system/energy` | `power.coolingBattery` | direct | — | Requires a battery |
+| Main display brightness (%) | `display/screen` | `screen.brightness` | direct | — | — |
 
 <!-- catalog:matrix:end -->
