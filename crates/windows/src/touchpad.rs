@@ -62,13 +62,8 @@ impl Parameters {
         if self.version != 1 || self.status & 1 == 0 {
             return Err("3: No precision touchpad detected.".into());
         }
-        if matches!(id, "touchpad.feedback" | "touchpad.feedbackStrength")
-            && self.status & (1 << 5) == 0
-        {
+        if id == "touchpad.feedback" && self.status & (1 << 5) == 0 {
             return Err("3: Touchpad haptics unavailable.".into());
-        }
-        if id == "touchpad.clickForce" && self.status & (1 << 6) == 0 {
-            return Err("3: This touchpad has no adjustable click force.".into());
         }
         Ok(())
     }
@@ -76,10 +71,6 @@ impl Parameters {
         Ok(match id {
             "touchpad.sensitivity" => json!(self.sensitivity),
             "touchpad.speed" => json!(self.speed),
-            "touchpad.feedbackStrength" => json!(self.intensity),
-            "touchpad.clickForce" => json!(self.force),
-            "touchpad.zoneWidth" => json!(self.zone_width),
-            "touchpad.zoneHeight" => json!(self.zone_height),
             _ => json!(self.flags & flag(id)? != 0),
         })
     }
@@ -88,10 +79,6 @@ impl Parameters {
         match id {
             "touchpad.sensitivity" => self.sensitivity = word(value)?,
             "touchpad.speed" => self.speed = word(value)?,
-            "touchpad.feedbackStrength" => self.intensity = word(value)?,
-            "touchpad.clickForce" => self.force = word(value)?,
-            "touchpad.zoneWidth" => self.zone_width = word(value)?,
-            "touchpad.zoneHeight" => self.zone_height = word(value)?,
             _ => {
                 let mask = flag(id)?;
                 if switch(value)? {
@@ -138,15 +125,6 @@ mod tests {
             ..Default::default()
         };
         assert!(baseline.available("touchpad.feedback").is_err());
-        assert!(baseline.available("touchpad.feedbackStrength").is_err());
-        assert!(baseline.available("touchpad.clickForce").is_err());
-        assert!(baseline.available("touchpad.zoneWidth").is_ok());
-        let haptic = Parameters {
-            status: 1 | 1 << 5 | 1 << 6,
-            ..baseline
-        };
-        assert!(haptic.available("touchpad.feedbackStrength").is_ok());
-        assert!(haptic.available("touchpad.clickForce").is_ok());
         assert!(Parameters::default().available("touchpad.tap").is_err());
         let mut masks = 0;
         for spec in domain::settings::all().filter(|s| s.id.starts_with("touchpad.")) {

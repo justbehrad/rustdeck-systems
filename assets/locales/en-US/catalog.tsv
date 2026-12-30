@@ -298,23 +298,23 @@ regionlanguage-chsime-pinyin-domainlexicon	Pinyin lexicon IME	Pinyin lexicon key
 regionlanguage-chsime-pinyin-keyconfig	Pinyin keys IME	Pinyin keys keyboard	Time & language / Language & region / Pinyin keys IME
 regionlanguage-chsime-pinyin-udp	Pinyin user phrases IME	Pinyin user phrases keyboard	Time & language / Language & region / Pinyin user phrases IME
 regionlanguage-chsime-wubi	Wubi IME	Wubi keyboard	Time & language / Language & region / Wubi IME
-theme.appsDark	Dark mode for apps	dark theme,night theme,light mode for apps,black mode	Personalization / Theme
-theme.systemDark	Dark mode for Windows	dark taskbar and start,windows night theme,light windows mode	Personalization / Theme
-theme.transparent	Windows transparency effects	acrylic blur,transparent taskbar,see-through windows	Personalization / Theme
-theme.titleAccent	Accent color on title bars and borders	colored title bars,window border color	Personalization / Theme
-start.layout	Start menu layout	more pins,start menu rows,pinned apps area	Personalization / Start
-start.recommendations	Start tips and recommendations	start ads,suggestions in start,new app tips	Personalization / Start
-start.allPins	Show all pins in Start	expand pinned apps,all pinned apps	Personalization / Start
+theme.appsDark	Dark mode for apps	theme,AppsUseLightTheme	Personalization / Theme
+theme.systemDark	Dark mode for Windows	theme,SystemUsesLightTheme	Personalization / Theme
+theme.transparent	Windows transparency effects	theme,EnableTransparency	Personalization / Theme
+theme.titleAccent	Accent color on title bars and borders	theme,ColorPrevalence	Personalization / Theme
+start.layout	Start menu layout	start,Start_Layout	Personalization / Start
+start.recommendations	Start tips and recommendations	start,Start_IrisRecommendations	Personalization / Start
+start.allPins	Show all pins in Start	start,ShowAllPinsList	Personalization / Start
 gaming.mode	Game Mode	gaming,AutoGameModeEnabled	Gaming / Gaming
 gaming.controller	Open Game Bar with a controller	gaming,UseNexusForGameBarEnabled	Gaming / Gaming
-typing.capitalize	Capitalize the first letter	auto capitalization,capital letter after full stop	Language / Typing
-typing.period	Insert period with double space	double tap space bar,full stop shortcut	Language / Typing
-typing.autocorrect	Correct misspelled words	auto correct,fix typos,spelling correction	Language / Typing
-typing.dictationKey	Show voice typing key	microphone key on touch keyboard,dictation button	Language / Typing
-typing.multilingual	Multilingual text suggestions	suggestions in several languages,multilingual prediction	Language / Typing
-typing.keyBackground	Touch keyboard key backgrounds	touch keyboard key style	Language / Typing
-typing.keySize	Touch keyboard label size	on-screen keyboard letter size,touch keyboard text	Language / Typing
-autoplay.media	AutoPlay for media and devices	auto run,usb stick popup,removable drive prompt	Devices / Autoplay
+typing.capitalize	Capitalize the first letter	typing,EnableAutoShiftEngage	Language / Typing
+typing.period	Insert period with double space	typing,EnableDoubleTapSpace	Language / Typing
+typing.autocorrect	Correct misspelled words	typing,EnableAutocorrection	Language / Typing
+typing.dictationKey	Show voice typing key	typing,IsVoiceTypingKeyEnabled	Language / Typing
+typing.multilingual	Multilingual text suggestions	typing,MultilingualEnabled	Language / Typing
+typing.keyBackground	Touch keyboard key backgrounds	typing,IsKeyBackgroundEnabled	Language / Typing
+typing.keySize	Touch keyboard label size	typing,KeyLabelSize	Language / Typing
+autoplay.media	AutoPlay for media and devices	autoplay,DisableAutoplay	Devices / Autoplay
 power.lockDisplayPlugged	Locked screen timeout when plugged in (seconds)	lock screen display timeout,videoconlock,ac locked screen timeout	System / Power
 power.lockDisplayBattery	Locked screen timeout on battery (seconds)	lock screen display timeout,videoconlock,dc locked screen timeout	System / Power
 power.dimAfterPlugged	Dim display when plugged in (seconds, 0 never)	display dim idle timeout,videodim,ac dim display	System / Power
@@ -389,86 +389,3 @@ power.brightnessPlugged	Plan brightness when plugged in (%)	panel,screen brightn
 power.brightnessBattery	Plan brightness on battery (%)	panel,screen brightness,DC	Display / Brightness policy
 radio.wifi	Wi-Fi radio	WLAN,turn on Wi-Fi,turn off Wi-Fi,wireless adapter	Network & internet / Wi-Fi
 radio.bluetooth	Bluetooth radio	turn on Bluetooth,turn off Bluetooth,wireless devices	Devices / Bluetooth
-accessibility.caretBlink	Text cursor blink time (ms, 0 never)	cursor blink rate,caret blinking,blinking cursor,stop cursor blinking	Accessibility / Visual preferences
-accessibility.slowKeysTime	Time to hold a key before it counts (ms)	slow keys,acceptance delay,accidental key presses	Accessibility / Key timing
-accessibility.repeatKeysDelay	Filter keys delay before a held key repeats (ms)	repeat keys delay,auto repeat delay	Accessibility / Key timing
-accessibility.repeatKeysRate	Filter keys time between repeats (ms)	repeat keys rate,auto repeat rate	Accessibility / Key timing
-accessibility.bounceKeysTime	Ignore a repeated press of the same key within (ms)	bounce keys,double typing,duplicate letters,chattering keyboard	Accessibility / Key timing
-accessibility.timeout	Turn off accessibility keys when idle	accessibility timeout,automatic reset of sticky keys	Accessibility / Key timing
-accessibility.timeoutMinutes	Idle time before accessibility keys turn off (minutes)	accessibility idle minutes,automatic reset time	Accessibility / Key timing
-accessibility.timeoutSound	Sound when accessibility keys turn off by themselves	timeout siren,automatic reset sound	Accessibility / Key timing
-accessibility.visualAlert	Visual alerts for sounds	sound sentry,flash screen for sounds,audio notifications flash	Accessibility / Sound
-accessibility.visualAlertStyle	What flashes for visual alerts	flash title bar,flash active window,flash entire display	Accessibility / Sound
-accessibility.contrast	High contrast theme	high contrast mode,contrast themes,black and white mode	Accessibility / Contrast themes
-accessibility.contrastShortcut	Contrast theme shortcut (left Alt + left Shift + Print Screen)	high contrast hotkey,alt shift print screen	Accessibility / Contrast themes
-accessibility.contrastConfirm	Ask before the shortcut changes the contrast theme	high contrast confirmation,high contrast popup	Accessibility / Contrast themes
-accessibility.contrastSound	Sound when the contrast theme shortcut is used	high contrast siren	Accessibility / Contrast themes
-accessibility.gestureFeedback	Visual feedback for touch gestures	gesture visualization,tap ripple,press and hold circle	Accessibility / Touch
-keyboard.perWindowInput	Separate input language for each app window	different input method for each app window,per app keyboard language	Language / Typing
-keyboard.languageBar	Use the desktop language bar	legacy language bar,floating language bar	Language / Typing
-pen.visualEffects	Show visual effects when using a pen	pen tap ripple,pen visualization,stylus feedback	Devices / Pen
-pen.cursor	Show a cursor when using a pen	pen cursor,stylus pointer,hide pen dot	Devices / Pen
-system.focusProtection	Keep apps from taking focus after you type or click (ms)	focus stealing,foreground lock timeout,windows popping up while typing	System / Multitasking
-system.borderWidth	Width of window borders for resizing	thicker window border,sizing border,resize grab area	System / Multitasking
-system.hungAppTime	Time before an app counts as not responding (ms)	hung app timeout,not responding delay,frozen app	System / Unresponsive apps
-system.closeAppTime	Wait for apps to close at shutdown (ms)	wait to kill app timeout,slow shutdown,force close apps	System / Unresponsive apps
-system.screenSaver	Turn on the screen saver	enable screensaver,activate screen saver	System / Screen saver
-system.screenSaverLock	Ask for sign-in when the screen saver ends	on resume display logon screen,screen saver password,lock after screen saver	System / Screen saver
-system.ignoreSimulatedInput	Ignore simulated input for the screen saver timer	mouse jiggler,sendinput resets,keep awake tools	System / Screen saver
-effects.iconSpacingX	Horizontal desktop icon spacing (px)	icon distance,space between icons,icon grid width	Personalization / Desktop
-effects.iconSpacingY	Vertical desktop icon spacing (px)	icon row distance,icon grid height	Personalization / Desktop
-touchpad.feedbackStrength	Haptic feedback strength (%)	touchpad vibration strength,haptic intensity	Devices / Touchpad
-touchpad.clickForce	Touchpad click sensitivity (%)	click force,press harder to click	Devices / Touchpad
-touchpad.zoneWidth	Width of the right-click corner (%, 0 device default)	right click zone width	Devices / Touchpad
-touchpad.zoneHeight	Height of the right-click corner (%, 0 device default)	right click zone height	Devices / Touchpad
-theme.taskbarAccent	Accent color on Start and taskbar (dark Windows mode)	colored taskbar,accent start menu,taskbar color	Personalization / Theme
-theme.autoAccent	Pick the accent color from my background	automatic accent color,auto colorization,color from wallpaper	Personalization / Theme
-start.recentApps	Show recently added apps in Start	new apps in start,recently installed apps	Personalization / Start
-start.recentFiles	Recent files in Start, File Explorer and jump lists	recently opened items,jump list history,recommended files	Personalization / Start
-taskbar.alignment	Taskbar alignment (may need a new sign-in)	start button on the left,left align taskbar,center taskbar icons	Personalization / Taskbar
-taskbar.combine	Combine taskbar buttons and hide labels	ungroup taskbar,taskbar labels,never combine	Personalization / Taskbar
-taskbar.taskView	Task view button on the taskbar	virtual desktops button,hide task view	Personalization / Taskbar
-taskbar.searchHover	Show recent searches when hovering over the search icon	search flyout on hover,open search on hover	Personalization / Taskbar
-taskbar.badges	Badges on taskbar apps	unread counter,notification badge	Personalization / Taskbar
-taskbar.flashing	Flashing on taskbar apps	stop taskbar blinking,orange taskbar button	Personalization / Taskbar
-taskbar.shareWindow	Share any window from the taskbar	share this window button,screen sharing from taskbar	Personalization / Taskbar
-taskbar.showDesktop	Show the desktop from the far corner of the taskbar	show desktop button,peek corner	Personalization / Taskbar
-taskbar.allDisplays	Show the taskbar on all displays	second monitor taskbar,multi monitor taskbar	Personalization / Taskbar
-taskbar.otherDisplays	Where to show taskbar apps on several displays	taskbar apps on second monitor,duplicate taskbar buttons	Personalization / Taskbar
-taskbar.combineOther	Combine buttons on the taskbars of other displays	second monitor taskbar labels,ungroup second taskbar	Personalization / Taskbar
-desktop.wallpaperFit	Fit of the desktop background	wallpaper position,stretch wallpaper,center wallpaper,tile background	Personalization / Desktop
-desktop.slideshowInterval	Change the background picture every	slideshow interval,wallpaper slideshow time	Personalization / Desktop
-desktop.slideshowShuffle	Shuffle the background pictures	random wallpaper order,shuffle slideshow	Personalization / Desktop
-explorer.showProtected	Show protected operating system files	super hidden files,hide protected operating system files,system files	Apps / File Explorer
-explorer.singleClick	Open items with a single click	single-click to open,point to select,double click to open	Apps / File Explorer
-devices.usbErrors	Notify me about USB problems	usb connection notifications,usb error message	Devices / USB
-devices.weakCharger	Notify me when the PC charges slowly over USB	weak charger notification,slow charging warning	Devices / USB
-region.calendar	Calendar type	persian calendar,solar hijri,jalali,shamsi,hijri,um al-qura	Time & language / Language & region / Regional format
-region.clock24	Use the 24-hour clock	military time,12 hour clock,AM PM,time format	Time & language / Language & region / Regional format
-region.decimalSymbol	Decimal symbol	decimal separator,decimal point,decimal comma	Time & language / Language & region / Regional format
-region.groupSymbol	Digit grouping symbol	thousands separator,thousand comma	Time & language / Language & region / Regional format
-region.numberGrouping	Digit grouping for numbers	lakh,crore,indian numbering,group thousands	Time & language / Language & region / Regional format
-region.listSeparator	List separator	CSV delimiter,excel separator,semicolon	Time & language / Language & region / Regional format
-region.currencyFormat	Positive currency format	currency symbol position,money format	Time & language / Language & region / Regional format
-region.negativeCurrency	Negative currency format	negative money,accounting format	Time & language / Language & region / Regional format
-region.currencyDecimalSymbol	Currency decimal symbol	monetary decimal separator,money decimal point	Time & language / Language & region / Regional format
-region.currencyGroupSymbol	Currency digit grouping symbol	monetary thousands separator,money comma	Time & language / Language & region / Regional format
-region.currencyGrouping	Digit grouping for currency	money grouping,lakh rupees	Time & language / Language & region / Regional format
-region.negativeSign	Negative sign symbol	minus character,hyphen minus	Time & language / Language & region / Regional format
-power.modePlugged	Power mode when plugged in	best performance mode,performance slider,ac power mode	System / Power
-power.modeBattery	Power mode on battery	best power efficiency mode,battery performance slider,dc power mode	System / Power
-power.plan	Active power plan	power scheme,high performance plan,power saver plan,balanced plan	System / Power
-power.hybridSleepPlugged	Allow hybrid sleep when plugged in	hybridsleep,sleep with hibernation file,ac hybrid sleep	System / Power
-power.hybridSleepBattery	Allow hybrid sleep on battery	hybridsleep,sleep with hibernation file,dc hybrid sleep	System / Power
-power.unattendedSleepPlugged	Sleep again after an automatic wake when plugged in (seconds)	system unattended sleep timeout,unattendsleep,ac unattended sleep	System / Power
-power.unattendedSleepBattery	Sleep again after an automatic wake on battery (seconds)	system unattended sleep timeout,unattendsleep,dc unattended sleep	System / Power
-power.awayModePlugged	Let media apps use away mode when plugged in	awaymode,record while asleep,ac away mode	System / Power
-power.awayModeBattery	Let media apps use away mode on battery	awaymode,record while asleep,dc away mode	System / Power
-power.lowLevelBattery	Low battery level (%)	batlevellow,low battery warning percentage	System / Power
-power.lowActionBattery	Low battery action	batactionlow,what to do when battery is low	System / Power
-power.lowNoticeBattery	Notify when the battery is low	batflagslow,low battery warning,low battery alert	System / Power
-power.criticalLevelBattery	Critical battery level (%)	batlevelcrit,battery shutdown percentage	System / Power
-power.criticalActionBattery	Critical battery action	batactioncrit,what to do when battery is almost empty	System / Power
-power.coolingPlugged	System cooling policy when plugged in	syscoolpol,fan before throttling,ac cooling policy	System / Energy use
-power.coolingBattery	System cooling policy on battery	syscoolpol,fan before throttling,dc cooling policy	System / Energy use
-screen.brightness	Main display brightness (%)	monitor brightness,backlight,dim screen,screen too bright,DDC/CI	Display / Screen

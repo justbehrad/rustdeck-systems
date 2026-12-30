@@ -10,10 +10,9 @@ use windows::{
             Shell::{
                 ABM_GETSTATE, ABM_GETTASKBARPOS, ABM_SETSTATE, ABS_ALWAYSONTOP, ABS_AUTOHIDE,
                 APPBARDATA, SHAppBarMessage, SHELLSTATEA, SHGetSetSettings, SSF_AUTOCHECKSELECT,
-                SSF_DOUBLECLICKINWEBVIEW, SSF_HIDEICONS, SSF_ICONSONLY, SSF_MASK,
-                SSF_NOCONFIRMRECYCLE, SSF_SEPPROCESS, SSF_SHOWALLOBJECTS, SSF_SHOWCOMPCOLOR,
-                SSF_SHOWEXTENSIONS, SSF_SHOWINFOTIP, SSF_SHOWSTATUSBAR, SSF_SHOWSUPERHIDDEN,
-                SSF_SHOWTYPEOVERLAY,
+                SSF_HIDEICONS, SSF_ICONSONLY, SSF_MASK, SSF_NOCONFIRMRECYCLE, SSF_SEPPROCESS,
+                SSF_SHOWALLOBJECTS, SSF_SHOWCOMPCOLOR, SSF_SHOWEXTENSIONS, SSF_SHOWINFOTIP,
+                SSF_SHOWSTATUSBAR, SSF_SHOWTYPEOVERLAY,
             },
             WindowsAndMessaging::FindWindowW,
         },
@@ -39,10 +38,7 @@ fn flag(id: &str) -> Result<Flag, String> {
         "explorer.showExtensions" => (SSF_SHOWEXTENSIONS, 1 << 1, 0, false),
         "explorer.confirmRecycle" => (SSF_NOCONFIRMRECYCLE, 1 << 2, 0, true),
         "explorer.colorNames" => (SSF_SHOWCOMPCOLOR, 1 << 4, 0, false),
-        // Windows stores whether a double click is needed.
-        "explorer.singleClick" => (SSF_DOUBLECLICKINWEBVIEW, 1 << 5, 0, true),
         "explorer.infoTips" => (SSF_SHOWINFOTIP, 1 << 11, 0, false),
-        "explorer.showProtected" => (SSF_SHOWSUPERHIDDEN, 1 << 15, 0, false),
         "desktop.showIcons" => (SSF_HIDEICONS, 1 << 12, 0, true),
         "explorer.separateProcess" => (SSF_SEPPROCESS, 0, 1, false),
         "explorer.checkboxes" => (SSF_AUTOCHECKSELECT, 0, 1 << 3, false),
@@ -167,7 +163,7 @@ mod tests {
         let mut selectors = BTreeSet::new();
         let mut fields = BTreeSet::new();
         for spec in domain::settings::all().filter(|s| {
-            s.id.starts_with("explorer.") || s.id == "desktop.showIcons" || s.id == TASKBAR
+            s.id.starts_with("explorer.") || s.id.starts_with("desktop.") || s.id == TASKBAR
         }) {
             assert_eq!(spec.kind, domain::Kind::Switch);
             assert!(write(spec.id, &Value::Null).is_err());
@@ -184,7 +180,7 @@ mod tests {
                 assert_eq!(f.read_with(|s| *s = f.encode(value)), Ok(value));
             }
         }
-        assert_eq!(fields.len(), 13);
+        assert_eq!(fields.len(), 11);
         assert!(flag("explorer.unknown").is_err());
     }
 
@@ -195,17 +191,15 @@ mod tests {
             "desktop.showIcons",
             "explorer.confirmRecycle",
             "explorer.thumbnails",
-            "explorer.singleClick",
         ] {
             assert!(flag(id).unwrap().decode(raw));
         }
-        raw._bitfield1 = (1 << 12) | (1 << 2) | (1 << 5);
+        raw._bitfield1 = (1 << 12) | (1 << 2);
         raw._bitfield2 = 1 << 4;
         for id in [
             "desktop.showIcons",
             "explorer.confirmRecycle",
             "explorer.thumbnails",
-            "explorer.singleClick",
         ] {
             assert!(!flag(id).unwrap().decode(raw));
         }
