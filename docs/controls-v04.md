@@ -23,6 +23,8 @@ Only new settings with a reading, a change and an undo of their own are counted.
 | Power | 16 |
 | Display | 1 |
 | Proxy | 2 |
+| Microphone | 1 |
+| **All** | **86**, from 181 to 267 |
 
 No control of v0.3.0 was removed or renamed, and no identifier, unit or meaning changed. Seventeen older ones got search words people type and one a clearer title. A number outside the range that RustDeck offers now reads as a custom value (error 3) for every control. It used to look like a wrong command (error 2). One information card, the display, shows more. Links to Windows are the same 179.
 
