@@ -47,7 +47,7 @@ pub enum Caution {
     Protection,
     /// Unmuting the default input can expose sound to apps with microphone access.
     Microphone,
-    /// Detection, a saved server or a script decides which proxy Windows uses.
+    /// LAN auto-discovery affects which proxy Windows uses.
     Proxy,
 }
 

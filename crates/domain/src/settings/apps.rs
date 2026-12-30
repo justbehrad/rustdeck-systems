@@ -13,6 +13,4 @@ pub(super) const SETTINGS: &[Spec] = &[
         &[("Small", "کوچک"), ("Medium", "متوسط"), ("Large", "بزرگ")],
     ),
     switch("autoplay.media").caution(Caution::Protection, true),
-    switch("devices.usbErrors"),
-    switch("devices.weakCharger"),
 ];
