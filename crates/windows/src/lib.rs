@@ -14,11 +14,9 @@ mod power;
 mod proxy;
 mod radio;
 mod region;
-mod registry;
 pub mod resources;
 mod spi;
 mod touchpad;
-mod wallpaper;
 
 pub use events::{Subscription, subscribe};
 pub use glass::{glass, glass_starting};
@@ -110,9 +108,6 @@ fn adapter(id: &str) -> (Read, Write) {
     // The Shell owns one taskbar option. The account stores the others.
     if id == "taskbar.autoHide" {
         return (explorer::read, explorer::write);
-    }
-    if id.starts_with("desktop.wallpaper") || id.starts_with("desktop.slideshow") {
-        return (wallpaper::read, wallpaper::write);
     }
     match id.split('.').next().unwrap_or_default() {
         "theme" | "taskbar" | "start" | "typing" | "gaming" | "autoplay" | "devices"
@@ -367,8 +362,7 @@ mod tests {
         // Optional identifier prefixes, separated by commas.
         let only = std::env::var("RUSTDECK_ONLY").unwrap_or_default();
         let mut provider = WindowsProvider::new().unwrap();
-        let (mut changed, mut refused) = (0, 0);
-        let (mut skipped, mut failed) = (Vec::new(), Vec::new());
+        let (mut changed, mut skipped, mut failed) = (0, Vec::new(), Vec::new());
         for spec in accounts().filter(|spec| only.split(',').any(|p| spec.id.starts_with(p))) {
             let id = spec.id;
             let before = match provider.read(id, "user") {
@@ -393,20 +387,9 @@ mod tests {
                 skipped.push(id);
                 continue;
             }
-            let mut accepted = false;
             for other in options {
                 let write = provider.write_checked(&before, &other);
                 let now = provider.read(id, "user");
-                // Some choices are refused before anything is written, such as a calendar
-                // that the current format does not offer. The control must accept another one.
-                if write.as_ref().is_err_and(|e| e.starts_with("3:"))
-                    && now.as_ref().is_ok_and(|now| now.unchanged(&before))
-                {
-                    println!("{id}: {} -> {other} refused, {write:?}", before.value);
-                    refused += 1;
-                    continue;
-                }
-                accepted = true;
                 let taken =
                     write.is_ok() && now.as_ref().is_ok_and(|now| provider.verified(now, &other));
                 let restore = provider.write_checked(&before, &before.original());
@@ -429,13 +412,9 @@ mod tests {
                     }
                 }
             }
-            if !accepted {
-                println!("{id}: FAILED, every change was refused");
-                failed.push(id);
-            }
         }
         println!(
-            "{changed} changes restored, {refused} refused unchanged, {} unavailable here, {} failed",
+            "{changed} changes restored, {} unavailable here, {} failed",
             skipped.len(),
             failed.len()
         );

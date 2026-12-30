@@ -65,7 +65,25 @@ fn calculate(input: &str) -> Option<Subnet> {
     }
 }
 
-pub(super) fn panel(input: Option<&str>, t: &impl Fn(&str, &str) -> String) -> Value {
+/// What the page shows. Everything here is typed by the user and kept in memory only.
+#[derive(Default)]
+pub(super) struct Tools {
+    input: Option<String>,
+}
+impl Tools {
+    pub fn calculate(&mut self, text: &str) {
+        self.input = Some(text.chars().take(96).collect());
+    }
+    /// Offline address tools beyond the calculator. None is registered yet.
+    pub fn action(&mut self, _name: &str, _value: &str) -> Result<(), String> {
+        Err("2: Unknown address tool.".into())
+    }
+    pub fn panel(&self, t: &impl Fn(&str, &str) -> String) -> Value {
+        panel(self.input.as_deref(), t)
+    }
+}
+
+fn panel(input: Option<&str>, t: &impl Fn(&str, &str) -> String) -> Value {
     let mut panel = json!({"special":"subnet","input":input.unwrap_or_default()});
     let Some(input) = input else { return panel };
     let Some(net) = calculate(input) else {
